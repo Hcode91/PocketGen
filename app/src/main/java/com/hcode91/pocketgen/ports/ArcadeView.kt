@@ -14,8 +14,8 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /**
- * Game screen plus touch controls: an 8-way stick on the left, the game's
- * action buttons on the right, two system buttons along the top.
+ * Game screen plus touch controls: a D-pad (or a stick, for games made for one)
+ * on the left, the game's action buttons on the right, two system buttons along the top.
  */
 class ArcadeView(
     context: Context,
@@ -84,13 +84,7 @@ class ArcadeView(
             canvas.drawBitmap(frame, null, gameRect, pixelPaint)
         }
         val cur = inputs
-        // stick
-        canvas.drawCircle(stickCx, stickCy, stickR, padPaint)
-        canvas.drawCircle(stickCx, stickCy, stickR, ring)
-        val dx = (if (cur and controls.right != 0) 1 else 0) - (if (cur and controls.left != 0) 1 else 0)
-        val dy = (if (cur and controls.down != 0) 1 else 0) - (if (cur and controls.up != 0) 1 else 0)
-        canvas.drawCircle(stickCx + dx * stickR * 0.5f, stickCy + dy * stickR * 0.5f, stickR * 0.38f,
-            if (dx != 0 || dy != 0) padActive else padPaint)
+        if (controls.analogStick) drawStick(canvas, cur) else drawDpad(canvas, cur)
         // buttons
         buttons.forEachIndexed { i, (r, bit, text) ->
             val on = cur and bit != 0
@@ -108,6 +102,44 @@ class ArcadeView(
             canvas.drawRect(0f, 0f, width.toFloat(), lh * lines.size + 24f, overlayBg)
             lines.forEachIndexed { i, l -> canvas.drawText(l, 24f, 16f + lh * (i + 1) - lh * 0.25f, overlayPaint) }
         }
+    }
+
+    private fun drawStick(canvas: Canvas, cur: Int) {
+        canvas.drawCircle(stickCx, stickCy, stickR, padPaint)
+        canvas.drawCircle(stickCx, stickCy, stickR, ring)
+        val dx = (if (cur and controls.right != 0) 1 else 0) - (if (cur and controls.left != 0) 1 else 0)
+        val dy = (if (cur and controls.down != 0) 1 else 0) - (if (cur and controls.up != 0) 1 else 0)
+        canvas.drawCircle(stickCx + dx * stickR * 0.5f, stickCy + dy * stickR * 0.5f, stickR * 0.38f,
+            if (dx != 0 || dy != 0) padActive else padPaint)
+    }
+
+    private fun drawDpad(canvas: Canvas, cur: Int) {
+        val arm = stickR * 0.36f   // half the width of each arm
+        val r = stickR
+        val cx = stickCx; val cy = stickCy
+        val corner = arm * 0.35f
+        // the cross outline
+        canvas.drawRoundRect(RectF(cx - r, cy - arm, cx + r, cy + arm), corner, corner, padPaint)
+        canvas.drawRoundRect(RectF(cx - arm, cy - r, cx + arm, cy - arm), corner, corner, padPaint)
+        canvas.drawRoundRect(RectF(cx - arm, cy + arm, cx + arm, cy + r), corner, corner, padPaint)
+        // pressed arms
+        val c = controls
+        if (cur and c.up != 0) canvas.drawRoundRect(RectF(cx - arm, cy - r, cx + arm, cy - arm * 0.2f), corner, corner, padActive)
+        if (cur and c.down != 0) canvas.drawRoundRect(RectF(cx - arm, cy + arm * 0.2f, cx + arm, cy + r), corner, corner, padActive)
+        if (cur and c.left != 0) canvas.drawRoundRect(RectF(cx - r, cy - arm, cx - arm * 0.2f, cy + arm), corner, corner, padActive)
+        if (cur and c.right != 0) canvas.drawRoundRect(RectF(cx + arm * 0.2f, cy - arm, cx + r, cy + arm), corner, corner, padActive)
+        // arrows
+        val t = arm * 0.45f
+        fun tri(x: Float, y: Float, dx: Float, dy: Float) {
+            val path = android.graphics.Path()
+            path.moveTo(x + dx * t, y + dy * t)
+            path.lineTo(x - dx * t * 0.6f + dy * t, y - dy * t * 0.6f + dx * t)
+            path.lineTo(x - dx * t * 0.6f - dy * t, y - dy * t * 0.6f - dx * t)
+            path.close()
+            canvas.drawPath(path, ring)
+        }
+        val o = r - arm * 0.9f
+        tri(cx, cy - o, 0f, -1f); tri(cx, cy + o, 0f, 1f); tri(cx - o, cy, -1f, 0f); tri(cx + o, cy, 1f, 0f)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -129,10 +161,27 @@ class ArcadeView(
         // Stick: anywhere in the lower-left area, measured from the stick centre.
         val d = hypot(x - stickCx, y - stickCy)
         if (d < stickR * 1.6f && x < width / 2f) {
-            if (d < stickR * 0.22f) return 0
+            if (d < stickR * (if (controls.analogStick) 0.22f else 0.15f)) return 0
             val a = Math.toDegrees(atan2((y - stickCy).toDouble(), (x - stickCx).toDouble()))
-            // 8 sectors of 45 degrees, 0 = right, clockwise (screen y grows down)
             val c = controls
+            if (!controls.analogStick) {
+                // D-pad: wide straight directions (60 degrees each), narrow diagonals (30),
+                // so a tap on an arm never slips into a diagonal.
+                val deg = (a + 360) % 360
+                fun near(centre: Double, half: Double) =
+                    Math.abs(((deg - centre + 540) % 360) - 180) <= half
+                return when {
+                    near(0.0, 30.0) -> c.right
+                    near(90.0, 30.0) -> c.down
+                    near(180.0, 30.0) -> c.left
+                    near(270.0, 30.0) -> c.up
+                    near(45.0, 15.0) -> c.right or c.down
+                    near(135.0, 15.0) -> c.down or c.left
+                    near(225.0, 15.0) -> c.left or c.up
+                    else -> c.up or c.right
+                }
+            }
+            // stick: 8 sectors of 45 degrees, 0 = right, clockwise (screen y grows down)
             return when (((a + 360 + 22.5) % 360 / 45).toInt()) {
                 0 -> c.right
                 1 -> c.right or c.down

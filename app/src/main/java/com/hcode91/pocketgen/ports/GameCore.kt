@@ -13,6 +13,8 @@ data class ControlLayout(
     val actions: List<Pair<String, Int>>,
     val topLeft: Pair<String, Int>,
     val topRight: Pair<String, Int>,
+    /** True only for games made for an analogue stick; everything else gets a D-pad. */
+    val analogStick: Boolean = false,
 )
 
 /** One ported game's native side, as the player screen sees it. */
