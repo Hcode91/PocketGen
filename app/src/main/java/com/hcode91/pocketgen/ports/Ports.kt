@@ -6,7 +6,7 @@ object Ports {
         val romSet: RomSet,
         /** What the user needs to add, in plain words. */
         val filesHint: String,
-        /** Labels for the three action buttons, left to right. */
+        /** Labels for the three action buttons, left to right (Appoooh: confirmed in play). */
         val buttons: List<String>,
     )
 
@@ -14,7 +14,7 @@ object Ports {
         "appoooh" to Port(
             romSet = AppooohNative.romSet,
             filesHint = "your Appoooh arcade ROM set as a zip (MAME set name \"appoooh\")",
-            buttons = listOf("A", "B", "C"),
+            buttons = listOf("Kick", "Hold", "Ground"),
         ),
     )
 
