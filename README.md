@@ -13,6 +13,9 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
 - Appoooh (1984 arcade, Z80). Add your MAME `appoooh` ROM zip; files are matched by CRC.
 - M.U.S.C.L.E. Tag Team Match (1985 NES, 6502). Add your `.nes` file; the US release and the
   Japanese Kinnikuman: Muscle Tag Match both work (any NROM / mapper 0 cartridge loads).
+- Pro Wrestling (1986 NES, 6502). Add your `.nes` file. UxROM (mapper 2) cartridges load too:
+  the recompiler tags code in the switchable bank with the bank number and re-checks the bank
+  after any store that could switch it.
 
 ## How a port runs
 

@@ -3,7 +3,9 @@
 // RAM, I/O writes and cycle counts must match the interpreter exactly (the
 // interpreter itself is checked against SingleStepTests in tests/m6502sst).
 //
-// Memory: 0000-07FF RAM (mirrored to 1FFF), 2000-7FFF I/O, 8000-FFFF ROM.
+// Memory: 0000-07FF RAM (mirrored to 1FFF), 2000-7FFF I/O,
+// 8000-BFFF ROM window with 2 banks (any write at 8000+ selects bank v&1),
+// C000-FFFF fixed ROM.
 // Usage: difftest <roms> <states-per-rom> [seed]
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,28 +19,35 @@ static uint64_t rng = 88172645463325252ull;
 static uint32_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; return (uint32_t)(rng >> 16); }
 
 typedef struct {
-    uint8_t rom[0x8000];
+    uint8_t rom[0xC000];  // 0000-3FFF bank 0, 4000-7FFF fixed, 8000-BFFF bank 1
     uint8_t ram[0x800];
+    int bank;
     uint64_t io_hash;
 } env;
+
+static int rom_index(int bank, uint16_t a) {
+    if (a >= 0xC000) return 0x4000 + (a - 0xC000);
+    return (bank ? 0x8000 : 0) + (a - 0x8000);
+}
 
 static uint8_t rd(void *u, uint16_t a) {
     env *e = (env *)u;
     if (a < 0x2000) return e->ram[a & 0x7FF];
     if (a < 0x8000) return (uint8_t)((a * 7) ^ (a >> 8));
-    return e->rom[a - 0x8000];
+    return e->rom[rom_index(e->bank, a)];
 }
 static void wr(void *u, uint16_t a, uint8_t v) {
     env *e = (env *)u;
     if (a < 0x2000) e->ram[a & 0x7FF] = v;
     else if (a < 0x8000) e->io_hash = e->io_hash * 1099511628211ull ^ ((uint64_t)a << 8 | v);
+    else e->bank = v & 1;
 }
 
 static long fallbacks;
 static void fb(m6502 *z) { if (!z->jammed) fallbacks++; m6502_step(z); }
-static int bank(m6502 *z) { (void)z; return 0; }
+static int bank(m6502 *z) { return ((env *)z->userdata)->bank; }
 static void irq(m6502 *z) { m6502_take_interrupts(z); }
-static int fetch(void *u, int b, uint16_t a) { (void)b; return a >= 0x8000 ? ((env *)u)->rom[a - 0x8000] : -1; }
+static int fetch(void *u, int b, uint16_t a) { return a >= 0x8000 ? ((env *)u)->rom[rom_index(b, a)] : -1; }
 
 typedef void (*run_fn)(m6502 *, unsigned long);
 
@@ -51,6 +60,12 @@ int main(int argc, char **argv) {
         for (unsigned i = 0; i < sizeof base.rom; i++) base.rom[i] = (uint8_t)rnd();
         uint32_t entries[260];
         int ne = 0;
+        // a few "lda #n; sta $8000" bank switches in every region
+        for (int k = 0; k < 96; k++) {
+            int at = (int)(rnd() % (sizeof base.rom - 5));
+            base.rom[at] = 0xA9; base.rom[at + 1] = (uint8_t)rnd(); base.rom[at + 2] = 0x8D;
+            base.rom[at + 3] = 0x00; base.rom[at + 4] = (uint8_t)(0x80 + (rnd() & 0x7F));
+        }
         entries[ne++] = (uint32_t)(base.rom[0x7FFC] | base.rom[0x7FFD] << 8);
         entries[ne++] = (uint32_t)(base.rom[0x7FFA] | base.rom[0x7FFB] << 8);
         entries[ne++] = (uint32_t)(base.rom[0x7FFE] | base.rom[0x7FFF] << 8);
@@ -59,6 +74,9 @@ int main(int argc, char **argv) {
             pg_m6502_config cfg = {0};
             cfg.fetch = fetch; cfg.user = &base; cfg.entries = entries; cfg.entry_count = ne;
             cfg.check_every_instruction = mode == 0;
+            pg_window win = {0x8000, 0xBFFF, 2};
+            cfg.window = &win;
+            cfg.bank_write_threshold = 0x8000;
             pg_recomp_result res;
             if (pg_m6502_recompile(&cfg, &res)) { printf("recompile failed\n"); return 1; }
             insns += res.instructions;
@@ -76,6 +94,7 @@ int main(int argc, char **argv) {
                     e1.ram[i] = 0x4C; e1.ram[i + 1] = (uint8_t)tg; e1.ram[i + 2] = (uint8_t)(tg >> 8);
                 }
                 e1.io_hash = 0;
+                e1.bank = (int)(rnd() & 1);
                 e2 = e1;
                 m6502 a = {0}, b;
                 a.read_byte = rd; a.write_byte = wr;
@@ -92,7 +111,7 @@ int main(int argc, char **argv) {
                 cases++;
                 int bad = a.pc != b.pc || a.a != b.a || a.x != b.x || a.y != b.y || a.s != b.s || a.p != b.p ||
                           a.cyc != b.cyc || a.jammed != b.jammed || a.nmi_pending != b.nmi_pending ||
-                          memcmp(e1.ram, e2.ram, sizeof e1.ram) || e1.io_hash != e2.io_hash;
+                          memcmp(e1.ram, e2.ram, sizeof e1.ram) || e1.io_hash != e2.io_hash || e1.bank != e2.bank;
                 if (bad) {
                     failures++;
                     printf("MISMATCH rom %d mode %d case %d: pc %04X/%04X a %02X/%02X x %02X/%02X y %02X/%02X s %02X/%02X p %02X/%02X cyc %lu/%lu ram %d io %d\n",

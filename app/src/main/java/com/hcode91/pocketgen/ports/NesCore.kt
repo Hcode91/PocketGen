@@ -42,21 +42,30 @@ object NesNative {
         }
         val prgBanks = image[4].toInt() and 0xFF
         val chrBanks = image[5].toInt() and 0xFF
-        val mapper = ((image[6].toInt() and 0xFF) shr 4) or (image[7].toInt() and 0xF0)
+        // Old dumps sometimes carry junk in bytes 7-15 ("DiskDude!"); only trust the
+        // upper mapper nibble when that tail is clean or the header is NES 2.0.
+        val nes2 = image[7].toInt() and 0x0C == 0x08
+        val cleanTail = (12..15).all { image[it].toInt() == 0 }
+        val upper = if (nes2 || cleanTail) image[7].toInt() and 0xF0 else 0
+        val mapper = ((image[6].toInt() and 0xFF) shr 4) or upper
         val trainer = if (image[6].toInt() and 4 != 0) 512 else 0
         val prgSize = prgBanks * 0x4000
         if (image.size < 16 + trainer + prgSize + chrBanks * 0x2000) {
             return Info(false, "The file is shorter than its header says.", 0)
         }
         val crc = CRC32().apply { update(image, 16 + trainer, prgSize) }.value
-        if (mapper != 0 || prgBanks !in 1..2 || chrBanks > 1) {
-            return Info(false, "This cartridge uses mapper $mapper, which isn't supported yet.", crc)
+        val graphics = if (chrBanks == 0) "CHR RAM" else "8 KB graphics"
+        return when {
+            mapper == 0 && prgBanks in 1..2 && chrBanks <= 1 ->
+                Info(true, "NROM cartridge, ${prgSize / 1024} KB program, $graphics.", crc)
+            mapper == 2 && prgBanks in 2..16 && chrBanks <= 1 ->
+                Info(true, "UxROM cartridge, ${prgSize / 1024} KB program, $graphics.", crc)
+            else -> Info(false, "This cartridge uses mapper $mapper, which isn't supported yet.", crc)
         }
-        return Info(true, "NROM cartridge, ${prgSize / 1024} KB program, ${if (chrBanks == 0) "CHR RAM" else "8 KB graphics"}.", crc)
     }
 }
 
-/** Any NROM (mapper 0) cartridge; the game decides the content. */
+/** Any NROM (mapper 0) or UxROM (mapper 2) cartridge; the game decides the content. */
 class NesCore(override val title: String) : GameCore {
     private var handle = 0L
     private var prgCrc = 0L

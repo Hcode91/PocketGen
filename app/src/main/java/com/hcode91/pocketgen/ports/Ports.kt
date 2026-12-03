@@ -38,6 +38,11 @@ object Ports {
             check = checkNes,
             newCore = { NesCore("M.U.S.C.L.E.") },
         ),
+        "nes-pro-wrestling" to Port(
+            filesHint = "your Pro Wrestling NES cartridge as a .nes file",
+            check = checkNes,
+            newCore = { NesCore("Pro Wrestling") },
+        ),
     )
 
     fun get(gameId: String): Port? = ports[gameId]

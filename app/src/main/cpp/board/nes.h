@@ -1,4 +1,5 @@
-// NES console for PocketGen: NROM cartridges (mapper 0), scanline PPU, APU,
+// NES console for PocketGen: NROM and UxROM cartridges (mappers 0 and 2),
+// scanline PPU, APU,
 // one controller. The CPU runs as recompiled native code built on the device
 // from the user's own cartridge; the interpreter covers anything else.
 // Written for PocketGen from the NESdev wiki's hardware documentation.
@@ -21,8 +22,11 @@ enum { NES_A = 1, NES_B = 2, NES_SELECT = 4, NES_START = 8, NES_UP = 16, NES_DOW
 
 typedef struct nes {
     // cartridge
-    uint8_t *prg;       // 16 or 32 KB
+    uint8_t *prg;
     int prg_size;
+    int mapper;         // 0 NROM, 2 UxROM
+    int prg_bank;       // UxROM: 16 KB bank at 8000-BFFF
+    int prg_banks;      // number of 16 KB banks
     uint8_t chr[0x2000];
     int chr_ram;
     int vertical_mirroring;
@@ -57,7 +61,7 @@ typedef struct nes {
     int native_ok;
     int translated;
     unsigned long interp_steps;
-    uint8_t *missed;    // bitmap over 64K addresses reached only by the interpreter
+    uint8_t *missed;    // bitmap over recompiler keys reached only by the interpreter
     char status_text[1200];
 } nes;
 

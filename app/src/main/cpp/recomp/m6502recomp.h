@@ -22,6 +22,10 @@ typedef struct {
     const uint32_t *entries;  // keys as in z80recomp.h
     int entry_count;
     int check_every_instruction;
+    // Stores that may reach this address or above can switch the window's
+    // bank (e.g. 0x8000 for most NES mappers). Translated code inside the
+    // window re-checks its bank after such stores. 0: never.
+    uint32_t bank_write_threshold;
 } pg_m6502_config;
 
 int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out);

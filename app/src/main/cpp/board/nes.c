@@ -58,6 +58,15 @@ static void ppu_write(nes *n, uint16_t addr, uint8_t v) {
 // ---------------------------------------------------------------------------
 // CPU bus
 
+// Offset into PRG ROM for addr (8000-FFFF) with `bank` in the UxROM window.
+static int prg_index(const nes *n, int bank, uint16_t a) {
+    if (n->mapper == 2) {
+        if (a < 0xC000) return bank * 0x4000 + (a - 0x8000);
+        return (n->prg_banks - 1) * 0x4000 + (a - 0xC000);
+    }
+    return (a - 0x8000) & (n->prg_size - 1);
+}
+
 static void apu_catch_up(nes *n);
 
 static uint8_t bus_read(void *u, uint16_t a) {
@@ -93,7 +102,7 @@ static uint8_t bus_read(void *u, uint16_t a) {
     if (a == 0x4017) return 0x40;
     if (a < 0x6000) return 0;
     if (a < 0x8000) return n->prg_ram[a - 0x6000];
-    return n->prg[(a - 0x8000) & (n->prg_size - 1)];
+    return n->prg[prg_index(n, n->prg_bank, a)];
 }
 
 static void bus_write(void *u, uint16_t a, uint8_t v) {
@@ -138,7 +147,13 @@ static void bus_write(void *u, uint16_t a, uint8_t v) {
         return;
     }
     if (a <= 0x4017) { apu_catch_up(n); pg_apu_write(&n->apu, a, v); return; }
-    if (a >= 0x6000 && a < 0x8000) n->prg_ram[a - 0x6000] = v;
+    if (a >= 0x6000 && a < 0x8000) { n->prg_ram[a - 0x6000] = v; return; }
+    if (a >= 0x8000 && n->mapper == 2) {
+        // UNROM has bus conflicts: the ROM drives the bus too, so the bank
+        // number is the written value ANDed with the ROM byte at that address.
+        uint8_t rom = n->prg[prg_index(n, n->prg_bank, a)];
+        n->prg_bank = (v & rom) % n->prg_banks;
+    }
 }
 
 static uint8_t dmc_read(void *u, uint16_t a) { return bus_read(u, a); }
@@ -262,22 +277,29 @@ static void increment_y(nes *n) {
 // ---------------------------------------------------------------------------
 // Recompiled-code hooks
 
+static uint32_t key_for(const nes *n, uint16_t pc) {
+    if (n->mapper == 2 && pc < 0xC000) return PG_KEY(n->prg_bank + 1, pc);
+    return pc;
+}
+
 static void hook_fallback(m6502 *z) {
     nes *n = (nes *)z->userdata;
     if (!z->jammed) {
         n->interp_steps++;
-        if (z->pc >= 0x8000) n->missed[z->pc >> 3] |= (uint8_t)(1 << (z->pc & 7));
+        if (z->pc >= 0x8000) {
+            uint32_t k = key_for(n, z->pc);
+            n->missed[k >> 3] |= (uint8_t)(1 << (k & 7));
+        }
     }
     m6502_step(z);
 }
-static int hook_bank(m6502 *z) { (void)z; return 0; }
+static int hook_bank(m6502 *z) { return ((nes *)z->userdata)->prg_bank; }
 static void hook_irq(m6502 *z) { m6502_take_interrupts(z); }
 
 static int fetch_code(void *user, int bank, uint16_t a) {
-    (void)bank;
     nes *n = (nes *)user;
     if (a < 0x8000) return -1;
-    return n->prg[(a - 0x8000) & (n->prg_size - 1)];
+    return n->prg[prg_index(n, bank, a)];
 }
 
 // ---------------------------------------------------------------------------
@@ -285,20 +307,25 @@ static int fetch_code(void *user, int bank, uint16_t a) {
 nes *nes_create(const uint8_t *img, int size, const char **error) {
     *error = NULL;
     if (size < 16 || memcmp(img, "NES\x1a", 4) != 0) { *error = "Not an NES ROM (.nes) file"; return NULL; }
-    int mapper = (img[6] >> 4) | (img[7] & 0xF0);
+    int clean_tail = !img[12] && !img[13] && !img[14] && !img[15];
+    int nes2 = (img[7] & 0x0C) == 0x08;
+    int mapper = (img[6] >> 4) | ((nes2 || clean_tail) ? (img[7] & 0xF0) : 0);
     int prg_banks = img[4], chr_banks = img[5];
     int trainer = (img[6] & 4) ? 512 : 0;
-    if (mapper != 0) { *error = "This cartridge type is not supported yet (only NROM / mapper 0)"; return NULL; }
-    if (prg_banks != 1 && prg_banks != 2) { *error = "Unexpected PRG size for an NROM cartridge"; return NULL; }
-    if (chr_banks > 1) { *error = "Unexpected CHR size for an NROM cartridge"; return NULL; }
+    if (mapper != 0 && mapper != 2) { *error = "This cartridge type is not supported yet (NROM and UxROM only)"; return NULL; }
+    if (mapper == 0 && prg_banks != 1 && prg_banks != 2) { *error = "Unexpected PRG size for an NROM cartridge"; return NULL; }
+    if (mapper == 2 && (prg_banks < 2 || prg_banks > 16)) { *error = "Unexpected PRG size for a UxROM cartridge"; return NULL; }
+    if (chr_banks > 1) { *error = "Unexpected CHR size for this cartridge"; return NULL; }
     int need = 16 + trainer + prg_banks * 0x4000 + chr_banks * 0x2000;
     if (size < need) { *error = "The ROM file is shorter than its header says"; return NULL; }
 
     nes *n = (nes *)calloc(1, sizeof *n);
     if (!n) { *error = "Out of memory"; return NULL; }
+    n->mapper = mapper;
+    n->prg_banks = prg_banks;
     n->prg_size = prg_banks * 0x4000;
     n->prg = (uint8_t *)malloc((size_t)n->prg_size);
-    n->missed = (uint8_t *)calloc(65536 / 8, 1);
+    n->missed = (uint8_t *)calloc((size_t)(prg_banks + 1) * 65536 / 8, 1);
     if (!n->prg || !n->missed) { nes_destroy(n); *error = "Out of memory"; return NULL; }
     memcpy(n->prg, img + 16 + trainer, (size_t)n->prg_size);
     if (chr_banks) memcpy(n->chr, img + 16 + trainer + n->prg_size, 0x2000);
@@ -320,6 +347,7 @@ void nes_reset(nes *n) {
     memset(n->vram, 0, sizeof n->vram);
     memset(n->oam, 0, sizeof n->oam);
     memset(n->palette, 0, sizeof n->palette);
+    n->prg_bank = 0;
     n->ctrl = n->mask = n->status = n->oam_addr = 0;
     n->v = n->t = 0;
     n->fine_x = n->w = n->read_buffer = 0;
@@ -365,6 +393,11 @@ int nes_recompile(nes *n, const uint32_t *extra, int extra_count) {
     // Stop on the exact instruction where a scanline's budget runs out, as the
     // interpreter does; raster effects depend on it.
     cfg.check_every_instruction = 1;
+    pg_window win = {0x8000, 0xBFFF, n->prg_banks};
+    if (n->mapper == 2) {
+        cfg.window = &win;
+        cfg.bank_write_threshold = 0x8000;
+    }
     double t0 = now_ms();
     pg_recomp_result res;
     int rc = pg_m6502_recompile(&cfg, &res);
@@ -406,6 +439,10 @@ int nes_run_frame(nes *n, uint32_t *pixels, int16_t *audio) {
         unsigned long line_dot = dot0 + (unsigned long)line * DOTS_PER_LINE;
         if (line == 241) {
             n->status |= 0x80;
+            // The instruction in progress when vblank starts still completes
+            // before the NMI is taken, and can read the new flag. Games that
+            // poll $2002 with NMI on (Pro Wrestling) depend on that window.
+            run_cpu(n, n->cpu.cyc + 1);
             if (n->ctrl & 0x80) n->cpu.nmi_pending = 1;
         }
         if (line == 261) n->status &= 0x1F;
@@ -432,7 +469,8 @@ int nes_run_frame(nes *n, uint32_t *pixels, int16_t *audio) {
 
 int nes_take_missed(nes *n, uint32_t *out, int max) {
     int c = 0;
-    for (uint32_t a = 0x8000; a < 0x10000 && c < max; a++)
-        if (n->missed[a >> 3] & (1 << (a & 7))) out[c++] = a;
+    uint32_t keys = (uint32_t)(n->mapper == 2 ? n->prg_banks + 1 : 1) << 16;
+    for (uint32_t k = 0; k < keys && c < max; k++)
+        if (n->missed[k >> 3] & (1 << (k & 7))) out[c++] = k;
     return c;
 }

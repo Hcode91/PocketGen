@@ -118,6 +118,30 @@ static void decode(const pg_m6502_config *cfg, uint32_t key, insn *in) {
     }
 }
 
+// Could this instruction write at or above `threshold`? (stores and
+// read-modify-writes; zero-page forms never can)
+static int may_write_high(int op, int b0, int b1, uint32_t threshold) {
+    if (!threshold) return 0;
+    uint16_t w = (uint16_t)(b0 | (b1 << 8));
+    switch (op) {
+    // absolute
+    case 0x8D: case 0x8E: case 0x8C: case 0x0E: case 0x2E: case 0x4E: case 0x6E: case 0xCE: case 0xEE:
+    case 0x0F: case 0x2F: case 0x4F: case 0x6F: case 0xCF: case 0xEF: case 0x8F:
+        return w >= threshold;
+    // absolute indexed
+    case 0x9D: case 0x99: case 0x1E: case 0x3E: case 0x5E: case 0x7E: case 0xDE: case 0xFE:
+    case 0x1F: case 0x3F: case 0x5F: case 0x7F: case 0xDF: case 0xFF:
+    case 0x1B: case 0x3B: case 0x5B: case 0x7B: case 0xDB: case 0xFB:
+    case 0x9F: case 0x9B: case 0x9C: case 0x9E:
+        return (uint32_t)w + 0xFF >= threshold;
+    // indirect: unknown target
+    case 0x81: case 0x91: case 0x03: case 0x13: case 0x23: case 0x33: case 0x43: case 0x53:
+    case 0x63: case 0x73: case 0xC3: case 0xD3: case 0xE3: case 0xF3: case 0x83: case 0x93:
+        return 1;
+    }
+    return 0;
+}
+
 // ---------------------------------------------------------------------------
 // Discovery
 
@@ -269,6 +293,15 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
         if (cfg->check_every_instruction) sb_put(&s, "    if (z->cyc >= until) return;\n");
         sb_printf(&s, "    z->pc = 0x%04X; z->cyc += %d; ", end, m6502_cycles[op]);
         emit_snippet(&s, cfg, bid, a, pg_m6502_snip[op]);
+        if (bid > 0) {
+            int n = pg_m6502_operands[op];
+            int b0 = n > 0 ? code_byte(cfg, bid, a, (uint16_t)(a + 1)) : 0;
+            int b1 = n > 1 ? code_byte(cfg, bid, a, (uint16_t)(a + 2)) : 0;
+            // A store may have switched the bank this code lives in; if so the
+            // next instruction comes from the new bank, via the dispatcher.
+            if (may_write_high(op, b0, b1, cfg->bank_write_threshold))
+                sb_printf(&s, " if (pg_bank(z) != %d) continue;", bid - 1);
+        }
         sb_put(&s, "\n    ");
         int next_listed = (i + 1 < d.count) && d.list[i + 1] == PG_KEY(bid, end);
         int same_region = in_window(cfg, end) == in_window(cfg, a);
