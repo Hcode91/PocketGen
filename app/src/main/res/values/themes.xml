@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.PocketGen" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="bg">#FF121014</color>
+    <color name="icon_bg">#FF1B1720</color>
+</resources>

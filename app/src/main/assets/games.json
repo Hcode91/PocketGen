@@ -1,0 +1,3293 @@
+{
+ "version": 1,
+ "games": [
+  {
+   "id": "appoooh",
+   "title": "Appoooh",
+   "year": 1984,
+   "release": "June 1, 1984",
+   "platforms": [
+    "Arcade"
+   ],
+   "system": "Arcade",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/appoooh"
+  },
+  {
+   "id": "m-u-s-c-l-e-tag-team-match",
+   "title": "M.U.S.C.L.E. Tag Team Match",
+   "year": 1985,
+   "release": "November 8, 1985",
+   "platforms": [
+    "NES"
+   ],
+   "system": "NES",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/m-u-s-c-l-e-tag-team-match"
+  },
+  {
+   "id": "nes-pro-wrestling",
+   "title": "NES Pro Wrestling",
+   "year": 1986,
+   "release": "October 21, 1986",
+   "platforms": [
+    "NES",
+    "Arcade"
+   ],
+   "system": "NES",
+   "portType": "Recomp port",
+   "developer": "Nintendo R&D3",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/nes-pro-wrestling"
+  },
+  {
+   "id": "sega-pro-wrestling",
+   "title": "SEGA Pro Wrestling",
+   "year": 1986,
+   "release": "December 1, 1986",
+   "platforms": [
+    "SEGA Master System"
+   ],
+   "system": "SEGA Master System",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/sega-pro-wrestling"
+  },
+  {
+   "id": "alex-demeo-s-title-match-pro-wrestling",
+   "title": "Alex DeMeo's Title Match Pro Wrestling",
+   "year": 1987,
+   "release": "January 1, 1987",
+   "platforms": [
+    "Atari ST"
+   ],
+   "system": "Atari ST",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/alex-demeo-s-title-match-pro-wrestling"
+  },
+  {
+   "id": "microleague-wrestling",
+   "title": "MicroLeague Wrestling",
+   "year": 1987,
+   "release": "January 1, 1987",
+   "platforms": [
+    "MS-DOS",
+    "Amiga",
+    "Atari ST",
+    "Commodore 64"
+   ],
+   "system": "MS-DOS",
+   "portType": "Recomp port",
+   "developer": "Micro League Multimedia Inc.",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/microleague-wrestling"
+  },
+  {
+   "id": "wwf-wrestlemania-1989",
+   "title": "WWF WrestleMania (1989)",
+   "year": 1989,
+   "release": "February 1, 1989",
+   "platforms": [
+    "NES"
+   ],
+   "system": "NES",
+   "portType": "Recomp port",
+   "developer": "Rare",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-wrestlemania-1989"
+  },
+  {
+   "id": "wwf-superstars-1989",
+   "title": "WWF Superstars (1989)",
+   "year": 1989,
+   "release": "May 1, 1989",
+   "platforms": [
+    "Arcade"
+   ],
+   "system": "Arcade",
+   "portType": "Recomp port",
+   "developer": "Technōs Japan",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-superstars-1989"
+  },
+  {
+   "id": "fire-pro-wrestling-combination-tag",
+   "title": "Fire Pro Wrestling Combination Tag",
+   "year": 1989,
+   "release": "June 22, 1989",
+   "platforms": [
+    "TurboGrafx-16 (PC Engine)"
+   ],
+   "system": "TurboGrafx-16 (PC Engine)",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-combination-tag"
+  },
+  {
+   "id": "sgt-slaughter-s-mat-wars",
+   "title": "Sgt. Slaughter's Mat Wars",
+   "year": 1989,
+   "release": "November 15, 1989",
+   "platforms": [
+    "Commodore 64"
+   ],
+   "system": "Commodore 64",
+   "portType": "Recomp port",
+   "developer": "Beam Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/sgt-slaughter-s-mat-wars"
+  },
+  {
+   "id": "superstar-pro-wrestling",
+   "title": "SuperStar Pro Wrestling",
+   "year": 1989,
+   "release": "December 9, 1989",
+   "platforms": [
+    "NES"
+   ],
+   "system": "NES",
+   "portType": "Recomp port",
+   "developer": "Nichibutsu",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/superstar-pro-wrestling"
+  },
+  {
+   "id": "wcw-wrestling",
+   "title": "WCW Wrestling",
+   "year": 1990,
+   "release": "April 1, 1990",
+   "platforms": [
+    "NES"
+   ],
+   "system": "NES",
+   "portType": "Recomp port",
+   "developer": "Nichibutsu",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-wrestling"
+  },
+  {
+   "id": "hal-wrestling",
+   "title": "Hal Wrestling",
+   "year": 1990,
+   "release": "September 14, 1990",
+   "platforms": [
+    "Game Boy"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/hal-wrestling"
+  },
+  {
+   "id": "wwf-wrestlemania-challenge",
+   "title": "WWF WrestleMania Challenge",
+   "year": 1990,
+   "release": "November 1, 1990",
+   "platforms": [
+    "NES"
+   ],
+   "system": "NES",
+   "portType": "Recomp port",
+   "developer": "Rare",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-wrestlemania-challenge"
+  },
+  {
+   "id": "cutie-suzuki-no-ringside-angel",
+   "title": "Cutie Suzuki no Ringside Angel",
+   "year": 1990,
+   "release": "December 12, 1990",
+   "platforms": [
+    "SEGA Genesis"
+   ],
+   "system": "SEGA Genesis",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/cutie-suzuki-no-ringside-angel"
+  },
+  {
+   "id": "wwf-superstars-1991",
+   "title": "WWF Superstars (1991)",
+   "year": 1991,
+   "release": "April 1, 1991",
+   "platforms": [
+    "Game Boy"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": "Rare",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-superstars-1991"
+  },
+  {
+   "id": "wwf-wrestlefest",
+   "title": "WWF WrestleFest",
+   "year": 1991,
+   "release": "June 1, 1991",
+   "platforms": [
+    "Arcade"
+   ],
+   "system": "Arcade",
+   "portType": "Recomp port",
+   "developer": "Technōs Japan",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-wrestlefest"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-sanjushi",
+   "title": "Shin Nippon Pro Wrestling: Toukon Sanjushi",
+   "year": 1991,
+   "release": "June 28, 1991",
+   "platforms": [
+    "Game Boy"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/shin-nippon-pro-wrestling-toukon-sanjushi"
+  },
+  {
+   "id": "fire-pro-wrestling-2nd-bout",
+   "title": "Fire Pro Wrestling 2nd Bout",
+   "year": 1991,
+   "release": "August 30, 1991",
+   "platforms": [
+    "TurboGrafx-16 (PC Engine)"
+   ],
+   "system": "TurboGrafx-16 (PC Engine)",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-2nd-bout"
+  },
+  {
+   "id": "wwf-wrestlemania-1991",
+   "title": "WWF WrestleMania (1991)",
+   "year": 1991,
+   "release": "December 15, 1991",
+   "platforms": [
+    "MS-DOS",
+    "Amiga",
+    "Amstrad CPC",
+    "Atari ST",
+    "Commodore 64",
+    "ZX Spectrum"
+   ],
+   "system": "MS-DOS",
+   "portType": "Recomp port",
+   "developer": "Twilight",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-wrestlemania-1991"
+  },
+  {
+   "id": "super-fire-pro-wrestling",
+   "title": "Super Fire Pro Wrestling",
+   "year": 1991,
+   "release": "December 20, 1991",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/super-fire-pro-wrestling"
+  },
+  {
+   "id": "american-tag-team-wrestling",
+   "title": "American Tag-Team Wrestling",
+   "year": 1992,
+   "release": "January 1, 1992",
+   "platforms": [
+    "Amiga",
+    "Commodore 64",
+    "ZX Spectrum"
+   ],
+   "system": "Amiga",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/american-tag-team-wrestling"
+  },
+  {
+   "id": "wwf-super-wrestlemania",
+   "title": "WWF Super WrestleMania",
+   "year": 1992,
+   "release": "February 12, 1992",
+   "platforms": [
+    "Super NES",
+    "SEGA Genesis"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-super-wrestlemania"
+  },
+  {
+   "id": "thunder-pro-wrestling-retsuden",
+   "title": "Thunder Pro Wrestling Retsuden",
+   "year": 1992,
+   "release": "March 27, 1992",
+   "platforms": [
+    "SEGA Genesis"
+   ],
+   "system": "SEGA Genesis",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/thunder-pro-wrestling-retsuden"
+  },
+  {
+   "id": "wwf-superstars-2",
+   "title": "WWF Superstars 2",
+   "year": 1992,
+   "release": "August 1, 1992",
+   "platforms": [
+    "Game Boy"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-superstars-2"
+  },
+  {
+   "id": "kinnikuman-dirty-challenger",
+   "title": "Kinnikuman: Dirty Challenger",
+   "year": 1992,
+   "release": "August 21, 1992",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/kinnikuman-dirty-challenger"
+  },
+  {
+   "id": "wwf-wrestlemania-steel-cage-challenge",
+   "title": "WWF WrestleMania: Steel Cage Challenge",
+   "year": 1992,
+   "release": "September 1, 1992",
+   "platforms": [
+    "NES",
+    "SEGA Game Gear",
+    "SEGA Master System",
+    "TV Game"
+   ],
+   "system": "NES",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-wrestlemania-steel-cage-challenge"
+  },
+  {
+   "id": "fire-pro-wrestling-3-legend-bout",
+   "title": "Fire Pro Wrestling 3: Legend Bout",
+   "year": 1992,
+   "release": "November 13, 1992",
+   "platforms": [
+    "TurboGrafx-16 (PC Engine)"
+   ],
+   "system": "TurboGrafx-16 (PC Engine)",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-3-legend-bout"
+  },
+  {
+   "id": "wwf-european-rampage-tour",
+   "title": "WWF European Rampage Tour",
+   "year": 1992,
+   "release": "December 13, 1992",
+   "platforms": [
+    "MS-DOS",
+    "Amiga",
+    "Atari ST",
+    "Commodore 64"
+   ],
+   "system": "MS-DOS",
+   "portType": "Recomp port",
+   "developer": "Arc Developers",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-european-rampage-tour"
+  },
+  {
+   "id": "super-fire-pro-wrestling-2",
+   "title": "Super Fire Pro Wrestling 2",
+   "year": 1992,
+   "release": "December 25, 1992",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/super-fire-pro-wrestling-2"
+  },
+  {
+   "id": "3-count-bout",
+   "title": "3 Count Bout",
+   "year": 1993,
+   "release": "March 25, 1993",
+   "platforms": [
+    "Arcade"
+   ],
+   "system": "Arcade",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/3-count-bout"
+  },
+  {
+   "id": "wwf-royal-rumble-1993",
+   "title": "WWF Royal Rumble (1993)",
+   "year": 1993,
+   "release": "June 8, 1993",
+   "platforms": [
+    "Super NES",
+    "SEGA Genesis"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/royal-rumble-1993/"
+  },
+  {
+   "id": "zen-nippon-pro-wrestling",
+   "title": "Zen-Nippon Pro Wrestling",
+   "year": 1993,
+   "release": "July 16, 1993",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/zen-nippon-pro-wrestling"
+  },
+  {
+   "id": "onita-atsushi-fmw",
+   "title": "Onita Atsushi: FMW",
+   "year": 1993,
+   "release": "August 6, 1993",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": null
+  },
+  {
+   "id": "wwf-king-of-the-ring",
+   "title": "WWF King of the Ring",
+   "year": 1993,
+   "release": "September 1, 1993",
+   "platforms": [
+    "Game Boy",
+    "NES"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": "Eastridge Technology",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-king-of-the-ring"
+  },
+  {
+   "id": "wwf-rage-in-the-cage",
+   "title": "WWF Rage In The Cage",
+   "year": 1993,
+   "release": "December 21, 1993",
+   "platforms": [
+    "SEGA CD"
+   ],
+   "system": "SEGA CD",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-rage-in-the-cage"
+  },
+  {
+   "id": "super-fire-pro-wrestling-iii-final-bout",
+   "title": "Super Fire Pro Wrestling III: Final Bout",
+   "year": 1993,
+   "release": "December 28, 1993",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/super-fire-pro-wrestling-iii-final-bout"
+  },
+  {
+   "id": "zen-nippon-pro-wrestling-dash-sekai-saikyou-tag",
+   "title": "Zen-Nippon Pro Wrestling Dash: Sekai Saikyou Tag",
+   "year": 1993,
+   "release": "December 28, 1993",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/zen-nippon-pro-wrestling-dash-sekai-saikyou-tag"
+  },
+  {
+   "id": "wcw-the-main-event",
+   "title": "WCW: The Main Event",
+   "year": 1994,
+   "release": "February 1, 1994",
+   "platforms": [
+    "Game Boy"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": "Beam Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-the-main-event"
+  },
+  {
+   "id": "zen-nippon-pro-wrestling-fight-da-pon",
+   "title": "Zen-Nippon Pro Wrestling: Fight da Pon!",
+   "year": 1994,
+   "release": "June 25, 1994",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/zen-nippon-pro-wrestling-fight-da-pon"
+  },
+  {
+   "id": "zen-nippon-pro-wrestling-jet",
+   "title": "Zen-Nippon Pro Wrestling Jet",
+   "year": 1994,
+   "release": "July 15, 1994",
+   "platforms": [
+    "Game Boy"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/zen-nippon-pro-wrestling-jet"
+  },
+  {
+   "id": "fire-pro-joshi-all-star-dream-slam",
+   "title": "Fire Pro Joshi: All-Star Dream Slam",
+   "year": 1994,
+   "release": "July 22, 1994",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-joshi-all-star-dream-slam"
+  },
+  {
+   "id": "fire-pro-gaiden-blazing-tornado",
+   "title": "Fire Pro Gaiden: Blazing Tornado",
+   "year": 1994,
+   "release": "August 25, 1994",
+   "platforms": [
+    "SEGA Saturn",
+    "Arcade"
+   ],
+   "system": "SEGA Saturn",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-gaiden-blazing-tornado"
+  },
+  {
+   "id": "wcw-superbrawl-wrestling",
+   "title": "WCW SuperBrawl Wrestling",
+   "year": 1994,
+   "release": "November 1, 1994",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Beam Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-superbrawl-wrestling"
+  },
+  {
+   "id": "super-fire-pro-wrestling-special",
+   "title": "Super Fire Pro Wrestling Special",
+   "year": 1994,
+   "release": "December 22, 1994",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/super-fire-pro-wrestling-special"
+  },
+  {
+   "id": "wwf-raw-1994",
+   "title": "WWF Raw (1994)",
+   "year": 1994,
+   "release": "December 22, 1994",
+   "platforms": [
+    "Game Boy",
+    "Super NES",
+    "SEGA Genesis",
+    "SEGA Game Gear"
+   ],
+   "system": "Game Boy",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-raw-1994"
+  },
+  {
+   "id": "zen-nippon-joshi-pro-wrestling-queen-of-queens",
+   "title": "Zen-Nippon Joshi Pro Wrestling: Queen of Queens",
+   "year": 1995,
+   "release": "March 24, 1995",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/zen-nippon-joshi-pro-wrestling-queen-of-queens"
+  },
+  {
+   "id": "zen-nippon-pro-wrestling-2-3-4-budoukan",
+   "title": "Zen-Nippon Pro Wrestling 2: 3-4 Budoukan",
+   "year": 1995,
+   "release": "April 7, 1995",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": null
+  },
+  {
+   "id": "extreme-warfare",
+   "title": "Extreme Warfare",
+   "year": 1995,
+   "release": "May 30, 1995",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/extreme-warfare"
+  },
+  {
+   "id": "super-fire-pro-wrestling-queen-s-special",
+   "title": "Super Fire Pro Wrestling: Queen's Special",
+   "year": 1995,
+   "release": "June 30, 1995",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/super-fire-pro-wrestling-queen-s-special"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-retsuden",
+   "title": "Shin Nippon Pro Wrestling: Toukon Retsuden",
+   "year": 1995,
+   "release": "September 29, 1995",
+   "platforms": [
+    "PlayStation 1",
+    "WonderSwan"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/shin-nippon-pro-wrestling-toukon-retsuden"
+  },
+  {
+   "id": "wwf-wrestlemania-the-arcade-game",
+   "title": "WWF WrestleMania: The Arcade Game",
+   "year": 1995,
+   "release": "October 18, 1995",
+   "platforms": [
+    "PlayStation 1",
+    "Super NES",
+    "SEGA Saturn",
+    "SEGA Genesis",
+    "MS-DOS",
+    "Arcade"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Midway Games",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-wrestlemania-the-arcade-game"
+  },
+  {
+   "id": "super-fire-pro-wrestling-x",
+   "title": "Super Fire Pro Wrestling X",
+   "year": 1995,
+   "release": "December 22, 1995",
+   "platforms": [
+    "Super NES"
+   ],
+   "system": "Super NES",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/super-fire-pro-wrestling-x"
+  },
+  {
+   "id": "royal-pro-wrestling-jikkyou-live",
+   "title": "Royal Pro Wrestling: Jikkyou Live!!",
+   "year": 1996,
+   "release": "February 23, 1996",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/royal-pro-wrestling-jikkyou-live"
+  },
+  {
+   "id": "fire-pro-wrestling-iron-slam-96",
+   "title": "Fire Pro Wrestling Iron Slam '96",
+   "year": 1996,
+   "release": "March 15, 1996",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-iron-slam-96"
+  },
+  {
+   "id": "virtual-pro-wrestling",
+   "title": "Virtual Pro Wrestling",
+   "year": 1996,
+   "release": "September 13, 1996",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/virtual-pro-wrestling"
+  },
+  {
+   "id": "power-move-pro-wrestling",
+   "title": "Power Move Pro Wrestling",
+   "year": 1996,
+   "release": "November 14, 1996",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/power-move-pro-wrestling"
+  },
+  {
+   "id": "wwf-in-your-house",
+   "title": "WWF In Your House",
+   "year": 1996,
+   "release": "November 21, 1996",
+   "platforms": [
+    "PlayStation 1",
+    "SEGA Saturn",
+    "MS-DOS"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-in-your-house"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-retsuden-2",
+   "title": "Shin Nippon Pro Wrestling: Toukon Retsuden 2",
+   "year": 1996,
+   "release": "December 20, 1996",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/shin-nippon-pro-wrestling-toukon-retsuden-2"
+  },
+  {
+   "id": "fire-pro-wrestling-s-6-men-scramble",
+   "title": "Fire Pro Wrestling S: 6 Men Scramble",
+   "year": 1996,
+   "release": "December 27, 1996",
+   "platforms": [
+    "SEGA Saturn"
+   ],
+   "system": "SEGA Saturn",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-s-6-men-scramble"
+  },
+  {
+   "id": "wcw-vs-the-world",
+   "title": "WCW vs. the World",
+   "year": 1997,
+   "release": "February 28, 1997",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-vs-the-world"
+  },
+  {
+   "id": "all-japan-pro-wrestling-featuring-virtua",
+   "title": "All-Japan Pro Wrestling featuring Virtua",
+   "year": 1997,
+   "release": "October 23, 1997",
+   "platforms": [
+    "SEGA Saturn",
+    "Arcade"
+   ],
+   "system": "SEGA Saturn",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/all-japan-pro-wrestling-featuring-virtua"
+  },
+  {
+   "id": "wcw-vs-nwo-world-tour",
+   "title": "WCW vs. nWo: World Tour",
+   "year": 1997,
+   "release": "December 2, 1997",
+   "platforms": [
+    "Nintendo 64"
+   ],
+   "system": "Nintendo 64",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-vs-nwo-world-tour"
+  },
+  {
+   "id": "virtual-pro-wrestling-64",
+   "title": "Virtual Pro Wrestling 64",
+   "year": 1997,
+   "release": "December 19, 1997",
+   "platforms": [
+    "Nintendo 64"
+   ],
+   "system": "Nintendo 64",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/virtual-pro-wrestling-64"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-road-brave-spirits",
+   "title": "Shin Nippon Pro Wrestling: Toukon Road - Brave Spirits",
+   "year": 1998,
+   "release": "January 4, 1998",
+   "platforms": [
+    "Nintendo 64"
+   ],
+   "system": "Nintendo 64",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/shin-nippon-pro-wrestling-toukon-road-brave-spirits"
+  },
+  {
+   "id": "wcw-nitro",
+   "title": "WCW Nitro",
+   "year": 1998,
+   "release": "January 15, 1998",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 1",
+    "Nintendo 64"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Inland Productions",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-nitro"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-retsuden-3",
+   "title": "Shin Nippon Pro Wrestling: Toukon Retsuden 3",
+   "year": 1998,
+   "release": "March 26, 1998",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/shin-nippon-pro-wrestling-toukon-retsuden-3"
+  },
+  {
+   "id": "all-japan-woman-pro-wrestling",
+   "title": "All Japan Woman Pro Wrestling",
+   "year": 1998,
+   "release": "July 23, 1998",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/all-japan-woman-pro-wrestling"
+  },
+  {
+   "id": "wwf-war-zone",
+   "title": "WWF War Zone",
+   "year": 1998,
+   "release": "July 24, 1998",
+   "platforms": [
+    "PlayStation 1",
+    "Game Boy",
+    "Nintendo 64"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-war-zone"
+  },
+  {
+   "id": "wcw-nwo-revenge",
+   "title": "WCW/nWo Revenge",
+   "year": 1998,
+   "release": "October 26, 1998",
+   "platforms": [
+    "Nintendo 64"
+   ],
+   "system": "Nintendo 64",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-nwo-revenge"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-road-2-the-next-generation",
+   "title": "Shin Nippon Pro Wrestling: Toukon Road 2 - The Next Generation",
+   "year": 1998,
+   "release": "December 26, 1998",
+   "platforms": [
+    "Nintendo 64"
+   ],
+   "system": "Nintendo 64",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/shin-nippon-pro-wrestling-toukon-road-2-the-next-generation"
+  },
+  {
+   "id": "wcw-nwo-thunder",
+   "title": "WCW/nWo Thunder",
+   "year": 1999,
+   "release": "January 12, 1999",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Inland Productions",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-nwo-thunder"
+  },
+  {
+   "id": "zen-nippon-pro-wrestling-soul-of-champion",
+   "title": "Zen-Nippon Pro Wrestling: Soul of Champion",
+   "year": 1999,
+   "release": "April 8, 1999",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Human Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/zen-nippon-pro-wrestling-soul-of-champion"
+  },
+  {
+   "id": "fire-pro-wrestling-g",
+   "title": "Fire Pro Wrestling G",
+   "year": 1999,
+   "release": "June 24, 1999",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "S-Neo",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-g"
+  },
+  {
+   "id": "giant-gram-all-japan-pro-wrestling-2",
+   "title": "Giant Gram: All Japan Pro Wrestling 2",
+   "year": 1999,
+   "release": "June 24, 1999",
+   "platforms": [
+    "Dreamcast",
+    "Arcade"
+   ],
+   "system": "Dreamcast",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/giant-gram-all-japan-pro-wrestling-2"
+  },
+  {
+   "id": "wwf-attitude",
+   "title": "WWF Attitude",
+   "year": 1999,
+   "release": "August 5, 1999",
+   "platforms": [
+    "PlayStation 1",
+    "Game Boy Color",
+    "Dreamcast",
+    "Nintendo 64"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-attitude"
+  },
+  {
+   "id": "wcw-mayhem",
+   "title": "WCW Mayhem",
+   "year": 1999,
+   "release": "August 31, 1999",
+   "platforms": [
+    "PlayStation 1",
+    "Game Boy Color",
+    "Nintendo 64"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Kodiak Interactive",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-mayhem"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-retsuden-4",
+   "title": "Shin Nippon Pro Wrestling: Toukon Retsuden 4",
+   "year": 1999,
+   "release": "September 2, 1999",
+   "platforms": [
+    "Dreamcast",
+    "Arcade"
+   ],
+   "system": "Dreamcast",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/shin-nippon-pro-wrestling-toukon-retsuden-4"
+  },
+  {
+   "id": "wwf-wrestlemania-2000",
+   "title": "WWF WrestleMania 2000",
+   "year": 1999,
+   "release": "October 12, 1999",
+   "platforms": [
+    "Game Boy Color",
+    "Nintendo 64"
+   ],
+   "system": "Game Boy Color",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-wrestlemania-2000"
+  },
+  {
+   "id": "the-pro-wrestling",
+   "title": "The Pro Wrestling",
+   "year": 1999,
+   "release": "December 9, 1999",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/the-pro-wrestling"
+  },
+  {
+   "id": "alterworld-wrestling",
+   "title": "AlterWorld Wrestling",
+   "year": 2000,
+   "release": "January 1, 2000",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/alterworld-wrestling"
+  },
+  {
+   "id": "virtual-pro-wrestling-2",
+   "title": "Virtual Pro Wrestling 2",
+   "year": 2000,
+   "release": "January 28, 2000",
+   "platforms": [
+    "Nintendo 64"
+   ],
+   "system": "Nintendo 64",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/virtual-pro-wrestling-2"
+  },
+  {
+   "id": "ecw-hardcore-revolution",
+   "title": "ECW Hardcore Revolution",
+   "year": 2000,
+   "release": "February 1, 2000",
+   "platforms": [
+    "PlayStation 1",
+    "Game Boy Color",
+    "Dreamcast",
+    "Nintendo 64"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/ecw-hardcore-revolution"
+  },
+  {
+   "id": "wwf-smackdown-1",
+   "title": "WWF SmackDown! 1",
+   "year": 2000,
+   "release": "March 2, 2000",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/smackdown/"
+  },
+  {
+   "id": "all-star-pro-wrestling",
+   "title": "All Star Pro Wrestling",
+   "year": 2000,
+   "release": "June 8, 2000",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/all-star-pro-wrestling"
+  },
+  {
+   "id": "giant-gram-2000-all-japan-pro-wrestling-3",
+   "title": "Giant Gram 2000: All-Japan Pro Wrestling 3",
+   "year": 2000,
+   "release": "August 10, 2000",
+   "platforms": [
+    "Dreamcast",
+    "Arcade"
+   ],
+   "system": "Dreamcast",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/giant-gram-2000-all-japan-pro-wrestling-3"
+  },
+  {
+   "id": "wwf-royal-rumble-2000",
+   "title": "WWF Royal Rumble (2000)",
+   "year": 2000,
+   "release": "August 14, 2000",
+   "platforms": [
+    "Dreamcast",
+    "Arcade"
+   ],
+   "system": "Dreamcast",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-royal-rumble-2000"
+  },
+  {
+   "id": "ecw-anarchy-rulz",
+   "title": "ECW Anarchy Rulz",
+   "year": 2000,
+   "release": "August 15, 2000",
+   "platforms": [
+    "PlayStation 1",
+    "Dreamcast"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/ecw-anarchy-rulz"
+  },
+  {
+   "id": "fire-pro-wrestling-for-wonderswan",
+   "title": "Fire Pro Wrestling for WonderSwan",
+   "year": 2000,
+   "release": "August 31, 2000",
+   "platforms": [
+    "WonderSwan"
+   ],
+   "system": "WonderSwan",
+   "portType": "Recomp port",
+   "developer": "Shimada Kikaku",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-for-wonderswan"
+  },
+  {
+   "id": "wcw-backstage-assault",
+   "title": "WCW Backstage Assault",
+   "year": 2000,
+   "release": "November 8, 2000",
+   "platforms": [
+    "PlayStation 1",
+    "Nintendo 64"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Kodiak Interactive",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wcw-backstage-assault"
+  },
+  {
+   "id": "wwf-no-mercy",
+   "title": "WWF No Mercy",
+   "year": 2000,
+   "release": "November 17, 2000",
+   "platforms": [
+    "Nintendo 64"
+   ],
+   "system": "Nintendo 64",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/no-mercy/"
+  },
+  {
+   "id": "wwf-smackdown-2-know-your-role",
+   "title": "WWF SmackDown! 2: Know Your Role",
+   "year": 2000,
+   "release": "November 21, 2000",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/sd-kyr/"
+  },
+  {
+   "id": "the-pro-wrestling-2",
+   "title": "The Pro Wrestling 2",
+   "year": 2000,
+   "release": "December 14, 2000",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/the-pro-wrestling-2"
+  },
+  {
+   "id": "fire-pro-wrestling-i",
+   "title": "Fire Pro Wrestling i",
+   "year": 2001,
+   "release": "January 22, 2001",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-i"
+  },
+  {
+   "id": "wwf-with-authority",
+   "title": "WWF With Authority!",
+   "year": 2001,
+   "release": "February 21, 2001",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Genetic Anomalies Inc",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-with-authority"
+  },
+  {
+   "id": "fire-pro-wrestling-d",
+   "title": "Fire Pro Wrestling D",
+   "year": 2001,
+   "release": "March 1, 2001",
+   "platforms": [
+    "Dreamcast"
+   ],
+   "system": "Dreamcast",
+   "portType": "Recomp port",
+   "developer": "S-Neo",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-d"
+  },
+  {
+   "id": "fire-pro-wrestling",
+   "title": "Fire Pro Wrestling",
+   "year": 2001,
+   "release": "March 21, 2001",
+   "platforms": [
+    "Game Boy Advance"
+   ],
+   "system": "Game Boy Advance",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling"
+  },
+  {
+   "id": "extreme-warfare-deluxe",
+   "title": "Extreme Warfare Deluxe",
+   "year": 2001,
+   "release": "April 1, 2001",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/extreme-warfare-deluxe"
+  },
+  {
+   "id": "the-simpsons-wrestling",
+   "title": "The Simpsons Wrestling",
+   "year": 2001,
+   "release": "April 3, 2001",
+   "platforms": [
+    "PlayStation 1"
+   ],
+   "system": "PlayStation 1",
+   "portType": "Recomp port",
+   "developer": "Big Ape Productions",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/the-simpsons-wrestling"
+  },
+  {
+   "id": "federation-online",
+   "title": "Federation Online",
+   "year": 2001,
+   "release": "June 1, 2001",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/federation-online"
+  },
+  {
+   "id": "wwf-betrayal",
+   "title": "WWF Betrayal",
+   "year": 2001,
+   "release": "August 7, 2001",
+   "platforms": [
+    "Game Boy Color"
+   ],
+   "system": "Game Boy Color",
+   "portType": "Recomp port",
+   "developer": "WayForward Technologies",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-betrayal"
+  },
+  {
+   "id": "wwf-road-to-wrestlemania",
+   "title": "WWF Road to WrestleMania",
+   "year": 2001,
+   "release": "November 16, 2001",
+   "platforms": [
+    "Game Boy Advance"
+   ],
+   "system": "Game Boy Advance",
+   "portType": "Recomp port",
+   "developer": "Natsume",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwf-road-to-wrestlemania"
+  },
+  {
+   "id": "wwf-smackdown-just-bring-it",
+   "title": "WWF SmackDown!: Just Bring It",
+   "year": 2001,
+   "release": "November 16, 2001",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/sd-jbi/"
+  },
+  {
+   "id": "all-star-pro-wrestling-ii",
+   "title": "All Star Pro Wrestling II",
+   "year": 2001,
+   "release": "November 22, 2001",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/all-star-pro-wrestling-ii"
+  },
+  {
+   "id": "legends-of-wrestling",
+   "title": "Legends of Wrestling",
+   "year": 2001,
+   "release": "December 3, 2001",
+   "platforms": [
+    "PlayStation 2",
+    "Xbox",
+    "GameCube"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": null
+  },
+  {
+   "id": "wwe-mobile-madness",
+   "title": "WWE Mobile Madness",
+   "year": 2002,
+   "release": "January 3, 2002",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": "NuvoStudios",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-mobile-madness"
+  },
+  {
+   "id": "fire-pro-wrestling-j",
+   "title": "Fire Pro Wrestling J",
+   "year": 2002,
+   "release": "February 5, 2002",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-j"
+  },
+  {
+   "id": "wwe-raw",
+   "title": "WWE Raw",
+   "year": 2002,
+   "release": "February 11, 2002",
+   "platforms": [
+    "PC Windows",
+    "Xbox"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Anchor Inc.",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-raw"
+  },
+  {
+   "id": "kinnikuman-nisei-dream-tag-match",
+   "title": "Kinnikuman Nisei: Dream Tag Match",
+   "year": 2002,
+   "release": "March 2, 2002",
+   "platforms": [
+    "WonderSwan Color"
+   ],
+   "system": "WonderSwan Color",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/kinnikuman-nisei-dream-tag-match"
+  },
+  {
+   "id": "shin-nippon-pro-wrestling-toukon-retsuden-advance",
+   "title": "Shin Nippon Pro Wrestling: Toukon Retsuden Advance",
+   "year": 2002,
+   "release": "March 29, 2002",
+   "platforms": [
+    "Game Boy Advance"
+   ],
+   "system": "Game Boy Advance",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": null
+  },
+  {
+   "id": "wwe-wrestlemania-x8",
+   "title": "WWE WrestleMania X8",
+   "year": 2002,
+   "release": "June 9, 2002",
+   "platforms": [
+    "GameCube"
+   ],
+   "system": "GameCube",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-wrestlemania-x8"
+  },
+  {
+   "id": "extreme-warfare-revenge",
+   "title": "Extreme Warfare Revenge",
+   "year": 2002,
+   "release": "June 15, 2002",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/extreme-warfare-revenge"
+  },
+  {
+   "id": "fire-pro-wrestling-2",
+   "title": "Fire Pro Wrestling 2",
+   "year": 2002,
+   "release": "July 19, 2002",
+   "platforms": [
+    "Game Boy Advance"
+   ],
+   "system": "Game Boy Advance",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-2"
+  },
+  {
+   "id": "wwe-road-to-wrestlemania-x8",
+   "title": "WWE Road to WrestleMania X8",
+   "year": 2002,
+   "release": "October 23, 2002",
+   "platforms": [
+    "Game Boy Advance"
+   ],
+   "system": "Game Boy Advance",
+   "portType": "Recomp port",
+   "developer": "Natsume",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-road-to-wrestlemania-x8"
+  },
+  {
+   "id": "wwe-smackdown-shut-your-mouth",
+   "title": "WWE SmackDown!: Shut Your Mouth",
+   "year": 2002,
+   "release": "November 13, 2002",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/sd-sym/"
+  },
+  {
+   "id": "legends-of-wrestling-ii",
+   "title": "Legends of Wrestling II",
+   "year": 2002,
+   "release": "November 26, 2002",
+   "platforms": [
+    "PlayStation 2",
+    "Xbox",
+    "GameCube",
+    "Game Boy Advance"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Sculptured Software",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/legends-of-wrestling-ii"
+  },
+  {
+   "id": "federation-wrestling",
+   "title": "Federation Wrestling",
+   "year": 2002,
+   "release": "December 1, 2002",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/federation-wrestling"
+  },
+  {
+   "id": "king-of-colosseum-red",
+   "title": "King Of Colosseum Red",
+   "year": 2002,
+   "release": "December 19, 2002",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/king-of-colosseum-red"
+  },
+  {
+   "id": "def-jam-vendetta",
+   "title": "Def Jam Vendetta",
+   "year": 2003,
+   "release": "January 31, 2003",
+   "platforms": [
+    "PlayStation 2",
+    "GameCube"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/def-jam-vendetta"
+  },
+  {
+   "id": "king-of-colosseum-green",
+   "title": "King Of Colosseum Green",
+   "year": 2003,
+   "release": "March 6, 2003",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/king-of-colosseum-green"
+  },
+  {
+   "id": "wwe-crush-hour",
+   "title": "WWE Crush Hour",
+   "year": 2003,
+   "release": "March 17, 2003",
+   "platforms": [
+    "PlayStation 2",
+    "GameCube"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Pacific Coast Power & Light",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-crush-hour"
+  },
+  {
+   "id": "federation-booker",
+   "title": "Federation Booker",
+   "year": 2003,
+   "release": "May 1, 2003",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/federation-booker"
+  },
+  {
+   "id": "fire-pro-wrestling-z",
+   "title": "Fire Pro Wrestling Z",
+   "year": 2003,
+   "release": "June 5, 2003",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-z"
+  },
+  {
+   "id": "ultimate-muscle-the-path-of-the-superhero",
+   "title": "Ultimate Muscle: The Path of the Superhero",
+   "year": 2003,
+   "release": "June 5, 2003",
+   "platforms": [
+    "Game Boy Advance"
+   ],
+   "system": "Game Boy Advance",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/ultimate-muscle-the-path-of-the-superhero"
+  },
+  {
+   "id": "wwe-mobile-madness-hardcore",
+   "title": "WWE Mobile Madness: Hardcore",
+   "year": 2003,
+   "release": "July 3, 2003",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": "NuvoStudios",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-mobile-madness-hardcore"
+  },
+  {
+   "id": "all-star-pro-wrestling-iii",
+   "title": "All Star Pro Wrestling III",
+   "year": 2003,
+   "release": "August 7, 2003",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/all-star-pro-wrestling-iii"
+  },
+  {
+   "id": "wwe-mobile-madness-cage",
+   "title": "WWE Mobile Madness: Cage",
+   "year": 2003,
+   "release": "August 18, 2003",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": "Cybiko",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-mobile-madness-cage"
+  },
+  {
+   "id": "wwe-wrestlemania-xix",
+   "title": "WWE WrestleMania XIX",
+   "year": 2003,
+   "release": "September 8, 2003",
+   "platforms": [
+    "GameCube"
+   ],
+   "system": "GameCube",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-wrestlemania-xix"
+  },
+  {
+   "id": "wwe-raw-2",
+   "title": "WWE Raw 2",
+   "year": 2003,
+   "release": "September 16, 2003",
+   "platforms": [
+    "Xbox"
+   ],
+   "system": "Xbox",
+   "portType": "Recomp port",
+   "developer": "Anchor Inc.",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-raw-2"
+  },
+  {
+   "id": "backyard-wrestling-don-t-try-this-at-home",
+   "title": "Backyard Wrestling: Don't Try This at Home",
+   "year": 2003,
+   "release": "October 7, 2003",
+   "platforms": [
+    "PlayStation 2",
+    "Xbox"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/backyard-wrestling-don-t-try-this-at-home"
+  },
+  {
+   "id": "mtv-s-celebrity-deathmatch",
+   "title": "MTV's Celebrity Deathmatch",
+   "year": 2003,
+   "release": "October 14, 2003",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 2",
+    "Xbox",
+    "PlayStation 1"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Big Ape Productions",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/mtv-s-celebrity-deathmatch"
+  },
+  {
+   "id": "wwe-smackdown-here-comes-the-pain",
+   "title": "WWE SmackDown!: Here Comes The Pain",
+   "year": 2003,
+   "release": "October 27, 2003",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/sd-hctp/"
+  },
+  {
+   "id": "all-girl-wrestling-ultimate-angels",
+   "title": "All Girl Wrestling: Ultimate Angels",
+   "year": 2004,
+   "release": "January 1, 2004",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/all-girl-wrestling-ultimate-angels"
+  },
+  {
+   "id": "antonio-inoki-vs-jaleco",
+   "title": "Antonio Inoki vs Jaleco",
+   "year": 2004,
+   "release": "January 1, 2004",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/antonio-inoki-vs-jaleco"
+  },
+  {
+   "id": "total-extreme-wrestling-2004",
+   "title": "Total Extreme Wrestling 2004",
+   "year": 2004,
+   "release": "March 31, 2004",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2004"
+  },
+  {
+   "id": "booking-mpire",
+   "title": "Booking MPire",
+   "year": 2004,
+   "release": "April 1, 2004",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/booking-mpire"
+  },
+  {
+   "id": "online-pro-wrestling",
+   "title": "Online Pro Wrestling",
+   "year": 2004,
+   "release": "May 6, 2004",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/online-pro-wrestling"
+  },
+  {
+   "id": "wrestling-mpire",
+   "title": "Wrestling MPire",
+   "year": 2004,
+   "release": "May 19, 2004",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestling-mpire"
+  },
+  {
+   "id": "showdown-legends-of-wrestling",
+   "title": "Showdown: Legends of Wrestling",
+   "year": 2004,
+   "release": "June 22, 2004",
+   "platforms": [
+    "PlayStation 2",
+    "Xbox"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Iguana Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/showdown-legends-of-wrestling"
+  },
+  {
+   "id": "galactic-wrestling-featuring-ultimate-muscle",
+   "title": "Galactic Wrestling: Featuring Ultimate Muscle",
+   "year": 2004,
+   "release": "June 30, 2004",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/galactic-wrestling-featuring-ultimate-muscle"
+  },
+  {
+   "id": "wwe-day-of-reckoning",
+   "title": "WWE Day Of Reckoning",
+   "year": 2004,
+   "release": "August 30, 2004",
+   "platforms": [
+    "GameCube"
+   ],
+   "system": "GameCube",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-day-of-reckoning"
+  },
+  {
+   "id": "king-of-colosseum-ii",
+   "title": "King Of Colosseum II",
+   "year": 2004,
+   "release": "September 9, 2004",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/king-of-colosseum-ii"
+  },
+  {
+   "id": "wwe-survivor-series",
+   "title": "WWE Survivor Series",
+   "year": 2004,
+   "release": "October 21, 2004",
+   "platforms": [
+    "Game Boy Advance"
+   ],
+   "system": "Game Boy Advance",
+   "portType": "Recomp port",
+   "developer": "Natsume",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-survivor-series"
+  },
+  {
+   "id": "wwe-smackdown-vs-raw",
+   "title": "WWE SmackDown! vs. Raw",
+   "year": 2004,
+   "release": "November 2, 2004",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/svr/"
+  },
+  {
+   "id": "rumble-roses",
+   "title": "Rumble Roses",
+   "year": 2004,
+   "release": "November 9, 2004",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/rumble-roses"
+  },
+  {
+   "id": "backyard-wrestling-2-there-goes-the-neighborhood",
+   "title": "Backyard Wrestling 2: There Goes the Neighborhood",
+   "year": 2004,
+   "release": "November 16, 2004",
+   "platforms": [
+    "PlayStation 2",
+    "Xbox"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/backyard-wrestling-2-there-goes-the-neighborhood"
+  },
+  {
+   "id": "wwe-raw-mobile",
+   "title": "WWE Raw (Mobile)",
+   "year": 2005,
+   "release": "February 1, 2005",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": "Rockpool Games",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-raw-mobile"
+  },
+  {
+   "id": "wwe-smackdown-mobile",
+   "title": "WWE SmackDown! (Mobile)",
+   "year": 2005,
+   "release": "February 1, 2005",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": "THQ Wireless",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-smackdown-mobile"
+  },
+  {
+   "id": "wwe-wrestlemania-21",
+   "title": "WWE WrestleMania 21",
+   "year": 2005,
+   "release": "April 20, 2005",
+   "platforms": [
+    "Xbox"
+   ],
+   "system": "Xbox",
+   "portType": "Recomp port",
+   "developer": "Studio Gigante",
+   "infoUrl": "https://www.thesmackdownhotel.com/wrestlemania21/"
+  },
+  {
+   "id": "wwe-aftershock",
+   "title": "WWE Aftershock",
+   "year": 2005,
+   "release": "May 19, 2005",
+   "platforms": [
+    "N-Gage"
+   ],
+   "system": "N-Gage",
+   "portType": "Recomp port",
+   "developer": "Exient Entertainment",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-aftershock"
+  },
+  {
+   "id": "ultimate-muscle-legends-vs-new-generation",
+   "title": "Ultimate Muscle: Legends vs New Generation",
+   "year": 2005,
+   "release": "June 5, 2005",
+   "platforms": [
+    "GameCube"
+   ],
+   "system": "GameCube",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/ultimate-muscle-legends-vs-new-generation"
+  },
+  {
+   "id": "all-japan-pro-wrestling-micro-rumble-round-1",
+   "title": "All-Japan Pro Wrestling Micro Rumble Round 1",
+   "year": 2005,
+   "release": "July 25, 2005",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/all-japan-pro-wrestling-micro-rumble-round-1"
+  },
+  {
+   "id": "wwe-plug-n-play",
+   "title": "WWE Plug N' Play",
+   "year": 2005,
+   "release": "August 29, 2005",
+   "platforms": [
+    "TV Game"
+   ],
+   "system": "TV Game",
+   "portType": "Recomp port",
+   "developer": "Jakks Pacific",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-plug-n-play"
+  },
+  {
+   "id": "wwe-day-of-reckoning-2",
+   "title": "WWE Day Of Reckoning 2",
+   "year": 2005,
+   "release": "August 29, 2005",
+   "platforms": [
+    "GameCube"
+   ],
+   "system": "GameCube",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe-day-of-reckoning-2"
+  },
+  {
+   "id": "fire-pro-wrestling-returns",
+   "title": "Fire Pro Wrestling Returns",
+   "year": 2005,
+   "release": "September 15, 2005",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-returns"
+  },
+  {
+   "id": "total-extreme-wrestling-2005",
+   "title": "Total Extreme Wrestling 2005",
+   "year": 2005,
+   "release": "October 6, 2005",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2005"
+  },
+  {
+   "id": "wwe-smackdown-vs-raw-2006",
+   "title": "WWE SmackDown! vs. Raw 2006",
+   "year": 2005,
+   "release": "November 11, 2005",
+   "platforms": [
+    "PlayStation 2",
+    "PSP"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/svr2006/"
+  },
+  {
+   "id": "wrestling-encore",
+   "title": "Wrestling Encore",
+   "year": 2005,
+   "release": "December 1, 2005",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestling-encore"
+  },
+  {
+   "id": "wrestle-kingdom",
+   "title": "Wrestle Kingdom",
+   "year": 2005,
+   "release": "December 22, 2005",
+   "platforms": [
+    "Xbox 360",
+    "PlayStation 2"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestle-kingdom"
+  },
+  {
+   "id": "kinnikuman-muscle-generations",
+   "title": "Kinnikuman: Muscle Generations",
+   "year": 2006,
+   "release": "February 23, 2006",
+   "platforms": [
+    "PSP"
+   ],
+   "system": "PSP",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/kinnikuman-muscle-generations"
+  },
+  {
+   "id": "booking-encore",
+   "title": "Booking Encore",
+   "year": 2006,
+   "release": "March 1, 2006",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/booking-encore"
+  },
+  {
+   "id": "kinnikuman-muscle-grand-prix-max",
+   "title": "Kinnikuman Muscle Grand Prix MAX",
+   "year": 2006,
+   "release": "March 15, 2006",
+   "platforms": [
+    "PlayStation 2",
+    "Arcade"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/kinnikuman-muscle-grand-prix-max"
+  },
+  {
+   "id": "rumble-roses-double-x",
+   "title": "Rumble Roses Double X",
+   "year": 2006,
+   "release": "March 28, 2006",
+   "platforms": [
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/rumble-roses-double-x"
+  },
+  {
+   "id": "nacho-libre",
+   "title": "Nacho Libre",
+   "year": 2006,
+   "release": "October 26, 2006",
+   "platforms": [
+    "Nintendo DS"
+   ],
+   "system": "Nintendo DS",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/nacho-libre"
+  },
+  {
+   "id": "wwe-smackdown-vs-raw-2007",
+   "title": "WWE SmackDown vs. Raw 2007",
+   "year": 2006,
+   "release": "November 14, 2006",
+   "platforms": [
+    "Xbox 360",
+    "PlayStation 2",
+    "PSP"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/svr2007/"
+  },
+  {
+   "id": "total-extreme-wrestling-2007",
+   "title": "Total Extreme Wrestling 2007",
+   "year": 2006,
+   "release": "December 29, 2006",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2007"
+  },
+  {
+   "id": "wrestle-kingdom-2",
+   "title": "Wrestle Kingdom 2",
+   "year": 2007,
+   "release": "May 10, 2007",
+   "platforms": [
+    "PlayStation 2"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestle-kingdom-2"
+  },
+  {
+   "id": "kinnikuman-muscle-grand-prix-max-2-tokumori",
+   "title": "Kinnikuman Muscle Grand Prix MAX 2: Tokumori",
+   "year": 2007,
+   "release": "June 21, 2007",
+   "platforms": [
+    "PlayStation 2",
+    "Arcade"
+   ],
+   "system": "PlayStation 2",
+   "portType": "Recomp port",
+   "developer": "AKI Corporation",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/kinnikuman-muscle-grand-prix-max-2-tokumori"
+  },
+  {
+   "id": "wwe-smackdown-vs-raw-2008",
+   "title": "WWE SmackDown vs. Raw 2008",
+   "year": 2007,
+   "release": "November 13, 2007",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "PlayStation 2",
+    "PSP",
+    "Nintendo Wii",
+    "Nintendo DS",
+    "Mobile"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/svr2008/"
+  },
+  {
+   "id": "wrestling-mpire-2008",
+   "title": "Wrestling MPire 2008",
+   "year": 2008,
+   "release": "May 20, 2008",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestling-mpire-2008"
+  },
+  {
+   "id": "total-extreme-wrestling-2008",
+   "title": "Total Extreme Wrestling 2008",
+   "year": 2008,
+   "release": "June 7, 2008",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2008"
+  },
+  {
+   "id": "tna-impact",
+   "title": "TNA iMPACT!",
+   "year": 2008,
+   "release": "September 9, 2008",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "PlayStation 2",
+    "Nintendo Wii"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Midway Studios Los Angeles",
+   "infoUrl": "https://www.thesmackdownhotel.com/tna-impact/"
+  },
+  {
+   "id": "wwe-smackdown-vs-raw-2009",
+   "title": "WWE SmackDown vs. Raw 2009",
+   "year": 2008,
+   "release": "November 7, 2008",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "PlayStation 2",
+    "PSP",
+    "Nintendo Wii",
+    "Nintendo DS",
+    "Mobile"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/svr2009/"
+  },
+  {
+   "id": "hulkamania-wrestling",
+   "title": "Hulkamania Wrestling",
+   "year": 2009,
+   "release": "March 11, 2009",
+   "platforms": [
+    "Mobile"
+   ],
+   "system": "Mobile (Java/BREW)",
+   "portType": "Java/BREW runtime",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/hulkamania-wrestling"
+  },
+  {
+   "id": "wwe-legends-of-wrestlemania",
+   "title": "WWE Legends of WrestleMania",
+   "year": 2009,
+   "release": "March 19, 2009",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "iOS (iPhone/iPad)",
+    "Mobile"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-legends-of-wrestlemania"
+  },
+  {
+   "id": "tna-wrestling",
+   "title": "TNA Wrestling",
+   "year": 2009,
+   "release": "March 30, 2009",
+   "platforms": [
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "iOS",
+   "portType": "iOS runtime",
+   "developer": "Long Tail Studios",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/tna-wrestling"
+  },
+  {
+   "id": "wwe-smackdown-vs-raw-2010",
+   "title": "WWE SmackDown vs. Raw 2010",
+   "year": 2009,
+   "release": "October 20, 2009",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "PlayStation 2",
+    "PSP",
+    "Nintendo Wii",
+    "Nintendo DS",
+    "Mobile"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/svr2010/"
+  },
+  {
+   "id": "total-extreme-wrestling-2010",
+   "title": "Total Extreme Wrestling 2010",
+   "year": 2010,
+   "release": "January 25, 2010",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2010"
+  },
+  {
+   "id": "tna-impact-cross-the-line",
+   "title": "TNA iMPACT!: Cross the Line",
+   "year": 2010,
+   "release": "June 21, 2010",
+   "platforms": [
+    "PSP",
+    "Nintendo DS"
+   ],
+   "system": "PSP",
+   "portType": "Recomp port",
+   "developer": "Midway Studios Los Angeles",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/tna-impact-cross-the-line"
+  },
+  {
+   "id": "action-arcade-wrestling",
+   "title": "Action Arcade Wrestling",
+   "year": 2010,
+   "release": "September 11, 2010",
+   "platforms": [
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/action-arcade-wrestling"
+  },
+  {
+   "id": "lucha-libre-aaa-h-roes-del-ring",
+   "title": "Lucha Libre AAA: Héroes del Ring",
+   "year": 2010,
+   "release": "October 12, 2010",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Immersion Software & Graphics",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/aaa-lucha-libre-heroes-del-ring"
+  },
+  {
+   "id": "wwe-smackdown-vs-raw-2011",
+   "title": "WWE SmackDown vs. Raw 2011",
+   "year": 2010,
+   "release": "October 26, 2010",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "PlayStation 2",
+    "PSP",
+    "Nintendo Wii"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/svr2011/"
+  },
+  {
+   "id": "wwe-superstar-slingshot",
+   "title": "WWE Superstar Slingshot",
+   "year": 2011,
+   "release": "March 24, 2011",
+   "platforms": [
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "iOS",
+   "portType": "iOS runtime",
+   "developer": "Genera Interactive",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-superstar-slingshot"
+  },
+  {
+   "id": "wwe-all-stars",
+   "title": "WWE All Stars",
+   "year": 2011,
+   "release": "March 29, 2011",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "PlayStation 2",
+    "PSP",
+    "Nintendo Wii",
+    "Nintendo 3DS"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "THQ San Diego",
+   "infoUrl": "https://www.thesmackdownhotel.com/allstars/"
+  },
+  {
+   "id": "tna-wrestling-impact",
+   "title": "TNA Wrestling Impact!",
+   "year": 2011,
+   "release": "May 19, 2011",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": "Namco Networks",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/tna-wrestling-impact"
+  },
+  {
+   "id": "wwe-summerslam-slingshot",
+   "title": "WWE SummerSlam Slingshot",
+   "year": 2011,
+   "release": "July 13, 2011",
+   "platforms": [
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "iOS",
+   "portType": "iOS runtime",
+   "developer": "Genera Interactive",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-summerslam-slingshot"
+  },
+  {
+   "id": "hulk-hogan-s-main-event",
+   "title": "Hulk Hogan's Main Event",
+   "year": 2011,
+   "release": "October 11, 2011",
+   "platforms": [
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/hulk-hogan-s-main-event"
+  },
+  {
+   "id": "fire-pro-wrestling-in-mobage",
+   "title": "Fire Pro Wrestling in Mobage",
+   "year": 2011,
+   "release": "November 12, 2011",
+   "platforms": [
+    "Mobage"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-in-mobage"
+  },
+  {
+   "id": "wwe-12",
+   "title": "WWE '12",
+   "year": 2011,
+   "release": "November 22, 2011",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "Nintendo Wii"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe12/"
+  },
+  {
+   "id": "wrestling-mpire-remix",
+   "title": "Wrestling MPire Remix",
+   "year": 2011,
+   "release": "December 30, 2011",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestling-mpire-remix"
+  },
+  {
+   "id": "wrestling-revolution-2d",
+   "title": "Wrestling Revolution 2D",
+   "year": 2012,
+   "release": "July 4, 2012",
+   "platforms": [
+    "PC Windows",
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestling-revolution"
+  },
+  {
+   "id": "apptivity-wwe-rumblers",
+   "title": "Apptivity WWE Rumblers",
+   "year": 2012,
+   "release": "July 5, 2012",
+   "platforms": [
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "iOS",
+   "portType": "iOS runtime",
+   "developer": "Big Bit",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/apptivity-wwe-rumblers"
+  },
+  {
+   "id": "fire-pro-wrestling-xbl-arcade",
+   "title": "Fire Pro Wrestling (XBL Arcade)",
+   "year": 2012,
+   "release": "September 21, 2012",
+   "platforms": [
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-xbl-arcade"
+  },
+  {
+   "id": "wwe-13",
+   "title": "WWE '13",
+   "year": 2012,
+   "release": "October 30, 2012",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360",
+    "Nintendo Wii"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe13/"
+  },
+  {
+   "id": "total-extreme-wrestling-2013",
+   "title": "Total Extreme Wrestling 2013",
+   "year": 2012,
+   "release": "December 16, 2012",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2013"
+  },
+  {
+   "id": "wwe-presents-rockpocalypse",
+   "title": "WWE Presents: Rockpocalypse",
+   "year": 2013,
+   "release": "March 29, 2013",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": "Thruster",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-presents-rockpocalypse"
+  },
+  {
+   "id": "booking-revolution",
+   "title": "Booking Revolution",
+   "year": 2013,
+   "release": "April 10, 2013",
+   "platforms": [
+    "PC Windows",
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/booking-revolution"
+  },
+  {
+   "id": "avatar-pro-wrestling",
+   "title": "Avatar Pro Wrestling",
+   "year": 2013,
+   "release": "April 12, 2013",
+   "platforms": [
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/avatar-pro-wrestling"
+  },
+  {
+   "id": "action-arcade-wrestling-2",
+   "title": "Action Arcade Wrestling 2",
+   "year": 2013,
+   "release": "July 29, 2013",
+   "platforms": [
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/action-arcade-wrestling-2"
+  },
+  {
+   "id": "wwe-presents-john-cena-s-fast-lane",
+   "title": "WWE Presents: John Cena's Fast Lane",
+   "year": 2013,
+   "release": "August 12, 2013",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-presents-john-cena-s-fast-lane"
+  },
+  {
+   "id": "wwe-2k14",
+   "title": "WWE 2K14",
+   "year": 2013,
+   "release": "October 29, 2013",
+   "platforms": [
+    "PlayStation 3",
+    "Xbox 360"
+   ],
+   "system": "Xbox 360",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k14/"
+  },
+  {
+   "id": "wrestling-revolution-3d",
+   "title": "Wrestling Revolution 3D",
+   "year": 2014,
+   "release": "October 4, 2014",
+   "platforms": [
+    "PC Windows",
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestling-revolution-3d"
+  },
+  {
+   "id": "wwe-2k15",
+   "title": "WWE 2K15",
+   "year": 2014,
+   "release": "November 19, 2014",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One",
+    "PlayStation 3",
+    "Xbox 360"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k15/"
+  },
+  {
+   "id": "5-star-wrestling",
+   "title": "5 Star Wrestling",
+   "year": 2015,
+   "release": "March 17, 2015",
+   "platforms": [
+    "PlayStation 4",
+    "PlayStation 3"
+   ],
+   "system": "PlayStation 4",
+   "portType": "Recomp port",
+   "developer": "Serious Parody",
+   "infoUrl": "https://www.thesmackdownhotel.com/5starwrestling/"
+  },
+  {
+   "id": "king-of-sports-new-japan-pro-wrestling",
+   "title": "King of Sports - New Japan Pro-Wrestling",
+   "year": 2015,
+   "release": "June 5, 2015",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/king-of-sports-new-japan-pro-wrestling"
+  },
+  {
+   "id": "wwe-2k16",
+   "title": "WWE 2K16",
+   "year": 2015,
+   "release": "October 27, 2015",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One",
+    "PlayStation 3",
+    "Xbox 360"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k16/"
+  },
+  {
+   "id": "total-extreme-wrestling-2016",
+   "title": "Total Extreme Wrestling 2016",
+   "year": 2016,
+   "release": "May 2, 2016",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2016"
+  },
+  {
+   "id": "wwe-2k17",
+   "title": "WWE 2K17",
+   "year": 2016,
+   "release": "October 11, 2016",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One",
+    "PlayStation 3",
+    "Xbox 360"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k17/"
+  },
+  {
+   "id": "wwe-champions",
+   "title": "WWE Champions",
+   "year": 2017,
+   "release": "January 26, 2017",
+   "platforms": [
+    "PC Windows",
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": "Kung Fu Factory",
+   "infoUrl": "https://www.thesmackdownhotel.com/champions/"
+  },
+  {
+   "id": "wwe-2k18",
+   "title": "WWE 2K18",
+   "year": 2017,
+   "release": "October 17, 2017",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One",
+    "Nintendo Switch"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k18/"
+  },
+  {
+   "id": "fire-pro-wrestling-world",
+   "title": "Fire Pro Wrestling World",
+   "year": 2017,
+   "release": "December 18, 2017",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Spike Chunsoft",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/fire-pro-wrestling-world"
+  },
+  {
+   "id": "80s-mania-wrestling-returns",
+   "title": "80s Mania Wrestling Returns",
+   "year": 2018,
+   "release": "August 2, 2018",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/80s-mania-wrestling-returns"
+  },
+  {
+   "id": "wwe-2k19",
+   "title": "WWE 2K19",
+   "year": 2018,
+   "release": "October 9, 2018",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k19/"
+  },
+  {
+   "id": "aaw-action-arcade-wrestling",
+   "title": "AAW: Action Arcade Wrestling",
+   "year": 2019,
+   "release": "October 15, 2019",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One",
+    "Nintendo Switch"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/aaw-action-arcade-wrestling"
+  },
+  {
+   "id": "wwe-2k20",
+   "title": "WWE 2K20",
+   "year": 2019,
+   "release": "October 22, 2019",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Visual Concepts",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k20/"
+  },
+  {
+   "id": "njpw-collection",
+   "title": "NJPW Collection",
+   "year": 2019,
+   "release": "November 25, 2019",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/njpw-collection"
+  },
+  {
+   "id": "total-extreme-wrestling-2020",
+   "title": "Total Extreme Wrestling 2020",
+   "year": 2020,
+   "release": "May 14, 2020",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-2020"
+  },
+  {
+   "id": "wwe-2k-battlegrounds",
+   "title": "WWE 2K Battlegrounds",
+   "year": 2020,
+   "release": "September 18, 2020",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One",
+    "Google Stadia",
+    "Nintendo Switch"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Saber Interactive",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe-2k-battlegrounds/"
+  },
+  {
+   "id": "wwe-undefeated",
+   "title": "WWE Undefeated",
+   "year": 2020,
+   "release": "December 3, 2020",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": "nWay",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-undefeated"
+  },
+  {
+   "id": "wwe-racing-showdown",
+   "title": "WWE Racing Showdown",
+   "year": 2020,
+   "release": "December 11, 2020",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": "JetSynthesys",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-racing-showdown"
+  },
+  {
+   "id": "wwe-legends-link-win",
+   "title": "WWE Legends: Link & Win",
+   "year": 2021,
+   "release": "January 1, 2021",
+   "platforms": [
+    "PC Windows",
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-legends-link-win"
+  },
+  {
+   "id": "wrestling-empire",
+   "title": "Wrestling Empire",
+   "year": 2021,
+   "release": "January 11, 2021",
+   "platforms": [
+    "PC Windows",
+    "Nintendo Switch",
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": "MDickie",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestling-empire"
+  },
+  {
+   "id": "aew-casino-double-or-nothing",
+   "title": "AEW Casino: Double or Nothing",
+   "year": 2021,
+   "release": "February 26, 2021",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": "KamaGames",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/aew-casino-double-or-nothing"
+  },
+  {
+   "id": "retromania-wrestling",
+   "title": "RetroMania Wrestling",
+   "year": 2021,
+   "release": "February 26, 2021",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 4",
+    "Xbox One",
+    "Nintendo Switch"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Retrosoft Studios",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/retromania-wrestling"
+  },
+  {
+   "id": "indie-wrestler",
+   "title": "Indie Wrestler",
+   "year": 2021,
+   "release": "March 26, 2021",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/indie-wrestler"
+  },
+  {
+   "id": "aew-elite-gm-general-manager",
+   "title": "AEW Elite GM: General Manager",
+   "year": 2021,
+   "release": "July 15, 2021",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": "Crystallized Games",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/aew-elite-gm-general-manager"
+  },
+  {
+   "id": "wrestle-deck",
+   "title": "Wrestle Deck",
+   "year": 2021,
+   "release": "December 8, 2021",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestle-deck"
+  },
+  {
+   "id": "njpw-strong-spirits",
+   "title": "NJPW Strong Spirits",
+   "year": 2022,
+   "release": "February 28, 2022",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Android",
+   "portType": "Already on Android",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/njpw-strong-spirits"
+  },
+  {
+   "id": "wwe-2k22",
+   "title": "WWE 2K22",
+   "year": 2022,
+   "release": "March 11, 2022",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 5",
+    "Xbox Series X|S",
+    "PlayStation 4",
+    "Xbox One"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Visual Concepts",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k22/"
+  },
+  {
+   "id": "wwe-2k23",
+   "title": "WWE 2K23",
+   "year": 2023,
+   "release": "March 17, 2023",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 5",
+    "Xbox Series X|S",
+    "PlayStation 4",
+    "Xbox One"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Visual Concepts",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k23/"
+  },
+  {
+   "id": "aew-fight-forever",
+   "title": "AEW Fight Forever",
+   "year": 2023,
+   "release": "June 29, 2023",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 5",
+    "Xbox Series X|S",
+    "PlayStation 4",
+    "Xbox One",
+    "Nintendo Switch"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Yuke's",
+   "infoUrl": "https://www.thesmackdownhotel.com/aew-fight-forever/"
+  },
+  {
+   "id": "wrestlequest",
+   "title": "WrestleQuest",
+   "year": 2023,
+   "release": "August 8, 2023",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 5",
+    "Xbox Series X|S",
+    "PlayStation 4",
+    "Xbox One",
+    "Nintendo Switch"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Mega Cat Studios",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wrestlequest"
+  },
+  {
+   "id": "casual-pro-wrestling",
+   "title": "Casual Pro Wrestling",
+   "year": 2023,
+   "release": "December 22, 2023",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/casual-pro-wrestling"
+  },
+  {
+   "id": "aew-rise-to-the-top",
+   "title": "AEW: Rise to the Top",
+   "year": 2024,
+   "release": "January 17, 2024",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/aew-rise-to-the-top"
+  },
+  {
+   "id": "wwe-2k24",
+   "title": "WWE 2K24",
+   "year": 2024,
+   "release": "March 8, 2024",
+   "platforms": [
+    "PC Windows",
+    "PlayStation 5",
+    "Xbox Series X|S",
+    "PlayStation 4",
+    "Xbox One"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": "Visual Concepts",
+   "infoUrl": "https://www.thesmackdownhotel.com/wwe2k24/"
+  },
+  {
+   "id": "aew-figure-fighters",
+   "title": "AEW: Figure Fighters",
+   "year": 2024,
+   "release": "March 28, 2024",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Needs server",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/aew-figure-fighters"
+  },
+  {
+   "id": "total-extreme-wrestling-ix",
+   "title": "Total Extreme Wrestling IX",
+   "year": 2024,
+   "release": "July 27, 2024",
+   "platforms": [
+    "PC Windows"
+   ],
+   "system": "PC Windows",
+   "portType": "Recomp port",
+   "developer": null,
+   "infoUrl": "https://www.thesmackdownhotel.com/games/total-extreme-wrestling-ix"
+  },
+  {
+   "id": "wwe-generations-eras-collide",
+   "title": "WWE Generations: Eras Collide",
+   "year": 2026,
+   "release": "June 25, 2026",
+   "platforms": [
+    "Android",
+    "iOS (iPhone/iPad)"
+   ],
+   "system": "Online / live service",
+   "portType": "Past cutoff",
+   "developer": "Pixel Toys",
+   "infoUrl": "https://www.thesmackdownhotel.com/games/wwe-generations-eras-collide"
+  }
+ ]
+}
