@@ -20,6 +20,9 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   (Sega mapper, mode 4 VDP, PSG, pads) is written from the SMS Power! documentation; any Sega
   mapper cartridge should load. Bank switches are memory writes, so recompiled code re-checks
   its bank after stores that could reach the mapper registers.
+- Alex DeMeo's Title Match Pro Wrestling (1989 Atari 7800 version, 6502). Add your `.a78` file
+  (header optional). The 7800 board (MARIA display lists, TIA sound, RIOT switches and timer) is
+  written from public hardware documentation; unbanked cartridges up to 48 KB load.
 
 ## How a port runs
 
@@ -69,6 +72,7 @@ Each game APK contains the user's own game file, so it is for their own devices 
 - `tests/nes`: plays a `.nes` file headless with scripted input, compares native and interpreter
   frame by frame, learns entry points and writes snapshots. Needs your own ROM.
 - `tests/sms`: the same for `.sms` files (video, audio, RAM and VRAM compared every frame).
+- `tests/a78`: the same for `.a78` files.
 
 ## How games are labelled
 

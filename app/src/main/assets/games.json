@@ -60,9 +60,10 @@
    "year": 1987,
    "release": "January 1, 1987",
    "platforms": [
-    "Atari ST"
+    "Atari 7800",
+    "Atari 2600"
    ],
-   "system": "Atari ST",
+   "system": "Atari 7800",
    "portType": "Recomp port",
    "developer": null,
    "infoUrl": "https://www.thesmackdownhotel.com/games/alex-demeo-s-title-match-pro-wrestling"
