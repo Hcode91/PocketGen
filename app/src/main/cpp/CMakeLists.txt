@@ -15,6 +15,7 @@ embed_text(z80/z80rt.h pg_z80rt_text ${CMAKE_CURRENT_BINARY_DIR}/z80rt_text.c)
 embed_text(m6502/m6502rt.h pg_m6502rt_text ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c)
 embed_text(x86/x86rt.h pg_x86rt_text ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
 embed_text(m68k/m68krt.h pg_m68krt_text ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c)
+embed_text(h6280/h6280rt.h pg_h6280rt_text ${CMAKE_CURRENT_BINARY_DIR}/h6280rt_text.c)
 
 # TinyCC (LGPL-2.1), built as an in-memory arm64 compiler.
 add_library(tcc STATIC third_party/tinycc/libtcc.c)
@@ -53,6 +54,11 @@ add_library(pocketgen SHARED
     board/ym2151.cpp
     third_party/ymfm/ymfm_opm.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c
+    jni_pce.c
+    h6280/h6280.c
+    recomp/h6280recomp.c
+    board/pce.c
+    ${CMAKE_CURRENT_BINARY_DIR}/h6280rt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/z80rt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)

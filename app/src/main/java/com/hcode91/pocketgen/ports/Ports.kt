@@ -47,6 +47,12 @@ object Ports {
         else SmsNative.inspect(image).let { it.ok to it.message }
     }
 
+    private val checkPce: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else PceNative.inspect(image).let { it.ok to it.message }
+    }
+
     private val checkA78: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
         val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         if (image == null) false to "Could not open the file."
@@ -95,6 +101,11 @@ object Ports {
             filesHint = "your Pro Wrestling Master System cartridge as a .sms file",
             check = checkSms,
             newCore = { SmsCore("Pro Wrestling") },
+        ),
+        "fire-pro-wrestling-combination-tag" to Port(
+            filesHint = "your Fire Pro Wrestling Combination Tag HuCard as a .pce file",
+            check = checkPce,
+            newCore = { PceCore("Fire Pro Wrestling Combination Tag") },
         ),
         "alex-demeo-s-title-match-pro-wrestling" to Port(
             filesHint = "your Title Match Pro Wrestling 7800 cartridge as a .a78 file",
