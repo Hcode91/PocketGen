@@ -102,6 +102,7 @@ enum {
     DOS_UP = 1, DOS_DOWN = 2, DOS_LEFT = 4, DOS_RIGHT = 8,
     DOS_SELECT = 16, DOS_ESC = 32, DOS_F1 = 64, DOS_F2 = 128, DOS_F3 = 256, DOS_F4 = 512, DOS_F5 = 1024,
     DOS_DISK = 2048,  // put the next disk folder in the drive, then press F1
+    DOS_KEY1 = 4096, DOS_KEY2 = 8192,
 };
 
 // root: folder with the game's files; exe: the program to run (e.g. "MLW2.EXE").

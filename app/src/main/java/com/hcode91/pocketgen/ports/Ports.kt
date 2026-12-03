@@ -11,6 +11,10 @@ object Ports {
         /** Checks the user's file: (ok, message). Runs off the main thread. */
         val check: (Context, Uri) -> Pair<Boolean, String>,
         val newCore: () -> GameCore,
+        /** True when the game can come as a folder of files (DOS games) as well as one file. */
+        val folders: Boolean = false,
+        /** For folder games: packs the folder into one file for a game APK. */
+        val packFolder: ((Context, Uri, java.io.File) -> java.io.File)? = null,
     )
 
     private fun checkRomSet(set: RomSet): (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
@@ -66,10 +70,12 @@ object Ports {
             newCore = { A78Core("Title Match Pro Wrestling") },
         ),
         "microleague-wrestling" to Port(
-            filesHint = "your MicroLeague Wrestling DOS game as a zip (MLW2.EXE with the DIBIASE and SAVAGE " +
-                "match folders)",
+            filesHint = "your MicroLeague Wrestling DOS game: its folder, or a zip of it (MLW2.EXE with the " +
+                "DIBIASE and SAVAGE match folders)",
             check = { ctx, uri -> DosNative.check(ctx, uri, "MLW2.EXE") },
             newCore = { DosCore("MicroLeague Wrestling", "MLW2.EXE") },
+            folders = true,
+            packFolder = { ctx, uri, out -> DosNative.zipFolder(ctx, uri, "MLW2.EXE", out) },
         ),
     )
 

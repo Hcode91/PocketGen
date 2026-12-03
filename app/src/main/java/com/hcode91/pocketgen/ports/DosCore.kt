@@ -2,6 +2,8 @@ package com.hcode91.pocketgen.ports
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
+import androidx.documentfile.provider.DocumentFile
 import java.io.File
 import java.util.zip.CRC32
 import java.util.zip.ZipInputStream
@@ -30,6 +32,8 @@ object DosNative {
     const val F4 = 512
     const val F5 = 1024
     const val DISK = 2048
+    const val KEY1 = 4096
+    const val KEY2 = 8192
 
     @JvmStatic external fun create(root: String, exe: String): Long
     @JvmStatic external fun lastError(): String
@@ -56,8 +60,7 @@ object DosNative {
         return if (tops.size == 1 && tops.first().isNotEmpty() && names.all { it.contains('/') }) tops.first() + "/" else ""
     }
 
-    /** Checks a zipped DOS game for its program file. */
-    fun check(context: Context, uri: Uri, exe: String): Pair<Boolean, String> = runCatching {
+    private fun checkZip(context: Context, uri: Uri, exe: String): Pair<Boolean, String> = runCatching {
         val names = entries(context, uri)
         if (names.isEmpty()) return false to "This doesn't look like a zip file."
         val top = commonTop(names)
@@ -66,11 +69,7 @@ object DosNative {
         else true to "Game files found (${names.size} files)."
     }.getOrElse { false to "Could not read the zip: ${it.message}" }
 
-    /**
-     * Unpacks the zip into app storage (once; files the game writes, like
-     * saves, are kept) and returns the folder and the program's CRC.
-     */
-    fun unpack(context: Context, uri: Uri, exe: String): Pair<File, Long> {
+    private fun unpackZip(context: Context, uri: Uri, exe: String): Pair<File, Long> {
         val names = entries(context, uri)
         val top = commonTop(names)
         val exeCrc = CRC32()
@@ -104,6 +103,72 @@ object DosNative {
         }
         return dir to exeCrc.value
     }
+
+    private fun isFolder(uri: Uri) = DocumentsContract.isTreeUri(uri)
+
+    /** The folder holding [exe]: the picked folder itself, or its only subfolder that has it. */
+    private fun gameFolder(context: Context, uri: Uri, exe: String): DocumentFile? {
+        val root = DocumentFile.fromTreeUri(context, uri) ?: return null
+        val kids = root.listFiles()
+        if (kids.any { it.isFile && it.name.equals(exe, ignoreCase = true) }) return root
+        return kids.filter { it.isDirectory }.firstOrNull { d ->
+            d.listFiles().any { it.isFile && it.name.equals(exe, ignoreCase = true) }
+        }
+    }
+
+    /** Checks the game's files (a zip or a folder) for its program. */
+    fun check(context: Context, uri: Uri, exe: String): Pair<Boolean, String> =
+        if (!isFolder(uri)) checkZip(context, uri, exe)
+        else runCatching {
+            val dir = gameFolder(context, uri, exe) ?: return false to "The folder doesn't contain $exe."
+            true to "Game folder found (${dir.listFiles().size} items)."
+        }.getOrElse { false to "Could not read the folder: ${it.message}" }
+
+    /**
+     * Copies the game into app storage (once; files the game writes, like
+     * saves, are kept) and returns the folder and the program's CRC.
+     */
+    fun unpack(context: Context, uri: Uri, exe: String): Pair<File, Long> =
+        if (!isFolder(uri)) unpackZip(context, uri, exe) else copyFolder(context, uri, exe)
+
+    private fun copyFolder(context: Context, uri: Uri, exe: String): Pair<File, Long> {
+        val src = gameFolder(context, uri, exe) ?: error("The folder doesn't contain $exe")
+        val exeFile = src.listFiles().first { it.isFile && it.name.equals(exe, ignoreCase = true) }
+        val crc = CRC32()
+        context.contentResolver.openInputStream(exeFile.uri)!!.use { input ->
+            val buf = ByteArray(65536)
+            while (true) { val n = input.read(buf); if (n < 0) break; crc.update(buf, 0, n) }
+        }
+        val dir = File(File(context.filesDir, "dos"), "%08x".format(crc.value)).apply { mkdirs() }
+        fun copy(from: DocumentFile, to: File) {
+            for (f in from.listFiles()) {
+                val name = f.name ?: continue
+                if (name == "." || name == "..") continue
+                val out = File(to, name)
+                if (f.isDirectory) { out.mkdirs(); copy(f, out); continue }
+                // Keep what is already there (the game may have written to it).
+                if (out.exists() && out.length() == f.length()) continue
+                context.contentResolver.openInputStream(f.uri)!!.use { input ->
+                    out.outputStream().use { input.copyTo(it, 65536) }
+                }
+            }
+        }
+        copy(src, dir)
+        return dir to crc.value
+    }
+
+    /** Zips a game folder (for building a game APK, which carries one file). */
+    fun zipFolder(context: Context, uri: Uri, exe: String, out: File): File {
+        val (dir, _) = copyFolder(context, uri, exe)
+        java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zip ->
+            dir.walkTopDown().filter { it.isFile }.forEach { f ->
+                zip.putNextEntry(java.util.zip.ZipEntry(f.relativeTo(dir).path))
+                f.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+        return out
+    }
 }
 
 /** A DOS game run from its zipped files: [exe] is the program to start. */
@@ -120,14 +185,14 @@ class DosCore(override val title: String, private val exe: String) : GameCore {
         actions = listOf("ESC" to DosNative.ESC, "SELECT" to DosNative.SELECT),
         topLeft = "F1 DISK" to DosNative.DISK,
         topRight = "F5" to DosNative.F5,
-        leftKeys = listOf("F2" to DosNative.F2),
+        leftKeys = listOf("F2" to DosNative.F2, "1" to DosNative.KEY1, "2" to DosNative.KEY2),
         rightKeys = listOf("F3" to DosNative.F3, "F4" to DosNative.F4),
     )
     override val contentId get() = "dos-%08x".format(crc)
 
     override fun load(context: Context, uri: Uri): String? {
         val (dir, c) = runCatching { DosNative.unpack(context, uri, exe) }
-            .getOrElse { return "Could not unpack the game: ${it.message}" }
+            .getOrElse { return "Could not copy the game's files: ${it.message}" }
         crc = c
         handle = DosNative.create(dir.absolutePath, exe)
         return if (handle == 0L) DosNative.lastError() else null

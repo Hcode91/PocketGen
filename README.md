@@ -23,7 +23,7 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
 - Alex DeMeo's Title Match Pro Wrestling (1989 Atari 7800 version, 6502). Add your `.a78` file
   (header optional). The 7800 board (MARIA display lists, TIA sound, RIOT switches and timer) is
   written from public hardware documentation; unbanked cartridges up to 48 KB load.
-- MicroLeague Wrestling (1989 DOS version, 8086). Add the game as a zip (MLW2.EXE plus the
+- MicroLeague Wrestling (1989 DOS version, 8086). Add the game folder, or a zip of it (MLW2.EXE plus the
   DIBIASE and SAVAGE match folders). PocketGen provides the PC itself: an 8086 core (checked
   against the 8088 SingleStepTests), DOS and BIOS services done by the host, the timer,
   interrupt controller, keyboard, joystick, PC speaker and a Tandy 1000 display and sound chip.

@@ -1153,6 +1153,7 @@ void dos_set_inputs(dos *s, uint32_t bits) {
         {DOS_UP, {0x48, 0x10}}, {DOS_DOWN, {0x50, 0x2C}}, {DOS_LEFT, {0x4B, 0}}, {DOS_RIGHT, {0x4D, 0}},
         {DOS_SELECT, {0x1C, 0x0F}}, {DOS_ESC, {0x01, 0}}, {DOS_F1, {0x3B, 0}}, {DOS_F2, {0x3C, 0}},
         {DOS_F3, {0x3D, 0}}, {DOS_F4, {0x3E, 0}}, {DOS_F5, {0x3F, 0}}, {DOS_DISK, {0x3B, 0}},
+        {DOS_KEY1, {0x02, 0}}, {DOS_KEY2, {0x03, 0}},
     };
     uint32_t changed = bits ^ s->prev_inputs;
     if ((changed & bits & DOS_DISK) && s->ndisks) {

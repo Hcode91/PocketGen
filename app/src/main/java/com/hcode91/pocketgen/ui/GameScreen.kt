@@ -87,7 +87,11 @@ fun GameScreen(
     LaunchedEffect(imported?.uri) {
         romCheck = null
         val files = imported ?: return@LaunchedEffect
-        if (port == null || files.isFolder) return@LaunchedEffect
+        if (port == null) return@LaunchedEffect
+        if (files.isFolder && !port.folders) {
+            romCheck = false to "This game needs a single file, not a folder. Use Add file."
+            return@LaunchedEffect
+        }
         romCheck = withContext(Dispatchers.IO) {
             runCatching { port.check(context, Uri.parse(files.uri)) }
                 .getOrElse { false to "Could not read this file: ${it.message}" }
@@ -265,7 +269,7 @@ fun GameScreen(
                 }
             }
 
-            val canPlay = port != null && imported != null && !imported.isFolder && romCheck?.first == true
+            val canPlay = port != null && imported != null && (!imported.isFolder || port.folders) && romCheck?.first == true
             Button(
                 onClick = { imported?.let { context.startActivity(PlayerActivity.intent(context, game.id, Uri.parse(it.uri))) } },
                 enabled = canPlay,
@@ -295,7 +299,14 @@ fun GameScreen(
                         } else scope.launch {
                             busy = "Building the APK…"
                             val result = withContext(Dispatchers.IO) {
-                                runCatching { GameApkMaker.build(context, game.id, game.title, Uri.parse(imported.uri)) }
+                                runCatching {
+                                    // A game APK carries one file: pack a folder into a zip first.
+                                    val file = if (imported.isFolder) {
+                                        val packed = port?.packFolder ?: error("This game can't be packed from a folder")
+                                        Uri.fromFile(packed(context, Uri.parse(imported.uri), java.io.File(context.cacheDir, "${game.id}.zip")))
+                                    } else Uri.parse(imported.uri)
+                                    GameApkMaker.build(context, game.id, game.title, file)
+                                }
                             }
                             busy = null
                             result.onSuccess {
