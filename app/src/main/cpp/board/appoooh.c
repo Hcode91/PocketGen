@@ -374,7 +374,7 @@ void appoooh_run_frame(appoooh *a, uint32_t *pixels, int16_t *audio) {
     unsigned long until = a->frame_end;
     if (a->nmi_mask) z80_gen_nmi(z);  // vblank
     if (a->native_ok) {
-        a->native.run(z, until);
+        ((pg_run_fn)a->native.run)(z, until);
     } else {
         // Same interrupt timing as the native path: take it before the first
         // instruction of the frame.

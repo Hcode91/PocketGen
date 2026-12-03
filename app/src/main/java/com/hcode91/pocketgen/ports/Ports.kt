@@ -1,20 +1,42 @@
 package com.hcode91.pocketgen.ports
 
+import android.content.Context
+import android.net.Uri
+
 /** Games with a working port, keyed by catalogue id. */
 object Ports {
     data class Port(
-        val romSet: RomSet,
         /** What the user needs to add, in plain words. */
         val filesHint: String,
-        /** Labels for the three action buttons, left to right (Appoooh: confirmed in play). */
-        val buttons: List<String>,
+        /** Checks the user's file: (ok, message). Runs off the main thread. */
+        val check: (Context, Uri) -> Pair<Boolean, String>,
+        val newCore: () -> GameCore,
     )
+
+    private fun checkRomSet(set: RomSet): (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val r = set.load(ctx, uri)
+        if (r.complete) true to "ROM set checked: all ${r.matched} files match."
+        else false to "Missing ${r.missing.size} of ${set.files.size} files: " +
+            r.missing.take(5).joinToString(", ") { it.name } + if (r.missing.size > 5) ", …" else ""
+    }
+
+    private val checkNes: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else NesNative.inspect(image).let { it.ok to it.message }
+    }
 
     private val ports = mapOf(
         "appoooh" to Port(
-            romSet = AppooohNative.romSet,
             filesHint = "your Appoooh arcade ROM set as a zip (MAME set name \"appoooh\")",
-            buttons = listOf("Kick", "Hold", "Ground"),
+            check = checkRomSet(AppooohNative.romSet),
+            newCore = { AppooohCore() },
+        ),
+        "m-u-s-c-l-e-tag-team-match" to Port(
+            filesHint = "your M.U.S.C.L.E. cartridge as a .nes file (the US release or the Japanese " +
+                "Kinnikuman: Muscle Tag Match both work)",
+            check = checkNes,
+            newCore = { NesCore("M.U.S.C.L.E.") },
         ),
     )
 

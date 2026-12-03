@@ -14,14 +14,14 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /**
- * Game screen plus touch controls: an 8-way stick on the left, three action
- * buttons on the right, coin and start along the top.
+ * Game screen plus touch controls: an 8-way stick on the left, the game's
+ * action buttons on the right, two system buttons along the top.
  */
 class ArcadeView(
     context: Context,
-    private val frameWidth: Int,
-    private val frameHeight: Int,
-    private val buttonLabels: List<String>,
+    frameWidth: Int,
+    frameHeight: Int,
+    private val controls: ControlLayout,
 ) : View(context) {
 
     val frame: Bitmap = Bitmap.createBitmap(frameWidth, frameHeight, Bitmap.Config.ARGB_8888)
@@ -43,7 +43,8 @@ class ArcadeView(
 
     private val gameRect = Rect()
     private var stickCx = 0f; private var stickCy = 0f; private var stickR = 0f
-    private val buttons = mutableListOf<Pair<RectF, Int>>()  // area, input bit
+    private val buttons = mutableListOf<Triple<RectF, Int, String>>()  // area, input bit, label
+    private val actionCount = controls.actions.size
     private val pointerBits = HashMap<Int, Int>()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -60,17 +61,20 @@ class ArcadeView(
 
         buttons.clear()
         val br = unit * 0.62f
-        val bits = listOf(AppooohNative.B1, AppooohNative.B2, AppooohNative.B3)
         val cy = h - br * 1.5f - unit * 0.2f
-        for (i in 0 until 3) {
-            val cx = w - br * 1.3f - (2 - i) * br * 2.25f
-            val y = if (i == 1) cy - br * 0.9f else cy
-            buttons += RectF(cx - br, y - br, cx + br, y + br) to bits[i]
+        val n = controls.actions.size
+        controls.actions.forEachIndexed { i, (label, bit) ->
+            val cx = w - br * 1.3f - (n - 1 - i) * br * 2.25f
+            // a gentle arc: the middle buttons sit a little higher
+            val y = if (n == 3 && i == 1) cy - br * 0.9f else if (n == 2 && i == 1) cy - br * 0.5f else cy
+            buttons += Triple(RectF(cx - br, y - br, cx + br, y + br), bit, label)
         }
         val sw = unit * 1.2f
         val sh = unit * 0.5f
-        buttons += RectF(unit * 0.3f, unit * 0.25f, unit * 0.3f + sw, unit * 0.25f + sh) to AppooohNative.COIN
-        buttons += RectF(w - unit * 0.3f - sw, unit * 0.25f, w - unit * 0.3f, unit * 0.25f + sh) to AppooohNative.START1
+        buttons += Triple(RectF(unit * 0.3f, unit * 0.25f, unit * 0.3f + sw, unit * 0.25f + sh),
+            controls.topLeft.second, controls.topLeft.first)
+        buttons += Triple(RectF(w - unit * 0.3f - sw, unit * 0.25f, w - unit * 0.3f, unit * 0.25f + sh),
+            controls.topRight.second, controls.topRight.first)
         label.textSize = unit * 0.32f
     }
 
@@ -83,22 +87,20 @@ class ArcadeView(
         // stick
         canvas.drawCircle(stickCx, stickCy, stickR, padPaint)
         canvas.drawCircle(stickCx, stickCy, stickR, ring)
-        val dx = (if (cur and AppooohNative.RIGHT != 0) 1 else 0) - (if (cur and AppooohNative.LEFT != 0) 1 else 0)
-        val dy = (if (cur and AppooohNative.DOWN != 0) 1 else 0) - (if (cur and AppooohNative.UP != 0) 1 else 0)
+        val dx = (if (cur and controls.right != 0) 1 else 0) - (if (cur and controls.left != 0) 1 else 0)
+        val dy = (if (cur and controls.down != 0) 1 else 0) - (if (cur and controls.up != 0) 1 else 0)
         canvas.drawCircle(stickCx + dx * stickR * 0.5f, stickCy + dy * stickR * 0.5f, stickR * 0.38f,
             if (dx != 0 || dy != 0) padActive else padPaint)
         // buttons
-        buttons.forEachIndexed { i, (r, bit) ->
+        buttons.forEachIndexed { i, (r, bit, text) ->
             val on = cur and bit != 0
-            if (i < 3) {
+            if (i < actionCount) {
                 canvas.drawCircle(r.centerX(), r.centerY(), r.width() / 2, if (on) padActive else padPaint)
                 canvas.drawCircle(r.centerX(), r.centerY(), r.width() / 2, ring)
-                canvas.drawText(buttonLabels.getOrElse(i) { "" }, r.centerX(), r.centerY() + label.textSize / 3, label)
             } else {
                 canvas.drawRoundRect(r, r.height() / 2, r.height() / 2, if (on) padActive else padPaint)
-                canvas.drawText(if (bit == AppooohNative.COIN) "COIN" else "START", r.centerX(),
-                    r.centerY() + label.textSize / 3, label)
             }
+            canvas.drawText(text, r.centerX(), r.centerY() + label.textSize / 3, label)
         }
         overlayText?.let { text ->
             val lines = text.split('\n')
@@ -130,18 +132,19 @@ class ArcadeView(
             if (d < stickR * 0.22f) return 0
             val a = Math.toDegrees(atan2((y - stickCy).toDouble(), (x - stickCx).toDouble()))
             // 8 sectors of 45 degrees, 0 = right, clockwise (screen y grows down)
+            val c = controls
             return when (((a + 360 + 22.5) % 360 / 45).toInt()) {
-                0 -> AppooohNative.RIGHT
-                1 -> AppooohNative.RIGHT or AppooohNative.DOWN
-                2 -> AppooohNative.DOWN
-                3 -> AppooohNative.DOWN or AppooohNative.LEFT
-                4 -> AppooohNative.LEFT
-                5 -> AppooohNative.LEFT or AppooohNative.UP
-                6 -> AppooohNative.UP
-                else -> AppooohNative.UP or AppooohNative.RIGHT
+                0 -> c.right
+                1 -> c.right or c.down
+                2 -> c.down
+                3 -> c.down or c.left
+                4 -> c.left
+                5 -> c.left or c.up
+                6 -> c.up
+                else -> c.up or c.right
             }
         }
-        for ((r, bit) in buttons) {
+        for ((r, bit, _) in buttons) {
             val pad = r.width() * 0.15f
             if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return bit
         }

@@ -81,20 +81,14 @@ fun GameScreen(
     val port = remember(game.id) { Ports.get(game.id) }
     var romCheck by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
-    // For games with a port, check the added zip against the known ROM set.
+    // For games with a port, check the added file against what the port needs.
     LaunchedEffect(imported?.uri) {
         romCheck = null
         val files = imported ?: return@LaunchedEffect
         if (port == null || files.isFolder) return@LaunchedEffect
         romCheck = withContext(Dispatchers.IO) {
-            runCatching { port.romSet.load(context, Uri.parse(files.uri)) }.fold(
-                onSuccess = { r ->
-                    if (r.complete) true to "ROM set checked: all ${r.matched} files match."
-                    else false to "Missing ${r.missing.size} of ${port.romSet.files.size} files: " +
-                        r.missing.take(5).joinToString(", ") { it.name } + if (r.missing.size > 5) ", …" else ""
-                },
-                onFailure = { false to "Could not read this file as a zip: ${it.message}" },
-            )
+            runCatching { port.check(context, Uri.parse(files.uri)) }
+                .getOrElse { false to "Could not read this file: ${it.message}" }
         }
     }
 

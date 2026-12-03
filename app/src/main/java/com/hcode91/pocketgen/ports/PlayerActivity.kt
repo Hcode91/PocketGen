@@ -33,9 +33,9 @@ class PlayerActivity : Activity() {
     }
 
     private lateinit var view: ArcadeView
-    private lateinit var gameId: String
+    private lateinit var core: GameCore
     private lateinit var uri: Uri
-    @Volatile private var handle = 0L
+    @Volatile private var ready = false
     @Volatile private var running = false
     private var resumed = false
     private var loop: Thread? = null
@@ -51,90 +51,78 @@ class PlayerActivity : Activity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        gameId = intent.getStringExtra(EXTRA_GAME) ?: return finish()
+        val gameId = intent.getStringExtra(EXTRA_GAME) ?: return finish()
         uri = Uri.parse(intent.getStringExtra(EXTRA_URI) ?: return finish())
         val port = Ports.get(gameId) ?: return finish()
+        core = port.newCore()
 
-        view = ArcadeView(this, AppooohNative.WIDTH, AppooohNative.HEIGHT, port.buttons)
-        view.overlayText = "Reading your ROM set…"
+        view = ArcadeView(this, core.width, core.height, core.controls)
+        view.overlayText = "Reading your files…"
         setContentView(view)
-
-        setup = Thread({ prepare(port) }, "pocketgen-setup").also { it.start() }
+        setup = Thread({ prepare() }, "pocketgen-setup").also { it.start() }
     }
 
-    private fun prepare(port: Ports.Port) {
+    private fun show(text: String?) {
+        view.overlayText = text
+        view.postInvalidate()
+    }
+
+    private fun prepare() {
         try {
-            val loaded = port.romSet.load(this, uri)
-            if (!loaded.complete) {
-                view.overlayText = "This zip is missing ${loaded.missing.size} of ${port.romSet.files.size} files:\n" +
-                    loaded.missing.take(6).joinToString(", ") { it.name } +
-                    (if (loaded.missing.size > 6) ", …" else "") + "\nPress back and add a complete \"${port.romSet.setName}\" set."
-                view.postInvalidate()
-                return
-            }
-            val r = loaded.regions
-            val h = AppooohNative.create(r.getValue("maincpu"), r.getValue("gfx1"), r.getValue("gfx2"),
-                r.getValue("proms"), r.getValue("adpcm"))
-            if (h == 0L) {
-                view.overlayText = "Could not start the game (bad ROM layout)."
-                view.postInvalidate()
-                return
-            }
-            view.overlayText = "Recompiling Appoooh from your ROM…"
-            view.postInvalidate()
+            core.load(this, uri)?.let { error -> show("$error\nPress back to return."); return }
+            show("Recompiling ${core.title} from your files…")
             val saved = loadEntries()
-            val status = AppooohNative.recompile(h, saved)
+            val hints = core.hints(this)
+            val entries = (saved.toSet() + hints.toSet()).toIntArray()
+            val status = core.recompile(entries)
             val native = status.startsWith("native:")
-            val text = status.substringAfter(':')
-            view.overlayText = (if (native) "Running as native code" else "Running on the interpreter") +
-                (if (saved.isNotEmpty()) " (+${saved.size} learned entry points)" else "") + "\n" + text
-            view.postInvalidate()
-            handle = h
+            val learned = if (entries.isNotEmpty()) " (+${entries.size} known entry points)" else ""
+            show((if (native) "Running as native code" else "Running on the interpreter") + learned + "\n" +
+                status.substringAfter(':'))
+            ready = true
             runOnUiThread { if (resumed && !isFinishing) startLoop() }
             view.postDelayed({ view.overlayText = null }, 6000)
         } catch (t: Throwable) {
-            view.overlayText = "Could not load the game: ${t.message}"
-            view.postInvalidate()
+            show("Could not load the game: ${t.message}")
         }
     }
 
     private fun startLoop() {
-        if (handle == 0L || running) return
+        if (!ready || running) return
         running = true
         loop = Thread({ runGame() }, "pocketgen-game").also { it.start() }
     }
 
     private fun runGame() {
-        val h = handle
-        val pixels = IntArray(AppooohNative.WIDTH * AppooohNative.HEIGHT)
-        val audio = ShortArray(AppooohNative.SAMPLES_PER_FRAME)
-        val minBuf = AudioTrack.getMinBufferSize(AppooohNative.SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO,
+        val pixels = IntArray(core.width * core.height)
+        val audio = ShortArray(core.maxSamplesPerFrame)
+        val minBuf = AudioTrack.getMinBufferSize(core.sampleRate, AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT)
         val track = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(AppooohNative.SAMPLE_RATE)
+            .setAudioFormat(AudioFormat.Builder().setSampleRate(core.sampleRate)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-            .setBufferSizeInBytes(maxOf(minBuf, AppooohNative.SAMPLES_PER_FRAME * 2 * 4))
+            .setBufferSizeInBytes(maxOf(minBuf, core.sampleRate / 60 * 2 * 4))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         track.play()
         var frames = 0
         try {
             while (running) {
-                AppooohNative.runFrame(h, view.inputs, pixels, audio)
+                val count = core.runFrame(view.inputs, pixels, audio)
                 synchronized(view.frame) {
-                    view.frame.setPixels(pixels, 0, AppooohNative.WIDTH, 0, 0, AppooohNative.WIDTH, AppooohNative.HEIGHT)
+                    view.frame.setPixels(pixels, 0, core.width, 0, 0, core.width, core.height)
                 }
                 view.postInvalidate()
-                // Blocking write: the audio clock paces the game at 60 frames a second.
-                track.write(audio, 0, audio.size)
-                if (++frames % 1800 == 0) saveEntries(h)
+                // Blocking write: the audio clock paces the game.
+                track.write(audio, 0, count)
+                if (++frames % 1800 == 0) saveEntries()
             }
         } finally {
             track.stop()
             track.release()
-            saveEntries(h)
+            saveEntries()
         }
     }
 
@@ -159,24 +147,22 @@ class PlayerActivity : Activity() {
     override fun onDestroy() {
         stopLoop()
         setup?.join()
-        if (handle != 0L) {
-            AppooohNative.destroy(handle)
-            handle = 0L
-        }
+        if (::core.isInitialized) core.destroy()
         super.onDestroy()
     }
 
-    // --- learned entry points -------------------------------------------------
+    // --- learned entry points, per game content -------------------------------
 
-    private fun entriesFile() = File(File(filesDir, "ports").apply { mkdirs() }, "$gameId.entries")
+    private fun entriesFile() = File(File(filesDir, "ports").apply { mkdirs() }, "${core.contentId}.entries")
 
     private fun loadEntries(): IntArray = runCatching {
         entriesFile().readLines().mapNotNull { it.trim().toIntOrNull(16) }.toIntArray()
     }.getOrDefault(IntArray(0))
 
     @Synchronized
-    private fun saveEntries(h: Long) {
-        val fresh = AppooohNative.takeMissed(h)
+    private fun saveEntries() {
+        if (!ready) return
+        val fresh = core.takeMissed()
         if (fresh.isEmpty()) return
         val all = (loadEntries().toSet() + fresh.toSet()).sorted()
         entriesFile().writeText(all.joinToString("\n") { Integer.toHexString(it) })
