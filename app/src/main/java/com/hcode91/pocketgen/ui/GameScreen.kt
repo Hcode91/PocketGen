@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import com.hcode91.pocketgen.data.Game
 import com.hcode91.pocketgen.data.ImportStore
 import com.hcode91.pocketgen.data.ImportedFiles
+import com.hcode91.pocketgen.apk.GameApkMaker
 import com.hcode91.pocketgen.data.formatBytes
 import com.hcode91.pocketgen.ports.PlayerActivity
 import com.hcode91.pocketgen.ports.Ports
@@ -80,6 +81,7 @@ fun GameScreen(
     var progress by remember { mutableStateOf<Float?>(null) }
     val port = remember(game.id) { Ports.get(game.id) }
     var romCheck by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var apkStatus by remember { mutableStateOf<String?>(null) }
 
     // For games with a port, check the added file against what the port needs.
     LaunchedEffect(imported?.uri) {
@@ -280,6 +282,33 @@ fun GameScreen(
                         else -> "Your files don't match this game yet"
                     }
                 )
+            }
+
+            if (canPlay && imported != null) {
+                OutlinedButton(
+                    enabled = busy == null,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        if (!GameApkMaker.canInstall(context)) {
+                            apkStatus = "Allow PocketGen to install apps, then tap Make APK again."
+                            GameApkMaker.openInstallPermissionSettings(context)
+                        } else scope.launch {
+                            busy = "Building the APK…"
+                            val result = withContext(Dispatchers.IO) {
+                                runCatching { GameApkMaker.build(context, game.id, game.title, Uri.parse(imported.uri)) }
+                            }
+                            busy = null
+                            result.onSuccess {
+                                apkStatus = "Saved as ${it.apk.name} in PocketGen's apks folder. " +
+                                    "It contains your game file, so keep it to your own devices."
+                                GameApkMaker.install(context, it.apk)
+                            }.onFailure { apkStatus = "Could not build the APK: ${it.message}" }
+                        }
+                    },
+                ) { Text("Make APK") }
+                apkStatus?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
 
             game.entry.infoUrl?.let { url ->

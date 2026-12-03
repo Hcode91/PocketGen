@@ -34,6 +34,17 @@ builds it every time the game starts:
 If the phone refuses to run generated code, the game still runs on the interpreter and the status
 line says so.
 
+## Game APKs
+
+A ported game's page has **Make APK**. PocketGen copies its own APK, gives the copy the game's
+package name (`com.hcode91.pocketgen.game.<id>`) and title by patching the binary manifest
+(`apk/AxmlPatcher.kt`), adds the user's game file and the entry points learned so far under
+`assets/game/`, signs it with APK Signature Scheme v2/v3 (apksig, key kept in the Android keystore
+so rebuilt APKs install as updates) and hands it to Android's installer. The APK opens straight
+into the game and recompiles it on the phone at launch.
+
+Each game APK contains the user's own game file, so it is for their own devices only.
+
 ## Tests
 
 - `tests/z80diff`: differential test. Recompiles random ROMs (with a banked window), compiles them
@@ -45,6 +56,9 @@ line says so.
 - `tests/m6502sst`: checks the 6502 interpreter against Tom Harte's SingleStepTests (every official
   opcode, including cycle counts).
 - `tests/m6502diff`: the differential test for the 6502 recompiler.
+- `app/src/test`: builds a game APK from a real PocketGen APK on the JVM
+  (`PG_TEMPLATE_APK=... ./gradlew testDebugUnitTest`); check it with `apksigner verify`,
+  `zipalign -c -P 16 4` and `aapt2 dump xmltree`.
 - `tests/nes`: plays a `.nes` file headless with scripted input, compares native and interpreter
   frame by frame, learns entry points and writes snapshots. Needs your own ROM.
 

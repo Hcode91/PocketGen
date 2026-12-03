@@ -13,8 +13,8 @@ android {
         applicationId = "com.hcode91.pocketgen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
 
         ndk {
             // The on-device compiler (TinyCC) targets arm64.
@@ -83,4 +83,10 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // signs the per-game APKs made on the phone
+    implementation("com.android.tools.build:apksig:8.7.3")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.bouncycastle:bcpkix-jdk18on:1.79")
+    testImplementation("org.json:json:20240303")
 }
