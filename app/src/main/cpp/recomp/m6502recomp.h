@@ -14,8 +14,12 @@
 extern "C" {
 #endif
 
+#define PG_VOLATILE 0x100
+
 typedef struct {
     // ROM byte at addr with window bank `bank` selected, or -1 if not ROM.
+    // PG_VOLATILE | byte marks an operand byte the program rewrites: the
+    // translation reads it from memory when it runs instead of baking it in.
     int (*fetch)(void *user, int bank, uint16_t addr);
     void *user;
     const pg_window *window;  // NULL: no banked window

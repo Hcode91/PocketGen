@@ -29,6 +29,14 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   HuC6280 core (`cpp/tools/gen_h6280.py`, checked against the 65C02 SingleStepTests for the
   opcodes the two share) is recompiled per 8 KB memory page; the video chips are stepped one
   master clock at a time after MAME's HuC6270/HuC6260, and the PSG follows MAME's C6280.
+- Sgt. Slaughter's Mat Wars (1989 C64). Add your `.d64` disk image. PocketGen provides the C64
+  without Commodore's ROMs: the KERNAL routines the game uses (loading files from the disk image,
+  interrupt entry and exit) are done by the host, and a public-domain font stands in for the
+  character ROM. VIC-II, SID and both CIAs are written from public documentation; the 6510 core
+  now does decimal mode (checked against the NMOS 6502 SingleStepTests). The game unpacks its code
+  after loading it, so the code that runs never sits on the disk as-is: the first session runs on
+  the interpreter and records the game's code pages (by content, on the phone only); later starts
+  recompile those pages. Operands the game rewrites are read when the code runs.
 - SEGA Pro Wrestling (1986 Master System, Z80). Add your `.sms` file. The Master System board
   (Sega mapper, mode 4 VDP, PSG, pads) is written from the SMS Power! documentation; any Sega
   mapper cartridge should load. Bank switches are memory writes, so recompiled code re-checks

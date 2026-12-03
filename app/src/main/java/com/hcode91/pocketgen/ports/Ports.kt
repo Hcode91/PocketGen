@@ -53,6 +53,12 @@ object Ports {
         else PceNative.inspect(image).let { it.ok to it.message }
     }
 
+    private val checkC64: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else C64Native.inspect(image).let { it.ok to it.message }
+    }
+
     private val checkA78: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
         val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         if (image == null) false to "Could not open the file."
@@ -106,6 +112,11 @@ object Ports {
             filesHint = "your Fire Pro Wrestling Combination Tag HuCard as a .pce file",
             check = checkPce,
             newCore = { PceCore("Fire Pro Wrestling Combination Tag") },
+        ),
+        "sgt-slaughter-s-mat-wars" to Port(
+            filesHint = "your Sgt. Slaughter's Mat Wars C64 disk as a .d64 file",
+            check = checkC64,
+            newCore = { C64Core("Sgt. Slaughter's Mat Wars") },
         ),
         "alex-demeo-s-title-match-pro-wrestling" to Port(
             filesHint = "your Title Match Pro Wrestling 7800 cartridge as a .a78 file",

@@ -40,6 +40,7 @@ struct m6502 {
   uint16_t pc;
   uint8_t a, x, y, s, p;
   uint8_t nmi_pending, irq_line, jammed;
+  uint8_t decimal;  // 1: ADC/SBC honour the D flag (NMOS 6502/6510); 0: NES 2A03
 };
 
 // Base cycles per opcode (official opcodes; unofficial ones as on NMOS parts).
@@ -112,14 +113,48 @@ static inline uint16_t am_indy_r(m6502* const z, uint8_t b) {
 }
 
 // ---- operations
+static inline void op_adc_dec(m6502* const z, uint8_t v) {
+  unsigned c = z->p & FC, a = z->a;
+  unsigned al = (a & 0x0F) + (v & 0x0F) + c;
+  if (al > 9) al += 6;
+  unsigned ah = (a >> 4) + (v >> 4) + (al > 0x0F);
+  uint8_t f = (uint8_t)(z->p & ~(FC | FZ | FN | FV));
+  if (((a + v + c) & 0xFF) == 0) f |= FZ;
+  if (ah & 8) f |= FN;
+  if ((((ah << 4) ^ a) & 0x80) && !((a ^ v) & 0x80)) f |= FV;
+  if (ah > 9) ah += 6;
+  if (ah > 0x0F) f |= FC;
+  z->p = f;
+  z->a = (uint8_t)((ah << 4) | (al & 0x0F));
+}
+static inline void op_sbc_dec(m6502* const z, uint8_t v) {
+  unsigned c = z->p & FC, a = z->a;
+  unsigned bin = a - v - (1 - c);
+  uint8_t r = (uint8_t)bin;
+  uint8_t f = (uint8_t)(z->p & ~(FC | FZ | FN | FV));
+  if (bin < 0x100) f |= FC;
+  if (!r) f |= FZ;
+  if (r & 0x80) f |= FN;
+  if (((a ^ v) & (a ^ r)) & 0x80) f |= FV;
+  int al = (int)(a & 0x0F) - (int)(v & 0x0F) - (int)(1 - c);
+  int ah = (int)(a >> 4) - (int)(v >> 4);
+  if (al & 0x10) { al -= 6; ah--; }
+  if (ah & 0x10) ah -= 6;
+  z->p = f;
+  z->a = (uint8_t)((ah << 4) | (al & 0x0F));
+}
 static inline void op_adc(m6502* const z, uint8_t v) {
+  if ((z->p & FD) && z->decimal) { op_adc_dec(z, v); return; }
   unsigned sum = (unsigned)z->a + v + (z->p & FC);
   uint8_t r = (uint8_t)sum;
   z->p = (uint8_t)((z->p & ~(FC | FV)) | (sum > 0xFF ? FC : 0) | ((~(z->a ^ v) & (z->a ^ r) & 0x80) ? FV : 0));
   z->a = r;
   nz(z, r);
 }
-static inline void op_sbc(m6502* const z, uint8_t v) { op_adc(z, (uint8_t)~v); }
+static inline void op_sbc(m6502* const z, uint8_t v) {
+  if ((z->p & FD) && z->decimal) { op_sbc_dec(z, v); return; }
+  op_adc(z, (uint8_t)~v);
+}
 static inline void op_cmp(m6502* const z, uint8_t reg, uint8_t v) {
   uint8_t r = (uint8_t)(reg - v);
   z->p = (uint8_t)((z->p & ~FC) | (reg >= v ? FC : 0));

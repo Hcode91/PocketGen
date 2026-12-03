@@ -100,12 +100,19 @@ static void decode(const pg_m6502_config *cfg, uint32_t key, insn *in) {
     int bid = (int)(key >> 16);
     uint16_t a = (uint16_t)key;
     int op = code_byte(cfg, bid, a, a);
-    if (op < 0) return;
+    if (op < 0 || (op & PG_VOLATILE)) return;
     int n = pg_m6502_operands[op];
     int b[2] = {0, 0};
     for (int i = 0; i < n; i++) {
         b[i] = code_byte(cfg, bid, a, (uint16_t)(a + 1 + i));
         if (b[i] < 0) return;
+        if (b[i] & PG_VOLATILE) {
+            // rewritten operands are fine except where they decide the control flow
+            switch (op) {
+            case 0x4C: case 0x20: case 0x10: case 0x30: case 0x50: case 0x70: case 0x90: case 0xB0: case 0xD0: case 0xF0: return;
+            }
+            b[i] &= 0xFF;
+        }
     }
     in->len = 1 + n;
     uint16_t next = (uint16_t)(a + in->len);
@@ -194,7 +201,13 @@ static void emit_snippet(sb *s, const pg_m6502_config *cfg, int bank_id, uint16_
             int lo = code_byte(cfg, bank_id, start, (uint16_t)(base + off));
             if (kind == 'W') {
                 int hi = code_byte(cfg, bank_id, start, (uint16_t)(base + off + 1));
-                sb_printf(s, "0x%04X", (unsigned)(lo | (hi << 8)));
+                if ((lo | hi) & PG_VOLATILE)
+                    sb_printf(s, "((uint16_t)(rb(z, 0x%04X) | rb(z, 0x%04X) << 8))", (unsigned)(uint16_t)(base + off),
+                              (unsigned)(uint16_t)(base + off + 1));
+                else
+                    sb_printf(s, "0x%04X", (unsigned)(lo | (hi << 8)));
+            } else if (lo & PG_VOLATILE) {
+                sb_printf(s, "rb(z, 0x%04X)", (unsigned)(uint16_t)(base + off));
             } else {
                 sb_printf(s, "0x%02X", (unsigned)lo);
             }
@@ -294,7 +307,7 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
         insn in;
         decode(cfg, key, &in);
         uint16_t end = (uint16_t)(a + in.len);
-        int op = code_byte(cfg, bid, a, a);
+        int op = code_byte(cfg, bid, a, a) & 0xFF;
         sb_printf(&s, "  L_%X_%04X:\n", (unsigned)bid, (unsigned)a);
         if (cfg->check_every_instruction) sb_put(&s, "    if (z->cyc >= until) return;\n");
         if (cfg->irq_every_instruction) sb_printf(&s, "    if (z->nmi_pending || (z->irq_line && !(z->p & FI))) { z->pc = 0x%04X; continue; }\n", a);
@@ -304,6 +317,7 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
             int n = pg_m6502_operands[op];
             int b0 = n > 0 ? code_byte(cfg, bid, a, (uint16_t)(a + 1)) : 0;
             int b1 = n > 1 ? code_byte(cfg, bid, a, (uint16_t)(a + 2)) : 0;
+            if ((b0 | b1) & PG_VOLATILE) b0 = b1 = 0xFF;  // unknown target: assume it may
             // A store may have switched the bank this code lives in; if so the
             // next instruction comes from the new bank, via the dispatcher.
             if (may_write_high(op, b0, b1, cfg->bank_write_threshold)) {
@@ -314,8 +328,9 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
             }
         }
         sb_put(&s, "\n    ");
-        int next_listed = (i + 1 < d.count) && d.list[i + 1] == PG_KEY(bid, end);
         int same_region = region(cfg, end) == region(cfg, a);
+        // with small slots, falling into the next one must go through the dispatcher
+        int next_listed = (i + 1 < d.count) && d.list[i + 1] == PG_KEY(bid, end) && (!cfg->slot_size || same_region);
         switch (in.flow) {
         case F_SEQ:
             if (!next_listed) {

@@ -55,6 +55,8 @@ add_library(pocketgen SHARED
     third_party/ymfm/ymfm_opm.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c
     jni_pce.c
+    jni_c64.c
+    board/c64.c
     h6280/h6280.c
     recomp/h6280recomp.c
     board/pce.c
