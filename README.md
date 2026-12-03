@@ -16,6 +16,10 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
 - Pro Wrestling (1986 NES, 6502). Add your `.nes` file. UxROM (mapper 2) cartridges load too:
   the recompiler tags code in the switchable bank with the bank number and re-checks the bank
   after any store that could switch it.
+- SEGA Pro Wrestling (1986 Master System, Z80). Add your `.sms` file. The Master System board
+  (Sega mapper, mode 4 VDP, PSG, pads) is written from the SMS Power! documentation; any Sega
+  mapper cartridge should load. Bank switches are memory writes, so recompiled code re-checks
+  its bank after stores that could reach the mapper registers.
 
 ## How a port runs
 
@@ -64,6 +68,7 @@ Each game APK contains the user's own game file, so it is for their own devices 
   `zipalign -c -P 16 4` and `aapt2 dump xmltree`.
 - `tests/nes`: plays a `.nes` file headless with scripted input, compares native and interpreter
   frame by frame, learns entry points and writes snapshots. Needs your own ROM.
+- `tests/sms`: the same for `.sms` files (video, audio, RAM and VRAM compared every frame).
 
 ## How games are labelled
 

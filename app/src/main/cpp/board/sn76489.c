@@ -3,12 +3,11 @@
 
 #include <string.h>
 
-#define FEEDBACK_MASK 0x10000u
-#define TAP1 0x04u
-#define TAP2 0x08u
-
-void pg_sn76489_init(pg_sn76489 *c) {
+static void init_common(pg_sn76489 *c, uint32_t feedback, uint32_t tap1, uint32_t tap2) {
     memset(c, 0, sizeof *c);
+    c->feedback_mask = feedback;
+    c->tap1 = tap1;
+    c->tap2 = tap2;
     double out = 0x7fff / 4;
     for (int i = 0; i < 15; i++) {
         c->vol_table[i] = (int32_t)(out > 0x7fff / 4 ? 0x7fff / 4 : out);
@@ -19,9 +18,12 @@ void pg_sn76489_init(pg_sn76489 *c) {
         c->period[i] = i == 3 ? 0 : 0x400;
         c->volume[i] = c->vol_table[c->reg[i * 2 + 1]];
     }
-    c->rng = FEEDBACK_MASK;
+    c->rng = c->feedback_mask;
     c->output[3] = (int32_t)(c->rng & 1);
 }
+
+void pg_sn76489_init(pg_sn76489 *c) { init_common(c, 0x10000u, 0x04u, 0x08u); }
+void pg_sn76489_init_sega(pg_sn76489 *c) { init_common(c, 0x8000u, 0x01u, 0x08u); }
 
 void pg_sn76489_write(pg_sn76489 *c, uint8_t data) {
     int r;
@@ -47,7 +49,7 @@ void pg_sn76489_write(pg_sn76489 *c, uint8_t data) {
         if (!(data & 0x80)) c->reg[r] = (c->reg[r] & 0x3f0) | (data & 0x0f);
         int n = c->reg[6];
         c->period[3] = ((n & 3) == 3) ? (c->period[2] << 1) : (1 << (5 + (n & 3)));
-        c->rng = FEEDBACK_MASK;
+        c->rng = c->feedback_mask;
         c->output[3] = (int32_t)(c->rng & 1);
     } break;
     }
@@ -61,10 +63,10 @@ int32_t pg_sn76489_tick(pg_sn76489 *c) {
         }
     }
     if (--c->count[3] <= 0) {
-        int t1 = (c->rng & TAP1) != 0;
-        int t2 = ((c->rng & TAP2) != 0) && ((c->reg[6] >> 2) & 1);
+        int t1 = (c->rng & c->tap1) != 0;
+        int t2 = ((c->rng & c->tap2) != 0) && ((c->reg[6] >> 2) & 1);
         c->rng >>= 1;
-        if (t1 != t2) c->rng |= FEEDBACK_MASK;
+        if (t1 != t2) c->rng |= c->feedback_mask;
         c->output[3] = (int32_t)(c->rng & 1);
         c->count[3] = c->period[3];
     }

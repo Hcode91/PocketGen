@@ -22,6 +22,7 @@ target_compile_options(tcc PRIVATE -w -O2)
 add_library(pocketgen SHARED
     jni_appoooh.c
     jni_nes.c
+    jni_sms.c
     z80/z80.c
     m6502/m6502.c
     recomp/native.c
@@ -32,6 +33,7 @@ add_library(pocketgen SHARED
     board/sn76489.c
     board/msm5205.c
     board/nes.c
+    board/sms.c
     board/nes_apu.c
     ${CMAKE_CURRENT_BINARY_DIR}/z80rt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c)

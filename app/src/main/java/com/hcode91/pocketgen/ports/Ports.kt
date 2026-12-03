@@ -26,6 +26,12 @@ object Ports {
         else NesNative.inspect(image).let { it.ok to it.message }
     }
 
+    private val checkSms: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else SmsNative.inspect(image).let { it.ok to it.message }
+    }
+
     private val ports = mapOf(
         "appoooh" to Port(
             filesHint = "your Appoooh arcade ROM set as a zip (MAME set name \"appoooh\")",
@@ -42,6 +48,11 @@ object Ports {
             filesHint = "your Pro Wrestling NES cartridge as a .nes file",
             check = checkNes,
             newCore = { NesCore("Pro Wrestling") },
+        ),
+        "sega-pro-wrestling" to Port(
+            filesHint = "your Pro Wrestling Master System cartridge as a .sms file",
+            check = checkSms,
+            newCore = { SmsCore("Pro Wrestling") },
         ),
     )
 

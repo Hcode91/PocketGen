@@ -42,6 +42,15 @@ typedef struct {
     int check_every_instruction;
     // Re-dispatch after OUT instructions (needed when OUT can switch banks).
     int dispatch_after_out;
+    // Boards whose bank registers sit in the memory map (e.g. Sega's mapper at
+    // $FFFC-$FFFF): after any store in windowed code that may land at or above
+    // this address, check the bank is still the one the code was built for.
+    // 0 disables.
+    uint16_t bank_write_lo;
+    // Check for interrupts after every instruction, exactly where the
+    // interpreter does (including EI's one-instruction delay). Needed when
+    // interrupts are level-triggered from mid-frame events.
+    int irq_every_instruction;
 } pg_recomp_config;
 
 typedef struct {

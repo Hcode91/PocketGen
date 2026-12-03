@@ -16,9 +16,13 @@ typedef struct {
     int32_t count[4];
     int32_t output[4];
     int32_t current_clock;
+    uint32_t feedback_mask, tap1, tap2;
 } pg_sn76489;
 
 void pg_sn76489_init(pg_sn76489 *c);
+// Sega's PSG in the Master System VDP (MAME "segapsg"): 16-bit LFSR, taps on
+// bits 0 and 3.
+void pg_sn76489_init_sega(pg_sn76489 *c);
 void pg_sn76489_write(pg_sn76489 *c, uint8_t data);
 // Advances one divided clock (input clock / 16) and returns the mixed output,
 // 0..32767.
