@@ -26,6 +26,15 @@ typedef struct {
     // bank (e.g. 0x8000 for most NES mappers). Translated code inside the
     // window re-checks its bank after such stores. 0: never.
     uint32_t bank_write_threshold;
+    // Window split into independently banked slots of this many bytes (e.g.
+    // 0x2000 for MMC3). A key's bank is the one in the slot holding the
+    // instruction; the board's pg_bank answers for the slot holding z->pc.
+    // 0: one slot.
+    uint32_t slot_size;
+    // Check for interrupts before every instruction, as the interpreter does
+    // (for boards that raise them mid-instruction-stream: scanline IRQs, a
+    // CLI letting one in, an NMI enabled during vblank).
+    int irq_every_instruction;
 } pg_m6502_config;
 
 int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out);

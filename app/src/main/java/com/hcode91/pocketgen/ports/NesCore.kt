@@ -54,18 +54,22 @@ object NesNative {
             return Info(false, "The file is shorter than its header says.", 0)
         }
         val crc = CRC32().apply { update(image, 16 + trainer, prgSize) }.value
-        val graphics = if (chrBanks == 0) "CHR RAM" else "8 KB graphics"
+        val graphics = if (chrBanks == 0) "CHR RAM" else "${chrBanks * 8} KB graphics"
         return when {
             mapper == 0 && prgBanks in 1..2 && chrBanks <= 1 ->
                 Info(true, "NROM cartridge, ${prgSize / 1024} KB program, $graphics.", crc)
             mapper == 2 && prgBanks in 2..16 && chrBanks <= 1 ->
                 Info(true, "UxROM cartridge, ${prgSize / 1024} KB program, $graphics.", crc)
+            mapper == 4 && prgBanks in 2..32 && prgBanks and (prgBanks - 1) == 0 && chrBanks <= 32 ->
+                Info(true, "MMC3 cartridge, ${prgSize / 1024} KB program, $graphics.", crc)
+            mapper == 7 && prgBanks in 2..16 && prgBanks % 2 == 0 && chrBanks == 0 ->
+                Info(true, "AxROM cartridge, ${prgSize / 1024} KB program, $graphics.", crc)
             else -> Info(false, "This cartridge uses mapper $mapper, which isn't supported yet.", crc)
         }
     }
 }
 
-/** Any NROM (mapper 0) or UxROM (mapper 2) cartridge; the game decides the content. */
+/** Any NROM, UxROM, MMC3 or AxROM cartridge (mappers 0, 2, 4, 7); the game decides the content. */
 class NesCore(override val title: String) : GameCore {
     private var handle = 0L
     private var prgCrc = 0L

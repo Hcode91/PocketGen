@@ -32,7 +32,13 @@ static const uint32_t nes_rgb[64] = {
 
 static uint16_t nt_index(nes *n, uint16_t addr) {
     addr &= 0x0FFF;
-    return n->vertical_mirroring ? (uint16_t)(addr & 0x07FF) : (uint16_t)(((addr >> 1) & 0x400) | (addr & 0x3FF));
+    switch (n->mirror) {
+    case 0: return (uint16_t)(((addr >> 1) & 0x400) | (addr & 0x3FF));
+    case 1: return (uint16_t)(addr & 0x07FF);
+    case 2: return (uint16_t)(addr & 0x3FF);
+    case 3: return (uint16_t)(0x400 | (addr & 0x3FF));
+    default: return addr;
+    }
 }
 
 static uint8_t *palette_slot(nes *n, uint16_t addr) {
@@ -43,14 +49,14 @@ static uint8_t *palette_slot(nes *n, uint16_t addr) {
 
 static uint8_t ppu_read(nes *n, uint16_t addr) {
     addr &= 0x3FFF;
-    if (addr < 0x2000) return n->chr[addr & 0x1FFF];
+    if (addr < 0x2000) return n->chr[n->chr_map[addr >> 10] + (addr & 0x3FF)];
     if (addr < 0x3F00) return n->vram[nt_index(n, addr)];
     return *palette_slot(n, addr);
 }
 
 static void ppu_write(nes *n, uint16_t addr, uint8_t v) {
     addr &= 0x3FFF;
-    if (addr < 0x2000) { if (n->chr_ram) n->chr[addr] = v; }
+    if (addr < 0x2000) { if (n->chr_ram) n->chr[n->chr_map[addr >> 10] + (addr & 0x3FF)] = v; }
     else if (addr < 0x3F00) n->vram[nt_index(n, addr)] = v;
     else *palette_slot(n, addr) = v & 0x3F;
 }
@@ -58,13 +64,106 @@ static void ppu_write(nes *n, uint16_t addr, uint8_t v) {
 // ---------------------------------------------------------------------------
 // CPU bus
 
-// Offset into PRG ROM for addr (8000-FFFF) with `bank` in the UxROM window.
+// Number of banks in the recompiler's window, by mapper.
+static int window_banks(const nes *n) {
+    switch (n->mapper) {
+    case 2: return n->prg_banks;
+    case 4: return n->prg_banks * 2;
+    case 7: return n->prg_banks / 2;
+    default: return 0;
+    }
+}
+
+// Offset into PRG ROM for addr (8000-FFFF) with `bank` in the window that
+// holds addr (16 KB UxROM bank, 8 KB MMC3 slot bank, 32 KB AxROM bank).
 static int prg_index(const nes *n, int bank, uint16_t a) {
-    if (n->mapper == 2) {
+    switch (n->mapper) {
+    case 2:
         if (a < 0xC000) return bank * 0x4000 + (a - 0x8000);
         return (n->prg_banks - 1) * 0x4000 + (a - 0xC000);
+    case 4:
+        if (a < 0xE000) return bank * 0x2000 + (a & 0x1FFF);
+        return n->prg_size - 0x2000 + (a & 0x1FFF);
+    case 7:
+        return bank * 0x8000 + (a & 0x7FFF);
+    default:
+        return (a - 0x8000) & (n->prg_size - 1);
     }
-    return (a - 0x8000) & (n->prg_size - 1);
+}
+
+// Bank in the window slot holding addr, as the recompiler numbers them.
+static int current_bank(const nes *n, uint16_t a) {
+    if (n->mapper == 4) return (int)(n->prg_map[(a - 0x8000) >> 13] / 0x2000);
+    return n->prg_bank;
+}
+
+static void update_maps(nes *n) {
+    switch (n->mapper) {
+    case 2:
+        n->prg_map[0] = (uint32_t)n->prg_bank * 0x4000; n->prg_map[1] = n->prg_map[0] + 0x2000;
+        n->prg_map[2] = (uint32_t)n->prg_size - 0x4000; n->prg_map[3] = (uint32_t)n->prg_size - 0x2000;
+        break;
+    case 7:
+        for (int i = 0; i < 4; i++) n->prg_map[i] = (uint32_t)n->prg_bank * 0x8000 + (uint32_t)i * 0x2000;
+        break;
+    case 4: {
+        int banks8 = n->prg_banks * 2;
+        uint32_t second_last = (uint32_t)(banks8 - 2) * 0x2000, last = (uint32_t)(banks8 - 1) * 0x2000;
+        uint32_t r6 = (uint32_t)(n->mmc3_regs[6] % banks8) * 0x2000, r7 = (uint32_t)(n->mmc3_regs[7] % banks8) * 0x2000;
+        if (n->mmc3_select & 0x40) { n->prg_map[0] = second_last; n->prg_map[2] = r6; }
+        else { n->prg_map[0] = r6; n->prg_map[2] = second_last; }
+        n->prg_map[1] = r7;
+        n->prg_map[3] = last;
+        if (!n->chr_ram || n->chr_size > 0x2000) {
+            int banks1 = n->chr_size / 0x400;
+            uint32_t m[8];
+            m[0] = (uint32_t)((n->mmc3_regs[0] & 0xFE) % banks1) * 0x400; m[1] = m[0] + 0x400;
+            m[2] = (uint32_t)((n->mmc3_regs[1] & 0xFE) % banks1) * 0x400; m[3] = m[2] + 0x400;
+            for (int i = 0; i < 4; i++) m[4 + i] = (uint32_t)(n->mmc3_regs[2 + i] % banks1) * 0x400;
+            for (int i = 0; i < 8; i++) n->chr_map[i] = (n->mmc3_select & 0x80) ? m[(i + 4) & 7] : m[i];
+        }
+        break;
+    }
+    default:
+        for (int i = 0; i < 4; i++) n->prg_map[i] = (uint32_t)((i * 0x2000) % n->prg_size);
+        break;
+    }
+}
+
+static void mapper_write(nes *n, uint16_t a, uint8_t v) {
+    switch (n->mapper) {
+    case 2: {
+        // UNROM has bus conflicts: the ROM drives the bus too, so the bank
+        // number is the written value ANDed with the ROM byte at that address.
+        uint8_t rom = n->prg[n->prg_map[(a - 0x8000) >> 13] + (a & 0x1FFF)];
+        n->prg_bank = (v & rom) % n->prg_banks;
+        break;
+    }
+    case 7:
+        n->prg_bank = (v & 7) % (n->prg_banks / 2);
+        n->mirror = (v & 0x10) ? 3 : 2;
+        break;
+    case 4:
+        switch (a & 0xE001) {
+        case 0x8000: n->mmc3_select = v; break;
+        case 0x8001: n->mmc3_regs[n->mmc3_select & 7] = v; break;
+        case 0xA000: if (n->mirror != 4) n->mirror = (v & 1) ? 0 : 1; break;
+        case 0xC000: n->irq_latch = v; break;
+        case 0xC001: n->irq_counter = 0; n->irq_reload = 1; break;
+        case 0xE000: n->irq_enabled = 0; n->cpu.irq_line = 0; break;
+        case 0xE001: n->irq_enabled = 1; break;
+        }
+        break;
+    default: return;
+    }
+    update_maps(n);
+}
+
+// MMC3 counts scanlines through PPU address line A12 (once per rendered line).
+static void mmc3_scanline(nes *n) {
+    if (n->irq_counter == 0 || n->irq_reload) { n->irq_counter = n->irq_latch; n->irq_reload = 0; }
+    else n->irq_counter--;
+    if (n->irq_counter == 0 && n->irq_enabled) n->cpu.irq_line = 1;
 }
 
 static void apu_catch_up(nes *n);
@@ -102,7 +201,7 @@ static uint8_t bus_read(void *u, uint16_t a) {
     if (a == 0x4017) return 0x40;
     if (a < 0x6000) return 0;
     if (a < 0x8000) return n->prg_ram[a - 0x6000];
-    return n->prg[prg_index(n, n->prg_bank, a)];
+    return n->prg[n->prg_map[(a - 0x8000) >> 13] + (a & 0x1FFF)];
 }
 
 static void bus_write(void *u, uint16_t a, uint8_t v) {
@@ -148,12 +247,7 @@ static void bus_write(void *u, uint16_t a, uint8_t v) {
     }
     if (a <= 0x4017) { apu_catch_up(n); pg_apu_write(&n->apu, a, v); return; }
     if (a >= 0x6000 && a < 0x8000) { n->prg_ram[a - 0x6000] = v; return; }
-    if (a >= 0x8000 && n->mapper == 2) {
-        // UNROM has bus conflicts: the ROM drives the bus too, so the bank
-        // number is the written value ANDed with the ROM byte at that address.
-        uint8_t rom = n->prg[prg_index(n, n->prg_bank, a)];
-        n->prg_bank = (v & rom) % n->prg_banks;
-    }
+    if (a >= 0x8000) mapper_write(n, a, v);
 }
 
 static uint8_t dmc_read(void *u, uint16_t a) { return bus_read(u, a); }
@@ -277,8 +371,17 @@ static void increment_y(nes *n) {
 // ---------------------------------------------------------------------------
 // Recompiled-code hooks
 
+static int in_window(const nes *n, uint16_t pc) {
+    switch (n->mapper) {
+    case 2: return pc >= 0x8000 && pc < 0xC000;
+    case 4: return pc >= 0x8000 && pc < 0xE000;
+    case 7: return pc >= 0x8000;
+    default: return 0;
+    }
+}
+
 static uint32_t key_for(const nes *n, uint16_t pc) {
-    if (n->mapper == 2 && pc < 0xC000) return PG_KEY(n->prg_bank + 1, pc);
+    if (in_window(n, pc)) return PG_KEY(current_bank(n, pc) + 1, pc);
     return pc;
 }
 
@@ -293,7 +396,7 @@ static void hook_fallback(m6502 *z) {
     }
     m6502_step(z);
 }
-static int hook_bank(m6502 *z) { return ((nes *)z->userdata)->prg_bank; }
+static int hook_bank(m6502 *z) { return current_bank((nes *)z->userdata, z->pc); }
 static void hook_irq(m6502 *z) { m6502_take_interrupts(z); }
 
 static int fetch_code(void *user, int bank, uint16_t a) {
@@ -312,10 +415,16 @@ nes *nes_create(const uint8_t *img, int size, const char **error) {
     int mapper = (img[6] >> 4) | ((nes2 || clean_tail) ? (img[7] & 0xF0) : 0);
     int prg_banks = img[4], chr_banks = img[5];
     int trainer = (img[6] & 4) ? 512 : 0;
-    if (mapper != 0 && mapper != 2) { *error = "This cartridge type is not supported yet (NROM and UxROM only)"; return NULL; }
+    if (mapper != 0 && mapper != 2 && mapper != 4 && mapper != 7) {
+        *error = "This cartridge type is not supported yet (NROM, UxROM, MMC3 and AxROM only)";
+        return NULL;
+    }
     if (mapper == 0 && prg_banks != 1 && prg_banks != 2) { *error = "Unexpected PRG size for an NROM cartridge"; return NULL; }
     if (mapper == 2 && (prg_banks < 2 || prg_banks > 16)) { *error = "Unexpected PRG size for a UxROM cartridge"; return NULL; }
-    if (chr_banks > 1) { *error = "Unexpected CHR size for this cartridge"; return NULL; }
+    if (mapper == 4 && (prg_banks < 2 || prg_banks > 32 || (prg_banks & (prg_banks - 1)))) { *error = "Unexpected PRG size for an MMC3 cartridge"; return NULL; }
+    if (mapper == 7 && (prg_banks < 2 || prg_banks > 16 || (prg_banks & 1))) { *error = "Unexpected PRG size for an AxROM cartridge"; return NULL; }
+    if (mapper != 4 && chr_banks > 1) { *error = "Unexpected CHR size for this cartridge"; return NULL; }
+    if (mapper == 4 && chr_banks > 32) { *error = "Unexpected CHR size for an MMC3 cartridge"; return NULL; }
     int need = 16 + trainer + prg_banks * 0x4000 + chr_banks * 0x2000;
     if (size < need) { *error = "The ROM file is shorter than its header says"; return NULL; }
 
@@ -325,12 +434,23 @@ nes *nes_create(const uint8_t *img, int size, const char **error) {
     n->prg_banks = prg_banks;
     n->prg_size = prg_banks * 0x4000;
     n->prg = (uint8_t *)malloc((size_t)n->prg_size);
-    n->missed = (uint8_t *)calloc((size_t)(prg_banks + 1) * 65536 / 8, 1);
+    n->missed = (uint8_t *)calloc((size_t)(window_banks(n) + 1) * 65536 / 8, 1);
     if (!n->prg || !n->missed) { nes_destroy(n); *error = "Out of memory"; return NULL; }
     memcpy(n->prg, img + 16 + trainer, (size_t)n->prg_size);
-    if (chr_banks) memcpy(n->chr, img + 16 + trainer + n->prg_size, 0x2000);
-    else n->chr_ram = 1;
-    n->vertical_mirroring = img[6] & 1;
+    if (chr_banks) {
+        n->chr_size = chr_banks * 0x2000;
+        n->chr = (uint8_t *)malloc((size_t)n->chr_size);
+        if (!n->chr) { nes_destroy(n); *error = "Out of memory"; return NULL; }
+        memcpy(n->chr, img + 16 + trainer + n->prg_size, (size_t)n->chr_size);
+    } else {
+        n->chr = n->chr_ram_buf;
+        n->chr_size = 0x2000;
+        n->chr_ram = 1;
+    }
+    n->mirror = (img[6] & 8) ? 4 : (img[6] & 1) ? 1 : 0;
+    if (mapper == 7) n->mirror = 2;
+    // NES 2.0 timing byte (12) or iNES byte 9: PAL cartridge
+    n->pal = nes2 ? (img[12] & 3) == 1 : (clean_tail && (img[9] & 1));
     return n;
 }
 
@@ -338,6 +458,7 @@ void nes_destroy(nes *n) {
     if (!n) return;
     pg_native_free(&n->native);
     free(n->prg);
+    if (n->chr != n->chr_ram_buf) free(n->chr);
     free(n->missed);
     free(n);
 }
@@ -348,6 +469,13 @@ void nes_reset(nes *n) {
     memset(n->oam, 0, sizeof n->oam);
     memset(n->palette, 0, sizeof n->palette);
     n->prg_bank = 0;
+    n->mmc3_select = 0;
+    memset(n->mmc3_regs, 0, sizeof n->mmc3_regs);
+    n->mmc3_regs[6] = 0; n->mmc3_regs[7] = 1;
+    n->irq_latch = n->irq_counter = n->irq_reload = n->irq_enabled = 0;
+    for (int i = 0; i < 8; i++) n->chr_map[i] = (uint32_t)i * 0x400;
+    if (n->mapper == 7) n->mirror = 2;
+    update_maps(n);
     n->ctrl = n->mask = n->status = n->oam_addr = 0;
     n->v = n->t = 0;
     n->fine_x = n->w = n->read_buffer = 0;
@@ -355,7 +483,7 @@ void nes_reset(nes *n) {
     n->apu.user = n;
     n->apu.out = n->samples;
     n->apu.out_cap = NES_MAX_SAMPLES;
-    pg_apu_init(&n->apu, CPU_HZ, NES_AUDIO_RATE);
+    pg_apu_init(&n->apu, n->pal ? 1662607.0 : CPU_HZ, NES_AUDIO_RATE);
     n->apu.read = dmc_read;
     n->apu.user = n;
     memset(&n->cpu, 0, sizeof n->cpu);
@@ -393,11 +521,19 @@ int nes_recompile(nes *n, const uint32_t *extra, int extra_count) {
     // Stop on the exact instruction where a scanline's budget runs out, as the
     // interpreter does; raster effects depend on it.
     cfg.check_every_instruction = 1;
-    pg_window win = {0x8000, 0xBFFF, n->prg_banks};
-    if (n->mapper == 2) {
+    pg_window win = {0x8000, 0xBFFF, window_banks(n)};
+    if (n->mapper == 2 || n->mapper == 4 || n->mapper == 7) {
         cfg.window = &win;
         cfg.bank_write_threshold = 0x8000;
     }
+    // Interrupts can arrive between any two instructions (scanline IRQs, NMI
+    // enabled during vblank): check where the interpreter does.
+    cfg.irq_every_instruction = 1;
+    if (n->mapper == 4) {
+        win.hi = 0xDFFF;           // three 8 KB slots, banked separately; E000 is fixed
+        cfg.slot_size = 0x2000;
+    }
+    if (n->mapper == 7) win.hi = 0xFFFF;  // the whole 32 KB switches
     double t0 = now_ms();
     pg_recomp_result res;
     int rc = pg_m6502_recompile(&cfg, &res);
@@ -426,6 +562,10 @@ void nes_set_pad(nes *n, uint8_t bits) {
     n->pad = bits;
 }
 
+static unsigned long dot_to_cpu(const nes *n, unsigned long dot) {
+    return n->pal ? dot * 5 / 16 : dot / 3;
+}
+
 static void run_cpu(nes *n, unsigned long until) {
     m6502 *z = &n->cpu;
     if (n->native_ok) ((m6502_run_fn)n->native.run)(z, until);
@@ -433,9 +573,12 @@ static void run_cpu(nes *n, unsigned long until) {
 }
 
 int nes_run_frame(nes *n, uint32_t *pixels, int16_t *audio) {
-    unsigned long dot0 = n->frames * (unsigned long)(DOTS_PER_LINE * LINES);
+    // PAL consoles: 312 lines and a CPU at a sixteenth of the master clock
+    // (3.2 PPU dots per CPU cycle) instead of 262 lines and 3 dots.
+    int lines = n->pal ? 312 : LINES, prerender = lines - 1;
+    unsigned long dot0 = n->frames * (unsigned long)(DOTS_PER_LINE * lines);
     n->apu.out_count = 0;
-    for (int line = 0; line < LINES; line++) {
+    for (int line = 0; line < lines; line++) {
         unsigned long line_dot = dot0 + (unsigned long)line * DOTS_PER_LINE;
         if (line == 241) {
             n->status |= 0x80;
@@ -445,19 +588,20 @@ int nes_run_frame(nes *n, uint32_t *pixels, int16_t *audio) {
             run_cpu(n, n->cpu.cyc + 1);
             if (n->ctrl & 0x80) n->cpu.nmi_pending = 1;
         }
-        if (line == 261) n->status &= 0x1F;
+        if (line == prerender) n->status &= 0x1F;
         int rendering = (n->mask & 0x18) != 0;
-        run_cpu(n, (line_dot + 256) / 3);
+        run_cpu(n, dot_to_cpu(n, line_dot + 256));
         if (line < 240) {
             if (rendering) render_line(n, line);
             else blank_line(n, line);
         }
-        if (rendering && (line < 240 || line == 261)) {
+        if (rendering && (line < 240 || line == prerender)) {
+            if (n->mapper == 4) mmc3_scanline(n);
             increment_y(n);
             n->v = (uint16_t)((n->v & ~0x041F) | (n->t & 0x041F));
-            if (line == 261) n->v = (uint16_t)((n->v & ~0x7BE0) | (n->t & 0x7BE0));
+            if (line == prerender) n->v = (uint16_t)((n->v & ~0x7BE0) | (n->t & 0x7BE0));
         }
-        run_cpu(n, (line_dot + DOTS_PER_LINE) / 3);
+        run_cpu(n, dot_to_cpu(n, line_dot + DOTS_PER_LINE));
     }
     apu_catch_up(n);
     n->frames++;
@@ -469,7 +613,7 @@ int nes_run_frame(nes *n, uint32_t *pixels, int16_t *audio) {
 
 int nes_take_missed(nes *n, uint32_t *out, int max) {
     int c = 0;
-    uint32_t keys = (uint32_t)(n->mapper == 2 ? n->prg_banks + 1 : 1) << 16;
+    uint32_t keys = (uint32_t)(window_banks(n) + 1) << 16;
     for (uint32_t k = 0; k < keys && c < max; k++)
         if (n->missed[k >> 3] & (1 << (k & 7))) out[c++] = k;
     return c;

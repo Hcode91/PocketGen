@@ -16,6 +16,10 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
 - Pro Wrestling (1986 NES, 6502). Add your `.nes` file. UxROM (mapper 2) cartridges load too:
   the recompiler tags code in the switchable bank with the bank number and re-checks the bank
   after any store that could switch it.
+- WWF WrestleMania (1989 NES; AxROM, the European PAL release runs at 50 Hz), Superstar Pro
+  Wrestling (1989 Famicom) and WCW World Championship Wrestling (1990 NES; both MMC3). MMC3's
+  three 8 KB program slots are banked separately in the recompiler, and its scanline IRQs (like
+  every NES interrupt) are checked before each instruction, exactly where the interpreter does.
 - SEGA Pro Wrestling (1986 Master System, Z80). Add your `.sms` file. The Master System board
   (Sega mapper, mode 4 VDP, PSG, pads) is written from the SMS Power! documentation; any Sega
   mapper cartridge should load. Bank switches are memory writes, so recompiled code re-checks

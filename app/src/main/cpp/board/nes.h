@@ -1,4 +1,5 @@
-// NES console for PocketGen: NROM and UxROM cartridges (mappers 0 and 2),
+// NES console for PocketGen: NROM, UxROM, MMC3 and AxROM cartridges
+// (mappers 0, 2, 4 and 7),
 // scanline PPU, APU,
 // one controller. The CPU runs as recompiled native code built on the device
 // from the user's own cartridge; the interpreter covers anything else.
@@ -24,18 +25,26 @@ typedef struct nes {
     // cartridge
     uint8_t *prg;
     int prg_size;
-    int mapper;         // 0 NROM, 2 UxROM
-    int prg_bank;       // UxROM: 16 KB bank at 8000-BFFF
+    int mapper;         // 0 NROM, 2 UxROM, 4 MMC3, 7 AxROM
+    int prg_bank;       // UxROM: 16 KB bank at 8000-BFFF; AxROM: 32 KB bank
     int prg_banks;      // number of 16 KB banks
-    uint8_t chr[0x2000];
+    uint32_t prg_map[4];  // PRG offset of each 8 KB slot at 8000/A000/C000/E000
+    uint8_t *chr;       // CHR ROM, or chr_ram_buf
+    int chr_size;
+    uint32_t chr_map[8];  // CHR offset of each 1 KB slot
+    uint8_t chr_ram_buf[0x2000];
     int chr_ram;
-    int vertical_mirroring;
+    int pal;            // 50 Hz console timing (European cartridges)
+    int mirror;         // 0 horizontal, 1 vertical, 2 single screen A, 3 single screen B, 4 four screen
+    // MMC3
+    uint8_t mmc3_select, mmc3_regs[8];
+    uint8_t irq_latch, irq_counter, irq_reload, irq_enabled;
     uint8_t prg_ram[0x2000];
 
     uint8_t ram[0x800];
 
     // PPU
-    uint8_t vram[0x800];
+    uint8_t vram[0x1000];  // 2 KB on the console; four-screen carts add 2 KB
     uint8_t palette[32];
     uint8_t oam[256];
     uint8_t ctrl, mask, status, oam_addr;

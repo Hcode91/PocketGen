@@ -59,6 +59,21 @@ object Ports {
             check = checkNes,
             newCore = { NesCore("Pro Wrestling") },
         ),
+        "wwf-wrestlemania-1989" to Port(
+            filesHint = "your WWF WrestleMania NES cartridge as a .nes file",
+            check = checkNes,
+            newCore = { NesCore("WWF WrestleMania") },
+        ),
+        "superstar-pro-wrestling" to Port(
+            filesHint = "your Superstar Pro Wrestling NES/Famicom cartridge as a .nes file",
+            check = checkNes,
+            newCore = { NesCore("Superstar Pro Wrestling") },
+        ),
+        "wcw-wrestling" to Port(
+            filesHint = "your WCW World Championship Wrestling NES cartridge as a .nes file",
+            check = checkNes,
+            newCore = { NesCore("WCW World Championship Wrestling") },
+        ),
         "sega-pro-wrestling" to Port(
             filesHint = "your Pro Wrestling Master System cartridge as a .sms file",
             check = checkSms,

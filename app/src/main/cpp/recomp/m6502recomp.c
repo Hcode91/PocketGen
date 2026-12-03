@@ -84,8 +84,14 @@ static int in_window(const pg_m6502_config *cfg, uint16_t a) {
     return cfg->window && a >= cfg->window->lo && a <= cfg->window->hi;
 }
 
+// Region id: 0 outside the window, 1 + slot index inside it.
+static int region(const pg_m6502_config *cfg, uint16_t a) {
+    if (!in_window(cfg, a)) return 0;
+    return cfg->slot_size ? 1 + (int)((a - cfg->window->lo) / cfg->slot_size) : 1;
+}
+
 static int code_byte(const pg_m6502_config *cfg, int bank_id, uint16_t start, uint16_t addr) {
-    if (in_window(cfg, start) != in_window(cfg, addr)) return -1;
+    if (region(cfg, start) != region(cfg, addr)) return -1;
     return cfg->fetch(cfg->user, bank_id > 0 ? bank_id - 1 : 0, addr);
 }
 
@@ -163,9 +169,9 @@ static void push_work(discovery *d, uint32_t key) {
     d->work[d->wcount++] = key;
 }
 
-static void push_target(discovery *d, const pg_m6502_config *cfg, int from_bank_id, uint16_t t) {
+static void push_target(discovery *d, const pg_m6502_config *cfg, int from_bank_id, uint16_t from, uint16_t t) {
     if (!in_window(cfg, t)) { push_work(d, PG_KEY(0, t)); return; }
-    if (from_bank_id > 0) { push_work(d, PG_KEY(from_bank_id, t)); return; }
+    if (from_bank_id > 0 && region(cfg, from) == region(cfg, t)) { push_work(d, PG_KEY(from_bank_id, t)); return; }
     for (int b = 0; b < cfg->window->banks; b++) push_work(d, PG_KEY(b + 1, t));
 }
 
@@ -215,10 +221,10 @@ static int has_key(const keyset *ks, uint32_t k) {
     return 0;
 }
 
-static void emit_goto(sb *s, const pg_m6502_config *cfg, const keyset *ks, int bank_id, uint16_t t) {
+static void emit_goto(sb *s, const pg_m6502_config *cfg, const keyset *ks, int bank_id, uint16_t from, uint16_t t) {
     uint32_t k;
     if (!in_window(cfg, t)) k = PG_KEY(0, t);
-    else if (bank_id > 0) k = PG_KEY(bank_id, t);
+    else if (bank_id > 0 && region(cfg, from) == region(cfg, t)) k = PG_KEY(bank_id, t);
     else { sb_put(s, "continue;"); return; }
     if (!has_key(ks, k)) { sb_put(s, "continue;"); return; }
     sb_printf(s, "{ if (z->cyc < until) goto L_%X_%04X; return; }", (unsigned)(k >> 16), (unsigned)(k & 0xFFFF));
@@ -236,7 +242,7 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
         uint32_t k = cfg->entries[i];
         int bid = (int)(k >> 16);
         if (bid >= bank_ids) continue;
-        if (bid == 0) push_target(&d, cfg, 0, (uint16_t)k);
+        if (bid == 0) push_target(&d, cfg, 0, 0, (uint16_t)k);
         else push_work(&d, k);
     }
     while (d.wcount > 0) {
@@ -253,11 +259,11 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
         uint16_t a = (uint16_t)key;
         uint16_t next = (uint16_t)(a + in.len);
         if (in.flow != F_JUMP && in.flow != F_RET && in.flow != F_STOP) {
-            if (in_window(cfg, next) == in_window(cfg, a)) push_work(&d, PG_KEY(bid, next));
-            else push_target(&d, cfg, 0, next);
+            if (region(cfg, next) == region(cfg, a)) push_work(&d, PG_KEY(bid, next));
+            else push_target(&d, cfg, 0, 0, next);
         }
-        if (in.has_target) push_target(&d, cfg, bid, in.target);
-        if (in.extra_entry) push_target(&d, cfg, bid, in.extra);
+        if (in.has_target) push_target(&d, cfg, bid, a, in.target);
+        if (in.extra_entry) push_target(&d, cfg, bid, a, in.extra);
     }
     free(d.work);
     free(d.seen);
@@ -291,6 +297,7 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
         int op = code_byte(cfg, bid, a, a);
         sb_printf(&s, "  L_%X_%04X:\n", (unsigned)bid, (unsigned)a);
         if (cfg->check_every_instruction) sb_put(&s, "    if (z->cyc >= until) return;\n");
+        if (cfg->irq_every_instruction) sb_printf(&s, "    if (z->nmi_pending || (z->irq_line && !(z->p & FI))) { z->pc = 0x%04X; continue; }\n", a);
         sb_printf(&s, "    z->pc = 0x%04X; z->cyc += %d; ", end, m6502_cycles[op]);
         emit_snippet(&s, cfg, bid, a, pg_m6502_snip[op]);
         if (bid > 0) {
@@ -299,29 +306,33 @@ int pg_m6502_recompile(const pg_m6502_config *cfg, pg_recomp_result *out) {
             int b1 = n > 1 ? code_byte(cfg, bid, a, (uint16_t)(a + 2)) : 0;
             // A store may have switched the bank this code lives in; if so the
             // next instruction comes from the new bank, via the dispatcher.
-            if (may_write_high(op, b0, b1, cfg->bank_write_threshold))
-                sb_printf(&s, " if (pg_bank(z) != %d) continue;", bid - 1);
+            if (may_write_high(op, b0, b1, cfg->bank_write_threshold)) {
+                if (cfg->slot_size)  // ask about this instruction's slot
+                    sb_printf(&s, " { uint16_t pc_ = z->pc; z->pc = 0x%04X; int b_ = pg_bank(z); z->pc = pc_; if (b_ != %d) continue; }", a, bid - 1);
+                else
+                    sb_printf(&s, " if (pg_bank(z) != %d) continue;", bid - 1);
+            }
         }
         sb_put(&s, "\n    ");
         int next_listed = (i + 1 < d.count) && d.list[i + 1] == PG_KEY(bid, end);
-        int same_region = in_window(cfg, end) == in_window(cfg, a);
+        int same_region = region(cfg, end) == region(cfg, a);
         switch (in.flow) {
         case F_SEQ:
             if (!next_listed) {
-                if (same_region) emit_goto(&s, cfg, &ks, bid, end);
+                if (same_region) emit_goto(&s, cfg, &ks, bid, a, end);
                 else sb_put(&s, "continue;");
             }
             break;
         case F_JUMP:
         case F_CALL:
-            emit_goto(&s, cfg, &ks, bid, in.target);
+            emit_goto(&s, cfg, &ks, bid, a, in.target);
             break;
         case F_CJUMP:
             sb_printf(&s, "if (z->pc == 0x%04X) ", in.target);
-            emit_goto(&s, cfg, &ks, bid, in.target);
+            emit_goto(&s, cfg, &ks, bid, a, in.target);
             if (!next_listed) {
                 sb_put(&s, " ");
-                if (same_region) emit_goto(&s, cfg, &ks, bid, end);
+                if (same_region) emit_goto(&s, cfg, &ks, bid, a, end);
                 else sb_put(&s, "continue;");
             }
             break;
