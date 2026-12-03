@@ -29,6 +29,8 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   interrupt controller, keyboard, joystick, PC speaker and a Tandy 1000 display and sound chip.
   The program image is recompiled; code the game loads later runs on the interpreter. Match
   folders act as floppy disks: "F1 DISK" puts the next one in the drive.
+  Played by tapping (`board/dos_touch.c`): numbered choices on text screens, the setup icons,
+  and Hulk's move list (tap a move to do it); anywhere else is Return. KEYS shows the pad.
 
 ## How a port runs
 

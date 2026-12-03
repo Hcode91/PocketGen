@@ -41,6 +41,7 @@ object DosNative {
     @JvmStatic external fun runFrame(handle: Long, inputs: Int, pixels: IntArray, audio: ShortArray): Int
     @JvmStatic external fun takeMissed(handle: Long): IntArray
     @JvmStatic external fun destroy(handle: Long)
+    @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
 
     /** A zip's file names (folders flattened when everything sits in one top folder). */
     private fun entries(context: Context, uri: Uri): List<String> =
@@ -187,6 +188,7 @@ class DosCore(override val title: String, private val exe: String) : GameCore {
         topRight = "F5" to DosNative.F5,
         leftKeys = listOf("F2" to DosNative.F2, "1" to DosNative.KEY1, "2" to DosNative.KEY2),
         rightKeys = listOf("F3" to DosNative.F3, "F4" to DosNative.F4),
+        touchScreen = true,
     )
     override val contentId get() = "dos-%08x".format(crc)
 
@@ -207,6 +209,7 @@ class DosCore(override val title: String, private val exe: String) : GameCore {
     override fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray) =
         DosNative.runFrame(handle, inputs, pixels, audio)
     override fun takeMissed(): IntArray = DosNative.takeMissed(handle)
+    override fun touch(x: Int, y: Int) { if (handle != 0L) DosNative.touch(handle, x, y) }
     override fun destroy() {
         if (handle != 0L) DosNative.destroy(handle)
         handle = 0L

@@ -110,6 +110,7 @@ class PlayerActivity : Activity() {
         var frames = 0
         try {
             while (running) {
+                while (true) { val t = view.taps.poll() ?: break; core.touch(t[0], t[1]) }
                 val count = core.runFrame(view.inputs, pixels, audio)
                 synchronized(view.frame) {
                     view.frame.setPixels(pixels, 0, core.width, 0, 0, core.width, core.height)

@@ -47,6 +47,14 @@ class ArcadeView(
     private val actionCount = controls.actions.size
     private val pointerBits = HashMap<Int, Int>()
 
+    /** Taps on the picture (game pixels), for games played by touch. */
+    val taps = java.util.concurrent.ConcurrentLinkedQueue<IntArray>()
+    private val frameW = frameWidth
+    private val frameH = frameHeight
+    // Touch-played games: the pad and buttons show only when asked for.
+    private var showPad = !controls.touchScreen
+    private val keysToggle = RectF()
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         // Arcade monitors are 4:3; keep that shape, centred.
         val gh = h
@@ -84,6 +92,7 @@ class ArcadeView(
             buttons += Triple(RectF(w - unit * 0.3f - sw, top, w - unit * 0.3f, top + sh), bit, name)
         }
         label.textSize = unit * 0.32f
+        keysToggle.set(unit * 0.3f, h - unit * 0.75f, unit * 0.3f + sw, h - unit * 0.25f)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -92,9 +101,14 @@ class ArcadeView(
             canvas.drawBitmap(frame, null, gameRect, pixelPaint)
         }
         val cur = inputs
-        if (controls.analogStick) drawStick(canvas, cur) else drawDpad(canvas, cur)
+        if (showPad) { if (controls.analogStick) drawStick(canvas, cur) else drawDpad(canvas, cur) }
+        if (controls.touchScreen) {
+            canvas.drawRoundRect(keysToggle, keysToggle.height() / 2, keysToggle.height() / 2, if (showPad) padActive else padPaint)
+            canvas.drawText(if (showPad) "HIDE" else "KEYS", keysToggle.centerX(), keysToggle.centerY() + label.textSize / 3, label)
+        }
         // buttons
         buttons.forEachIndexed { i, (r, bit, text) ->
+            if (!showPad && i != actionCount && i != actionCount + 1) return@forEachIndexed
             val on = cur and bit != 0
             if (i < actionCount) {
                 canvas.drawCircle(r.centerX(), r.centerY(), r.width() / 2, if (on) padActive else padPaint)
@@ -153,6 +167,23 @@ class ArcadeView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE -> {
+                if (controls.touchScreen && event.actionMasked != MotionEvent.ACTION_MOVE) {
+                    val i = event.actionIndex
+                    val x = event.getX(i); val y = event.getY(i)
+                    if (keysToggle.contains(x, y)) {
+                        showPad = !showPad
+                        pointerBits[event.getPointerId(i)] = 0
+                        invalidate()
+                        return true
+                    }
+                    if (hit(x, y) == 0 && gameRect.contains(x.toInt(), y.toInt())) {
+                        val gx = ((x - gameRect.left) * frameW / gameRect.width()).toInt()
+                        val gy = ((y - gameRect.top) * frameH / gameRect.height()).toInt()
+                        taps.add(intArrayOf(gx, gy))
+                        pointerBits[event.getPointerId(i)] = 0
+                        return true
+                    }
+                }
                 for (i in 0 until event.pointerCount) {
                     pointerBits[event.getPointerId(i)] = hit(event.getX(i), event.getY(i))
                 }
@@ -166,6 +197,14 @@ class ArcadeView(
     }
 
     private fun hit(x: Float, y: Float): Int {
+        if (!showPad) {
+            // only the two top buttons are on screen
+            for (i in listOf(actionCount, actionCount + 1)) {
+                val (r, bit, _) = buttons.getOrNull(i) ?: continue
+                if (r.contains(x, y)) return bit
+            }
+            return 0
+        }
         // Stick: anywhere in the lower-left area, measured from the stick centre.
         val d = hypot(x - stickCx, y - stickCy)
         if (d < stickR * 1.6f && x < width / 2f) {

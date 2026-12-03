@@ -18,6 +18,11 @@ data class ControlLayout(
     /** Extra small keys stacked under the top-left and top-right buttons (computer games). */
     val leftKeys: List<Pair<String, Int>> = emptyList(),
     val rightKeys: List<Pair<String, Int>> = emptyList(),
+    /**
+     * The game is played by tapping the picture: the pad and buttons stay
+     * hidden until the KEYS button shows them.
+     */
+    val touchScreen: Boolean = false,
 )
 
 /** One ported game's native side, as the player screen sees it. */
@@ -40,6 +45,9 @@ interface GameCore {
     fun recompile(extra: IntArray): String
     /** Runs one frame; returns the number of audio samples written. */
     fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray): Int
+
+    /** A tap on the picture, in game pixels (only for layouts with touchScreen). Game thread. */
+    fun touch(x: Int, y: Int) {}
     fun takeMissed(): IntArray
     fun destroy()
 }

@@ -114,6 +114,8 @@ void dos_set_inputs(dos *s, uint32_t bits);
 void dos_key(dos *s, uint8_t scancode);
 int dos_run_frame(dos *s, uint32_t *pixels, int16_t *audio);
 int dos_take_missed(dos *s, uint32_t *out, int max);
+// A tap on the picture at (x, y) in DOS_W x DOS_H coordinates (dos_touch.c).
+void dos_touch(dos *s, int x, int y);
 // Disk folders (e.g. match disks) and swapping them.
 int dos_disk_count(dos *s);
 const char *dos_disk_name(dos *s);

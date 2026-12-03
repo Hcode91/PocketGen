@@ -76,3 +76,8 @@ JNIEXPORT void JNICALL FN(destroy)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     dos_destroy((dos *)(intptr_t)h);
 }
+
+JNIEXPORT void JNICALL FN(touch)(JNIEnv *env, jclass cls, jlong h, jint x, jint y) {
+    (void)env; (void)cls;
+    dos_touch((dos *)(intptr_t)h, x, y);
+}

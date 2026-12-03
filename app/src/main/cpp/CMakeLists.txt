@@ -39,6 +39,7 @@ add_library(pocketgen SHARED
     board/sms.c
     board/a78.c
     board/dos.c
+    board/dos_touch.c
     x86/x86.c
     recomp/x86recomp.c
     board/nes_apu.c

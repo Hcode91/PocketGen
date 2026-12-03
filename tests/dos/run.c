@@ -7,25 +7,23 @@
 #include <string.h>
 #include "../../app/src/main/cpp/board/dos.h"
 
-// MicroLeague Wrestling: Tandy, through the menus (player 1 on the keyboard,
-// player 2 on the computer), into a match, picking moves.
+// MicroLeague Wrestling, played by tapping: Tandy, player 1 on the keyboard,
+// player 2 on the computer, into a match, picking moves from the list.
 static void script(dos *s, int f) {
-    static const struct { int f; uint8_t sc; } keys[] = {
-        {100, 0x03}, {104, 0x83}, {700, 0x1C}, {704, 0x9C}, {1000, 0x1C}, {1004, 0x9C}, {1300, 0x1C}, {1304, 0x9C},
-        {1700, 0x1C}, {1704, 0x9C},
+    static const struct { int f, x, y; } taps[] = {
+        {100, 120, 26},                 // "2. Tandy 16 color"
+        {700, 320, 30}, {1000, 320, 30}, {1300, 320, 30}, {1700, 320, 30},
+        {2000, 160, 145},               // player 1: keyboard (arrows icon)
+        {2100, 460, 180},               // player 2: computer (monitor icon)
+        {2200, 320, 185},               // Start
     };
-    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++) if (keys[i].f == f) dos_key(s, keys[i].sc);
-    uint32_t in = 0;
-    if (f >= 2000 && f < 2006) in = DOS_F3;
-    if (f >= 2100 && f < 2106) in = DOS_F4;
-    if (f >= 2200 && f < 2206) in = DOS_F5;
-    if (f >= 3000 && f < 5400 && f % 150 < 4) in = DOS_SELECT;
-    if (f >= 5400) {
-        if (f % 50 < 4) in |= DOS_DOWN;
-        if (f % 400 >= 300 && f % 400 < 304) in |= DOS_SELECT;
-        if (f % 1000 >= 700 && f % 1000 < 704) in |= DOS_UP;
+    for (size_t i = 0; i < sizeof taps / sizeof taps[0]; i++) if (taps[i].f == f) dos_touch(s, taps[i].x, taps[i].y);
+    if (f >= 3000 && f < 5400 && f % 150 == 0) dos_touch(s, 320, 30);
+    if (f >= 5400 && f % 200 == 0) {
+        static const int rows[] = {17, 33, 50, 60, 75, 92, 25, 66};
+        dos_touch(s, 60, rows[(f / 200) % 8]);
     }
-    dos_set_inputs(s, in);
+    if (f >= 5400 && f % 200 == 100) dos_touch(s, 320, 30);
 }
 
 static void ppm(const char *p, const uint32_t *px) {
