@@ -15,6 +15,9 @@ data class ControlLayout(
     val topRight: Pair<String, Int>,
     /** True only for games made for an analogue stick; everything else gets a D-pad. */
     val analogStick: Boolean = false,
+    /** Extra small keys stacked under the top-left and top-right buttons (computer games). */
+    val leftKeys: List<Pair<String, Int>> = emptyList(),
+    val rightKeys: List<Pair<String, Int>> = emptyList(),
 )
 
 /** One ported game's native side, as the player screen sees it. */

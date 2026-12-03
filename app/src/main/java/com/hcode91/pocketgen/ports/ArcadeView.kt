@@ -75,6 +75,14 @@ class ArcadeView(
             controls.topLeft.second, controls.topLeft.first)
         buttons += Triple(RectF(w - unit * 0.3f - sw, unit * 0.25f, w - unit * 0.3f, unit * 0.25f + sh),
             controls.topRight.second, controls.topRight.first)
+        controls.leftKeys.forEachIndexed { i, (name, bit) ->
+            val top = unit * 0.25f + (i + 1) * sh * 1.35f
+            buttons += Triple(RectF(unit * 0.3f, top, unit * 0.3f + sw, top + sh), bit, name)
+        }
+        controls.rightKeys.forEachIndexed { i, (name, bit) ->
+            val top = unit * 0.25f + (i + 1) * sh * 1.35f
+            buttons += Triple(RectF(w - unit * 0.3f - sw, top, w - unit * 0.3f, top + sh), bit, name)
+        }
         label.textSize = unit * 0.32f
     }
 

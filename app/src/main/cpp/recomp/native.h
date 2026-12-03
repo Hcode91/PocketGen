@@ -28,6 +28,7 @@ void pg_native_free(pg_native *n);
 // Runtime header texts, embedded at build time.
 extern const char pg_z80rt_text[];
 extern const char pg_m6502rt_text[];
+extern const char pg_x86rt_text[];
 
 #ifdef __cplusplus
 }

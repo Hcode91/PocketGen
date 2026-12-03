@@ -12,6 +12,7 @@ function(embed_text header symbol out)
 endfunction()
 embed_text(z80/z80rt.h pg_z80rt_text ${CMAKE_CURRENT_BINARY_DIR}/z80rt_text.c)
 embed_text(m6502/m6502rt.h pg_m6502rt_text ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c)
+embed_text(x86/x86rt.h pg_x86rt_text ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
 
 # TinyCC (LGPL-2.1), built as an in-memory arm64 compiler.
 add_library(tcc STATIC third_party/tinycc/libtcc.c)
@@ -24,6 +25,7 @@ add_library(pocketgen SHARED
     jni_nes.c
     jni_sms.c
     jni_a78.c
+    jni_dos.c
     z80/z80.c
     m6502/m6502.c
     recomp/native.c
@@ -36,8 +38,12 @@ add_library(pocketgen SHARED
     board/nes.c
     board/sms.c
     board/a78.c
+    board/dos.c
+    x86/x86.c
+    recomp/x86recomp.c
     board/nes_apu.c
     ${CMAKE_CURRENT_BINARY_DIR}/z80rt_text.c
-    ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c)
+    ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c
+    ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
 target_compile_options(pocketgen PRIVATE -O2 -Wall)
 target_link_libraries(pocketgen tcc log m)

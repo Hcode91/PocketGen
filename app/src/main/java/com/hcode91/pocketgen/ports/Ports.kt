@@ -65,6 +65,12 @@ object Ports {
             check = checkA78,
             newCore = { A78Core("Title Match Pro Wrestling") },
         ),
+        "microleague-wrestling" to Port(
+            filesHint = "your MicroLeague Wrestling DOS game as a zip (MLW2.EXE with the DIBIASE and SAVAGE " +
+                "match folders)",
+            check = { ctx, uri -> DosNative.check(ctx, uri, "MLW2.EXE") },
+            newCore = { DosCore("MicroLeague Wrestling", "MLW2.EXE") },
+        ),
     )
 
     fun get(gameId: String): Port? = ports[gameId]

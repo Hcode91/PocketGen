@@ -23,6 +23,12 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
 - Alex DeMeo's Title Match Pro Wrestling (1989 Atari 7800 version, 6502). Add your `.a78` file
   (header optional). The 7800 board (MARIA display lists, TIA sound, RIOT switches and timer) is
   written from public hardware documentation; unbanked cartridges up to 48 KB load.
+- MicroLeague Wrestling (1989 DOS version, 8086). Add the game as a zip (MLW2.EXE plus the
+  DIBIASE and SAVAGE match folders). PocketGen provides the PC itself: an 8086 core (checked
+  against the 8088 SingleStepTests), DOS and BIOS services done by the host, the timer,
+  interrupt controller, keyboard, joystick, PC speaker and a Tandy 1000 display and sound chip.
+  The program image is recompiled; code the game loads later runs on the interpreter. Match
+  folders act as floppy disks: "F1 DISK" puts the next one in the drive.
 
 ## How a port runs
 
@@ -73,6 +79,9 @@ Each game APK contains the user's own game file, so it is for their own devices 
   frame by frame, learns entry points and writes snapshots. Needs your own ROM.
 - `tests/sms`: the same for `.sms` files (video, audio, RAM and VRAM compared every frame).
 - `tests/a78`: the same for `.a78` files.
+- `tests/x86sst`: runs the 8088 SingleStepTests (v2) against the 8086 core
+  (`convert.py <suite>/v2 tests.bin 300`, then `sst tests.bin`).
+- `tests/dos`: plays a zipped-and-unpacked DOS game headless, native vs interpreter.
 
 ## How games are labelled
 
