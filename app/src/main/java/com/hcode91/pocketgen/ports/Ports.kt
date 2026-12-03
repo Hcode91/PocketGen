@@ -24,6 +24,17 @@ object Ports {
             r.missing.take(5).joinToString(", ") { it.name } + if (r.missing.size > 5) ", …" else ""
     }
 
+    private fun checkRomSets(sets: List<RomSet>): (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val results = sets.map { it to it.load(ctx, uri) }
+        val done = results.firstOrNull { it.second.complete }
+        if (done != null) true to "ROM set \"${done.first.setName}\" checked: all ${done.second.matched} files match."
+        else {
+            val (set, r) = results.maxByOrNull { it.second.matched }!!
+            false to "Closest is \"${set.setName}\", missing ${r.missing.size} of ${set.files.size} files: " +
+                r.missing.take(5).joinToString(", ") { it.name } + if (r.missing.size > 5) ", …" else ""
+        }
+    }
+
     private val checkNes: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
         val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         if (image == null) false to "Could not open the file."
@@ -47,6 +58,12 @@ object Ports {
             filesHint = "your Appoooh arcade ROM set as a zip (MAME set name \"appoooh\")",
             check = checkRomSet(AppooohNative.romSet),
             newCore = { AppooohCore() },
+        ),
+        "wwf-superstars-1989" to Port(
+            filesHint = "your WWF Superstars arcade ROM set as a zip (MAME set \"wwfsstar\" or the " +
+                "bootleg \"wwfsstarb\")",
+            check = checkRomSets(WwfSuperstarsNative.sets),
+            newCore = { WwfSuperstarsCore() },
         ),
         "m-u-s-c-l-e-tag-team-match" to Port(
             filesHint = "your M.U.S.C.L.E. cartridge as a .nes file (the US release or the Japanese " +

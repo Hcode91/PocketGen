@@ -9,3 +9,4 @@ tests/*/build/
 tests/*/build-arm64/
 tests/*/frame.ppm
 app/.cxx/
+.kotlin/

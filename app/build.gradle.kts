@@ -13,8 +13,8 @@ android {
         applicationId = "com.hcode91.pocketgen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.10.0"
+        versionCode = 14
+        versionName = "0.11.0"
 
         ndk {
             // The on-device compiler (TinyCC) targets arm64.
@@ -22,7 +22,7 @@ android {
         }
         externalNativeBuild {
             cmake {
-                arguments += "-DANDROID_STL=none"
+                arguments += "-DANDROID_STL=c++_static"
             }
         }
     }

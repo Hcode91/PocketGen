@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(pocketgen C)
+project(pocketgen C CXX)
 
 set(CMAKE_C_STANDARD 99)
+set(CMAKE_CXX_STANDARD 14)
 
 # The CPU runtime headers, embedded so recompiled code can be built on the phone.
 function(embed_text header symbol out)
@@ -13,6 +14,7 @@ endfunction()
 embed_text(z80/z80rt.h pg_z80rt_text ${CMAKE_CURRENT_BINARY_DIR}/z80rt_text.c)
 embed_text(m6502/m6502rt.h pg_m6502rt_text ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c)
 embed_text(x86/x86rt.h pg_x86rt_text ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
+embed_text(m68k/m68krt.h pg_m68krt_text ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c)
 
 # TinyCC (LGPL-2.1), built as an in-memory arm64 compiler.
 add_library(tcc STATIC third_party/tinycc/libtcc.c)
@@ -43,8 +45,17 @@ add_library(pocketgen SHARED
     x86/x86.c
     recomp/x86recomp.c
     board/nes_apu.c
+    jni_wwfsstar.c
+    m68k/m68k.c
+    recomp/m68krecomp.c
+    board/wwfsstar.c
+    board/okim6295.c
+    board/ym2151.cpp
+    third_party/ymfm/ymfm_opm.cpp
+    ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/z80rt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
 target_compile_options(pocketgen PRIVATE -O2 -Wall)
+set_source_files_properties(third_party/ymfm/ymfm_opm.cpp PROPERTIES COMPILE_OPTIONS "-w")
 target_link_libraries(pocketgen tcc log m)
