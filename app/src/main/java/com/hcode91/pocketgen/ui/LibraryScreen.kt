@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.hcode91.pocketgen.data.Game
 import com.hcode91.pocketgen.data.ImportedFiles
 import com.hcode91.pocketgen.data.PortType
+import com.hcode91.pocketgen.ports.Ports
 
 enum class Grouping(val label: String) { SYSTEM("By system"), YEAR("By year"), AZ("A–Z") }
 
@@ -196,6 +197,19 @@ fun GameTile(game: Game, imported: Boolean, onClick: () -> Unit) {
                 Box(Modifier.size(7.dp).clip(CircleShape).background(game.portType.color()))
                 Spacer(Modifier.size(4.dp))
                 Text(game.portType.label, fontSize = 9.sp, color = Color.White, maxLines = 1)
+            }
+            if (Ports.get(game.id) != null) {
+                Text(
+                    "Port ready",
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.primary)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                    fontSize = 9.sp,
+                    color = Color.White,
+                )
             }
             Text(
                 if (imported) "Files added" else "Files needed",

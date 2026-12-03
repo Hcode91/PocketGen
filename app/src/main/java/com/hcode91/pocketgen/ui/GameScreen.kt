@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +60,11 @@ import com.hcode91.pocketgen.data.Game
 import com.hcode91.pocketgen.data.ImportStore
 import com.hcode91.pocketgen.data.ImportedFiles
 import com.hcode91.pocketgen.data.formatBytes
+import com.hcode91.pocketgen.ports.PlayerActivity
+import com.hcode91.pocketgen.ports.Ports
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -73,6 +78,25 @@ fun GameScreen(
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf<String?>(null) }
     var progress by remember { mutableStateOf<Float?>(null) }
+    val port = remember(game.id) { Ports.get(game.id) }
+    var romCheck by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+
+    // For games with a port, check the added zip against the known ROM set.
+    LaunchedEffect(imported?.uri) {
+        romCheck = null
+        val files = imported ?: return@LaunchedEffect
+        if (port == null || files.isFolder) return@LaunchedEffect
+        romCheck = withContext(Dispatchers.IO) {
+            runCatching { port.romSet.load(context, Uri.parse(files.uri)) }.fold(
+                onSuccess = { r ->
+                    if (r.complete) true to "ROM set checked: all ${r.matched} files match."
+                    else false to "Missing ${r.missing.size} of ${port.romSet.files.size} files: " +
+                        r.missing.take(5).joinToString(", ") { it.name } + if (r.missing.size > 5) ", …" else ""
+                },
+                onFailure = { false to "Could not read this file as a zip: ${it.message}" },
+            )
+        }
+    }
 
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
@@ -143,6 +167,15 @@ fun GameScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(game.portType.blurb, style = MaterialTheme.typography.bodyMedium)
+                if (port != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Port ready: recompiled to native code on your phone each time it starts. " +
+                            "Add ${port.filesHint}.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "Source system: ${game.system}",
@@ -205,6 +238,13 @@ fun GameScreen(
                             },
                         ) { Text("Work out file hash") }
                     }
+                    romCheck?.let { (ok, msg) ->
+                        Text(
+                            msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (ok) Color(0xFF6FD39A) else MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     TextButton(enabled = busy == null, onClick = { store.remove(game.id) }) { Text("Remove") }
                 }
             }
@@ -229,10 +269,23 @@ fun GameScreen(
                 }
             }
 
-            Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+            val canPlay = port != null && imported != null && !imported.isFolder && romCheck?.first == true
+            Button(
+                onClick = { imported?.let { context.startActivity(PlayerActivity.intent(context, game.id, Uri.parse(it.uri))) } },
+                enabled = canPlay,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(Modifier.size(6.dp))
-                Text("Play — port not built yet")
+                Text(
+                    when {
+                        port == null -> "Play — port not built yet"
+                        imported == null -> "Add your ROM set to play"
+                        romCheck == null -> "Checking your files…"
+                        canPlay -> "Play"
+                        else -> "Your files don't match this game yet"
+                    }
+                )
             }
 
             game.entry.infoUrl?.let { url ->
