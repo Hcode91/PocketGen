@@ -39,6 +39,10 @@ object C64Native {
     @JvmStatic external fun runFrame(handle: Long, inputs: Int, pixels: IntArray, audio: ShortArray): Int
     @JvmStatic external fun takeMissed(handle: Long): IntArray
     @JvmStatic external fun destroy(handle: Long)
+    /** Tap-to-pick menus for the game with this content id; false if it has none. */
+    @JvmStatic external fun setMenus(handle: Long, contentId: String): Boolean
+    /** A tap on the picture, in game pixels. */
+    @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
 
     data class Info(val ok: Boolean, val message: String, val crc: Long)
 
@@ -63,6 +67,7 @@ class C64Core(override val title: String) : GameCore {
     override val sampleRate = C64Native.SAMPLE_RATE
     override val maxSamplesPerFrame = C64Native.MAX_SAMPLES
     override val controls = ControlLayout(
+        tapMenus = true,
         up = C64Native.UP, down = C64Native.DOWN, left = C64Native.LEFT, right = C64Native.RIGHT,
         actions = listOf("FIRE" to C64Native.FIRE),
         topLeft = "F1" to C64Native.F1,
@@ -85,7 +90,12 @@ class C64Core(override val title: String) : GameCore {
 
     // Code is learned from the game's own (unpacked) pages on this device, so
     // nothing is shipped: the first session runs on the interpreter.
-    override fun recompile(extra: IntArray) = C64Native.recompile(handle, extra)
+    override fun recompile(extra: IntArray): String {
+        C64Native.setMenus(handle, contentId)  // tap-to-pick for this game's menus, if it has any
+        return C64Native.recompile(handle, extra)
+    }
+
+    override fun touch(x: Int, y: Int) { if (handle != 0L) C64Native.touch(handle, x, y) }
     override fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray) =
         C64Native.runFrame(handle, inputs, pixels, audio)
     override fun takeMissed(): IntArray = C64Native.takeMissed(handle)

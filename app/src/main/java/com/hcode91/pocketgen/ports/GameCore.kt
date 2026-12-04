@@ -23,6 +23,8 @@ data class ControlLayout(
      * hidden until the KEYS button shows them.
      */
     val touchScreen: Boolean = false,
+    /** Taps on the picture pick menu items (the pad and buttons stay on screen). */
+    val tapMenus: Boolean = false,
 )
 
 /** One ported game's native side, as the player screen sees it. */
@@ -46,7 +48,7 @@ interface GameCore {
     /** Runs one frame; returns the number of audio samples written. */
     fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray): Int
 
-    /** A tap on the picture, in game pixels (only for layouts with touchScreen). Game thread. */
+    /** A tap on the picture, in game pixels (layouts with touchScreen or tapMenus). Game thread. */
     fun touch(x: Int, y: Int) {}
     fun takeMissed(): IntArray
     fun destroy()

@@ -83,4 +83,6 @@ void sms_set_inputs(sms *s, uint8_t bits);
 // samples written to audio (about 800).
 int sms_run_frame(sms *s, uint32_t *pixels, int16_t *audio);
 int sms_take_missed(sms *s, uint32_t *out, int max);
+// RAM as the game sees it, without side effects (for tap-to-pick menus).
+uint8_t sms_peek(sms *s, uint32_t a);
 #endif

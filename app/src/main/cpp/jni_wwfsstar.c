@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "board/wwfsstar.h"
+#include "touch/tapmenu.h"
 
 #define FN(name) Java_com_hcode91_pocketgen_ports_WwfSuperstarsNative_##name
 
@@ -54,7 +55,7 @@ JNIEXPORT jint JNICALL FN(runFrame)(JNIEnv *env, jclass cls, jlong h, jint input
     wwfsstar *w = (wwfsstar *)(intptr_t)h;
     static uint32_t px[WWF_W * WWF_H];
     static int16_t snd[WWF_MAX_SAMPLES];
-    wwfsstar_set_inputs(w, (uint32_t)inputs);
+    wwfsstar_set_inputs(w, (uint32_t)inputs | tm_frame(w));
     int n = wwfsstar_run_frame(w, px, snd);
     (*env)->SetIntArrayRegion(env, pixels, 0, WWF_W * WWF_H, (const jint *)px);
     (*env)->SetShortArrayRegion(env, audio, 0, n, (const jshort *)snd);
@@ -76,5 +77,23 @@ JNIEXPORT jintArray JNICALL FN(takeMissed)(JNIEnv *env, jclass cls, jlong h) {
 JNIEXPORT void JNICALL FN(destroy)(JNIEnv *env, jclass cls, jlong h) {
     (void)env;
     (void)cls;
+    tm_detach((void *)(intptr_t)h);
     wwfsstar_destroy((wwfsstar *)(intptr_t)h);
+}
+
+static uint8_t tm_peek_board(void *b, uint32_t a) { return wwfsstar_peek((wwfsstar *)b, a); }
+
+// Tap-to-pick menus for the loaded game, by its content id. Returns whether it has any.
+JNIEXPORT jboolean JNICALL FN(setMenus)(JNIEnv *env, jclass cls, jlong h, jstring id) {
+    (void)cls;
+    const char *s = (*env)->GetStringUTFChars(env, id, NULL);
+    int ok = tm_attach((void *)(intptr_t)h, s, tm_peek_board);
+    (*env)->ReleaseStringUTFChars(env, id, s);
+    return ok ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL FN(touch)(JNIEnv *env, jclass cls, jlong h, jint x, jint y) {
+    (void)env;
+    (void)cls;
+    tm_tap((void *)(intptr_t)h, x, y);
 }

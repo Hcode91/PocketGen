@@ -32,6 +32,10 @@ object A78Native {
     @JvmStatic external fun runFrame(handle: Long, inputs: Int, pixels: IntArray, audio: ShortArray): Int
     @JvmStatic external fun takeMissed(handle: Long): IntArray
     @JvmStatic external fun destroy(handle: Long)
+    /** Tap-to-pick menus for the game with this content id; false if it has none. */
+    @JvmStatic external fun setMenus(handle: Long, contentId: String): Boolean
+    /** A tap on the picture, in game pixels. */
+    @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
 
     data class Info(val ok: Boolean, val message: String, val crc: Long)
 
@@ -59,6 +63,7 @@ class A78Core(override val title: String) : GameCore {
     override val sampleRate = A78Native.SAMPLE_RATE
     override val maxSamplesPerFrame = A78Native.MAX_SAMPLES
     override val controls = ControlLayout(
+        tapMenus = true,
         up = A78Native.UP, down = A78Native.DOWN, left = A78Native.LEFT, right = A78Native.RIGHT,
         actions = listOf("1" to A78Native.BUTTON1, "2" to A78Native.BUTTON2, "PAUSE" to A78Native.PAUSE),
         topLeft = "SELECT" to A78Native.SELECT,
@@ -81,7 +86,12 @@ class A78Core(override val title: String) : GameCore {
             .mapNotNull { it.trim().toIntOrNull(16) }.toIntArray()
     }.getOrDefault(IntArray(0))
 
-    override fun recompile(extra: IntArray) = A78Native.recompile(handle, extra)
+    override fun recompile(extra: IntArray): String {
+        A78Native.setMenus(handle, contentId)  // tap-to-pick for this game's menus, if it has any
+        return A78Native.recompile(handle, extra)
+    }
+
+    override fun touch(x: Int, y: Int) { if (handle != 0L) A78Native.touch(handle, x, y) }
     override fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray) =
         A78Native.runFrame(handle, inputs, pixels, audio)
     override fun takeMissed(): IntArray = A78Native.takeMissed(handle)

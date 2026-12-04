@@ -111,4 +111,6 @@ void pce_set_inputs(pce *p, uint32_t bits);
 // Runs one frame (59.8 Hz); returns the number of 48 kHz samples written.
 int pce_run_frame(pce *p, uint32_t *pixels, int16_t *audio);
 int pce_take_missed(pce *p, uint32_t *out, int max);
+// RAM as the game sees it, without side effects (for tap-to-pick menus).
+uint8_t pce_peek(pce *p, uint32_t a);
 #endif

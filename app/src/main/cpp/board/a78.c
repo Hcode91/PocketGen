@@ -615,3 +615,11 @@ int a78_take_missed(a78 *s, uint32_t *out, int max) {
         if (s->missed[k >> 3] & (1 << (k & 7))) out[c++] = k;
     return c;
 }
+
+uint8_t a78_peek(a78 *s, uint32_t a) {
+    if (a >= 0x1800 && a < 0x2800) return s->ram[a - 0x1800];
+    if (a >= 0x2800 && a < 0x4000) return s->ram[0x800 + (a & 0x7FF)];
+    if ((a & 0xFF00) <= 0x0100 && (a & 0xFF) >= 0x40) return s->ram[0x800 + a];
+    if (a >= 0x0480 && a < 0x0500) return s->riot_ram[a & 0x7F];
+    return 0;
+}

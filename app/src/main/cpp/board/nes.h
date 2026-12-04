@@ -85,4 +85,6 @@ void nes_set_pad(nes *n, uint8_t bits);
 // samples written to audio (about 800).
 int nes_run_frame(nes *n, uint32_t *pixels, int16_t *audio);
 int nes_take_missed(nes *n, uint32_t *out, int max);
+// RAM as the game sees it, without side effects (for tap-to-pick menus).
+uint8_t nes_peek(nes *n, uint32_t a);
 #endif

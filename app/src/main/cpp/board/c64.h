@@ -132,4 +132,7 @@ int c64_recompile(c64 *c, const uint32_t *extra, int extra_count, int check_each
 void c64_set_inputs(c64 *c, uint32_t bits);
 int c64_run_frame(c64 *c, uint32_t *pixels, int16_t *audio);
 int c64_take_missed(c64 *c, uint32_t *out, int max);
+// RAM as the game sees it, without side effects (for tap-to-pick menus);
+// 0x1D000-0x1D03F read the VIC registers.
+uint8_t c64_peek(c64 *c, uint32_t a);
 #endif

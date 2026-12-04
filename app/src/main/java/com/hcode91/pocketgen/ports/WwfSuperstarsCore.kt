@@ -14,6 +14,7 @@ class WwfSuperstarsCore : GameCore {
     override val title = "WWF Superstars"
     override val contentId get() = setName
     override val controls = ControlLayout(
+        tapMenus = true,
         up = WwfSuperstarsNative.UP, down = WwfSuperstarsNative.DOWN,
         left = WwfSuperstarsNative.LEFT, right = WwfSuperstarsNative.RIGHT,
         actions = listOf(
@@ -51,7 +52,12 @@ class WwfSuperstarsCore : GameCore {
             .mapNotNull { it.trim().toIntOrNull(16) }.toIntArray()
     }.getOrDefault(IntArray(0))
 
-    override fun recompile(extra: IntArray) = WwfSuperstarsNative.recompile(handle, extra)
+    override fun recompile(extra: IntArray): String {
+        WwfSuperstarsNative.setMenus(handle, contentId)  // tap-to-pick for this game's menus, if it has any
+        return WwfSuperstarsNative.recompile(handle, extra)
+    }
+
+    override fun touch(x: Int, y: Int) { if (handle != 0L) WwfSuperstarsNative.touch(handle, x, y) }
 
     override fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray): Int =
         WwfSuperstarsNative.runFrame(handle, inputs, pixels, audio)

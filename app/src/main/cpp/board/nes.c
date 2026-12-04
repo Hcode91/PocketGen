@@ -618,3 +618,9 @@ int nes_take_missed(nes *n, uint32_t *out, int max) {
         if (n->missed[k >> 3] & (1 << (k & 7))) out[c++] = k;
     return c;
 }
+
+uint8_t nes_peek(nes *n, uint32_t a) {
+    if (a < 0x2000) return n->ram[a & 0x7FF];
+    if (a >= 0x6000 && a < 0x8000) return n->prg_ram[a & 0x1FFF];
+    return 0;
+}

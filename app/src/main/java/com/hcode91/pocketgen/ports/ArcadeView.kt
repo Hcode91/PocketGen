@@ -167,10 +167,10 @@ class ArcadeView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE -> {
-                if (controls.touchScreen && event.actionMasked != MotionEvent.ACTION_MOVE) {
+                if ((controls.touchScreen || controls.tapMenus) && event.actionMasked != MotionEvent.ACTION_MOVE) {
                     val i = event.actionIndex
                     val x = event.getX(i); val y = event.getY(i)
-                    if (keysToggle.contains(x, y)) {
+                    if (controls.touchScreen && keysToggle.contains(x, y)) {
                         showPad = !showPad
                         pointerBits[event.getPointerId(i)] = 0
                         invalidate()

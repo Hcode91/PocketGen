@@ -92,4 +92,6 @@ void appoooh_run_frame(appoooh *a, uint32_t *pixels, int16_t *audio);
 // Entry points the interpreter had to handle since the last call; the caller
 // stores them and passes them back to appoooh_recompile next time.
 int appoooh_take_missed(appoooh *a, uint32_t *out, int max);
+// RAM as the game sees it, without side effects (for tap-to-pick menus).
+uint8_t appoooh_peek(appoooh *s, uint32_t a);
 #endif

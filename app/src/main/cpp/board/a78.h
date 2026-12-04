@@ -89,4 +89,6 @@ void a78_set_inputs(a78 *s, uint16_t bits);
 // Runs one frame. pixels: A78_W*A78_H ARGB. Returns the number of samples.
 int a78_run_frame(a78 *s, uint32_t *pixels, int16_t *audio);
 int a78_take_missed(a78 *s, uint32_t *out, int max);
+// RAM as the game sees it, without side effects (for tap-to-pick menus).
+uint8_t a78_peek(a78 *s, uint32_t a);
 #endif

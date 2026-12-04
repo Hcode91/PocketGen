@@ -13,6 +13,7 @@ class AppooohCore : GameCore {
     override val title = "Appoooh"
     override val contentId = "appoooh"
     override val controls = ControlLayout(
+        tapMenus = true,
         up = AppooohNative.UP, down = AppooohNative.DOWN, left = AppooohNative.LEFT, right = AppooohNative.RIGHT,
         actions = listOf("Kick" to AppooohNative.B1, "Hold" to AppooohNative.B2, "Ground" to AppooohNative.B3),
         topLeft = "COIN" to AppooohNative.COIN,
@@ -33,7 +34,12 @@ class AppooohCore : GameCore {
         return if (handle == 0L) "Could not start the game (bad ROM layout)." else null
     }
 
-    override fun recompile(extra: IntArray) = AppooohNative.recompile(handle, extra)
+    override fun recompile(extra: IntArray): String {
+        AppooohNative.setMenus(handle, contentId)  // tap-to-pick for this game's menus, if it has any
+        return AppooohNative.recompile(handle, extra)
+    }
+
+    override fun touch(x: Int, y: Int) { if (handle != 0L) AppooohNative.touch(handle, x, y) }
 
     override fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray): Int {
         AppooohNative.runFrame(handle, inputs, pixels, audio)

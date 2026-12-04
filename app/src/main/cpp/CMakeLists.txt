@@ -56,6 +56,8 @@ add_library(pocketgen SHARED
     ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c
     jni_pce.c
     jni_c64.c
+    touch/tapmenu.c
+    touch/menus.c
     board/c64.c
     h6280/h6280.c
     recomp/h6280recomp.c

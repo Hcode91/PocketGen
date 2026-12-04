@@ -1,0 +1,18 @@
+#!/bin/sh
+# Builds probe-<board> for each board (interpreter only; no TinyCC needed).
+set -e
+cd "$(dirname "$0")"
+C=../../app/src/main/cpp
+mkdir -p build
+T="$C/touch/tapmenu.c $C/touch/menus.c"
+F="-O2 -std=c99 -w -DPG_NO_NATIVE"
+NAT="$C/recomp/native.c"
+cc $F -DB_NES -o build/probe-nes probe.c $T $C/board/nes.c $C/board/nes_apu.c $C/m6502/m6502.c $C/recomp/m6502recomp.c stub_native.c -lm
+cc $F -DB_SMS -o build/probe-sms probe.c $T $C/board/sms.c $C/board/sn76489.c $C/z80/z80.c $C/recomp/z80recomp.c stub_native.c -lm
+cc $F -DB_A78 -o build/probe-a78 probe.c $T $C/board/a78.c $C/m6502/m6502.c $C/recomp/m6502recomp.c stub_native.c -lm
+cc $F -DB_PCE -o build/probe-pce probe.c $T $C/board/pce.c $C/h6280/h6280.c $C/recomp/h6280recomp.c stub_native.c -lm
+cc $F -DB_C64 -o build/probe-c64 probe.c $T $C/board/c64.c $C/m6502/m6502.c $C/recomp/m6502recomp.c stub_native.c -lm
+c++ -O2 -std=c++14 -w -c $C/board/ym2151.cpp -o build/ym2151.o
+c++ -O2 -std=c++14 -w -c $C/third_party/ymfm/ymfm_opm.cpp -o build/ymfm_opm.o
+cc $F -DB_WWF -o build/probe-wwf probe.c wwf_load.c $T $C/board/wwfsstar.c $C/board/okim6295.c $C/m68k/m68k.c $C/recomp/m68krecomp.c \
+  $C/z80/z80.c $C/recomp/z80recomp.c stub_native.c build/ym2151.o build/ymfm_opm.o -lm -lstdc++

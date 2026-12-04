@@ -1,0 +1,301 @@
+// Menu layouts for tap-to-pick, by game (content id). See tapmenu.h.
+// Coordinates are game pixels of PocketGen's picture; RAM addresses as the
+// game's CPU sees them. Found by playing each game in tests/probe.
+#include "tapmenu.h"
+
+// key bits per system (as the boards take them)
+#define NES_A 0x01
+#define NES_B 0x02
+#define NES_SELECT 0x04
+#define NES_START 0x08
+#define NES_UP 0x10
+#define NES_DOWN 0x20
+#define NES_LEFT 0x40
+#define NES_RIGHT 0x80
+
+#define WHEN1(a, v) .when = {{a, 0xFF, v, 0}}, .nwhen = 1
+#define NO_CURSOR .cursor = TM_NONE, .cursor2 = TM_NONE
+#define ITEMS(arr) .items = arr, .nitems = (int)(sizeof arr / sizeof arr[0])
+#define PRESS(x0, y0, x1, y1, keys) {x0, y0, x1, y1, -1, -1, keys}
+#define PICK(x0, y0, x1, y1, v) {x0, y0, x1, y1, v, -1, 0}
+
+// ---------------------------------------------------------------------------
+// Pro Wrestling (NES, 1986). $39: game state (2 title, 3 select, 5 match).
+// Select screen: $104 is the 1/2 player cursor (SELECT toggles it); the
+// player's wrestler is $18E (0-5, RIGHT/LEFT cycle it).
+
+static const tm_item prowres_select[] = {
+    PICK(70, 52, 200, 66, 0),               // 1 PLAYER GAME
+    PICK(70, 68, 200, 82, 1),               // 2 PLAYER GAME
+    PRESS(16, 100, 108, 212, NES_RIGHT),    // your wrestler: the next one
+    PRESS(110, 140, 150, 172, NES_START),   // VS: start the match
+};
+static const tm_menu prowres[] = {
+    {.name = "title", WHEN1(0x39, 2), NO_CURSOR, .anywhere = NES_START},
+    {.name = "select", WHEN1(0x39, 3), .cursor = 0x104, .mask = 1, .cursor2 = TM_NONE,
+     .prev = NES_SELECT, .next = NES_SELECT, ITEMS(prowres_select)},
+};
+
+// ---------------------------------------------------------------------------
+// M.U.S.C.L.E. (NES, 1986). $1FF: screen (80 title, 81 select, 82 match,
+// 85 game over). Title: $324 is the 1/2 player cursor (FF / 00, SELECT
+// toggles). Select: eight wrestlers in a ring; $32E-$335 hold one byte each,
+// 01 where the cursor is (81 once picked); RIGHT goes clockwise, A picks.
+
+static const tm_item muscle_title[] = {
+    PICK(30, 76, 180, 88, 0xFF),             // 1-PLAYER GAME
+    PICK(30, 92, 180, 104, 0x00),            // 2-PLAYER GAME
+};
+#define MUSCLE_FACE(cx, cy, i) PICK(cx - 18, cy - 14, cx + 18, cy + 14, i)
+static const tm_item muscle_select[] = {
+    MUSCLE_FACE(128, 50, 0), MUSCLE_FACE(176, 73, 1), MUSCLE_FACE(192, 113, 2), MUSCLE_FACE(176, 153, 3),
+    MUSCLE_FACE(128, 177, 4), MUSCLE_FACE(80, 153, 5), MUSCLE_FACE(64, 113, 6), MUSCLE_FACE(80, 73, 7),
+};
+static const tm_menu muscle[] = {
+    {.name = "title", WHEN1(0x1FF, 0x80), .cursor = 0x324, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = NES_SELECT, .next = NES_SELECT, .confirm = NES_START, ITEMS(muscle_title), .anywhere = NES_START},
+    {.name = "select", WHEN1(0x1FF, 0x81), .cursor = 0x32E, .span = 8, .marker = 0x01, .cursor2 = TM_NONE,
+     .prev = NES_LEFT, .next = NES_RIGHT, .confirm = NES_A, ITEMS(muscle_select)},
+    {.name = "game over", WHEN1(0x1FF, 0x85), NO_CURSOR, .anywhere = NES_START},
+};
+
+// ---------------------------------------------------------------------------
+// WrestleMania (NES, 1988; content id of the European release). $1FF: screen
+// (81 title / name entry / VS, 84 players menu, 87 wrestler select). $100 is 0
+// until the players menu is left. Players menu: $12C counts 0-11, players-1
+// times two plus 1 for TOURNAMENT; SELECT steps it round. Name entry: $70 is
+// the column times three, $71 the row.
+
+#define WM_PLAYERS(n) {92, 135 + 8 * (n - 1), 104, 142 + 8 * (n - 1), 2 * (n - 1), -1, 0, 0xFE}
+static const tm_item wm_players[] = {
+    WM_PLAYERS(1), WM_PLAYERS(2), WM_PLAYERS(3), WM_PLAYERS(4), WM_PLAYERS(5), WM_PLAYERS(6),
+    {116, 150, 204, 158, 0, -1, 0, 0x01},   // STANDARD
+    {116, 159, 204, 167, 1, -1, 0, 0x01},   // TOURNAMENT
+    PRESS(0, 196, 255, 223, NES_START),     // PRESS START
+    PRESS(20, 40, 236, 100, NES_START),     // the logo
+};
+#define WM_KEY(c, r) {31 + 24 * c, 99 + 16 * r, 55 + 24 * c, 114 + 16 * r, 3 * c, r, 0}
+#define WM_ROW(r) WM_KEY(0, r), WM_KEY(1, r), WM_KEY(2, r), WM_KEY(3, r), WM_KEY(4, r), WM_KEY(5, r), WM_KEY(6, r), WM_KEY(7, r)
+static const tm_item wm_name[] = { WM_ROW(0), WM_ROW(1), WM_ROW(2), WM_ROW(3) };
+static const tm_item wm_wrestler[] = {
+    PRESS(0, 76, 70, 112, NES_DOWN),        // the arrow: next wrestler
+    PRESS(74, 60, 255, 124, NES_A),         // the wrestler: pick
+};
+static const tm_menu wrestlemania[] = {
+    {.name = "title", .when = {{0x1FF, 0xFF, 0x81, 0}, {0x100, 0xFF, 0x00, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = NES_START},
+    {.name = "players", WHEN1(0x1FF, 0x84), .cursor = 0x12C, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = NES_SELECT, .next = NES_SELECT, ITEMS(wm_players)},
+    {.name = "name", .when = {{0x1FF, 0xFF, 0x81, 0}, {0x100, 0xFF, 0x01, 0}, {0x17, 0xFF, 0xB0, 1}}, .nwhen = 3,
+     .cursor = 0x70, .mask = 0xFF, .cursor2 = 0x71, .mask2 = 0xFF, .prev = NES_LEFT, .next = NES_RIGHT,
+     .prev2 = NES_UP, .next2 = NES_DOWN, .confirm = NES_A, ITEMS(wm_name)},
+    {.name = "wrestler", WHEN1(0x1FF, 0x87), NO_CURSOR, ITEMS(wm_wrestler)},
+};
+
+// ---------------------------------------------------------------------------
+// SEGA Pro Wrestling (Master System, 1986). $C005: 03 from the team select on,
+// $C040 41 while picking (the 1UP pick, then the CPU's). $C042: the cursor,
+// bit 0 the column and bit 1 the row. The game reads the pad every 16 frames.
+
+#define SMS_UP 0x01
+#define SMS_DOWN 0x02
+#define SMS_LEFT 0x04
+#define SMS_RIGHT 0x08
+#define SMS_B1 0x10
+#define SMS_B2 0x20
+static const tm_item spw_teams[] = {
+    {36, 50, 116, 112, 0, 0, 0, 0}, {140, 50, 220, 112, 1, 0, 0, 0},
+    {36, 116, 116, 182, 0, 2, 0, 0}, {140, 116, 220, 182, 1, 2, 0, 0},
+};
+static const tm_menu spw[] = {
+    {.name = "title", WHEN1(0xC005, 0xC1), NO_CURSOR, .anywhere = SMS_B1, .hold = 18},
+    {.name = "teams", .when = {{0xC005, 0xFF, 0x03, 0}, {0xC040, 0xFF, 0x41, 0}}, .nwhen = 2,
+     .cursor = 0xC042, .mask = 0x01, .cursor2 = 0xC042, .mask2 = 0x02, .prev = SMS_LEFT, .next = SMS_RIGHT,
+     .prev2 = SMS_UP, .next2 = SMS_DOWN, .confirm = SMS_B1, ITEMS(spw_teams), .hold = 18},
+};
+
+// ---------------------------------------------------------------------------
+// Title Match Pro Wrestling (7800, 1987). $2057 is 2 on the title, $2084 FF on
+// the wrestler screen. There SELECT changes the kind of match, $20EC is the
+// column and $20ED the row of the cursor, and button 1 picks.
+
+#define A78_UP 0x01
+#define A78_DOWN 0x02
+#define A78_LEFT 0x04
+#define A78_RIGHT 0x08
+#define A78_B1 0x10
+#define A78_SELECT 0x40
+static const tm_item tmatch_pick[] = {
+    {44, 34, 138, 116, 0, 0, 0, 0}, {176, 34, 270, 116, 1, 0, 0, 0},
+    {44, 116, 138, 196, 0, 1, 0, 0}, {176, 116, 270, 196, 1, 1, 0, 0},
+    PRESS(60, 10, 260, 28, A78_SELECT),    // the kind of match
+};
+static const tm_menu tmatch[] = {
+    {.name = "title", WHEN1(0x2057, 0x02), NO_CURSOR, .anywhere = A78_SELECT, .hold = 6},
+    {.name = "wrestlers", WHEN1(0x2084, 0xFF), .cursor = 0x20EC, .mask = 0xFF, .cursor2 = 0x20ED, .mask2 = 0xFF,
+     .prev = A78_LEFT, .next = A78_RIGHT, .prev2 = A78_UP, .next2 = A78_DOWN, .confirm = A78_B1,
+     ITEMS(tmatch_pick), .hold = 6},
+};
+
+// ---------------------------------------------------------------------------
+// WWF Superstars (arcade, 1989). $1C0040: 03 attract, 04 wrestler select.
+// $1C0017 counts credits. On the select screen $1C006D is the 1P cursor,
+// 0-5 across two rows of three; $1C006C is 81 while 1P is still choosing.
+
+#define WWF_UP 0x001
+#define WWF_DOWN 0x002
+#define WWF_LEFT 0x004
+#define WWF_RIGHT 0x008
+#define WWF_B1 0x010
+#define WWF_START_A 0x040
+#define WWF_COIN 0x200
+#define WWF_FACE(c, r) {12 + 82 * c, 22 + 112 * r, 84 + 82 * c, 106 + 112 * r, c, r, 0, 0}
+static const tm_item wwf_faces[] = {
+    WWF_FACE(0, 0), WWF_FACE(1, 0), WWF_FACE(2, 0), WWF_FACE(0, 1), WWF_FACE(1, 1), WWF_FACE(2, 1),
+};
+static const tm_menu wwfsstar[] = {
+    {.name = "insert coin", .when = {{0x1C0040, 0xFF, 0x03, 0}, {0x1C0017, 0xFF, 0x00, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = WWF_COIN, .hold = 6},
+    {.name = "start", .when = {{0x1C0040, 0xFF, 0x03, 0}, {0x1C0017, 0xFF, 0x00, 1}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = WWF_START_A, .hold = 6},
+    {.name = "wrestlers", .when = {{0x1C0040, 0xFF, 0x04, 0}, {0x1C006C, 0xFF, 0x81, 0}}, .nwhen = 2,
+     .cursor = 0x1C006D, .mask = 0xFF, .cols = 3, .cursor2 = TM_NONE, .prev = WWF_LEFT, .next = WWF_RIGHT,
+     .prev2 = WWF_UP, .next2 = WWF_DOWN, .confirm = WWF_B1, ITEMS(wwf_faces), .hold = 4},
+};
+
+// ---------------------------------------------------------------------------
+// Fire Pro Wrestling Combination Tag (PC Engine, 1989). Title: $105D is 7,
+// $402 the cursor. Player select: $C10 is 9 and $105D 0, $403 the cursor.
+// Wrestler select (found by the call stack: $1D7 is 1F or EA only there): eight teams of
+// two side by side, two teams on screen; $BD is team * 2 + row, $15 the team
+// on the left. A pick is ignored while the newly lit face fades in.
+
+#define PCE_UP 0x01
+#define PCE_RIGHT 0x02
+#define PCE_DOWN 0x04
+#define PCE_LEFT 0x08
+#define PCE_I 0x10
+#define PCE_RUN 0x80
+static const tm_item fpct_modes[] = {
+    PICK(60, 153, 200, 166, 0),              // SINGLE MATCH
+    PICK(60, 169, 200, 182, 1),              // TAG MATCH
+    PICK(60, 186, 220, 206, 2),              // 5 VS 5 ELIMINATION MATCH
+};
+static const tm_item fpct_players[] = {
+    PICK(60, 90, 210, 112, 0),               // 1P VS COM
+    PICK(60, 122, 210, 144, 1),              // 1P VS 2P
+};
+#define FPCT_FACE(side, row) {16 + 128 * side, 44 + 89 * row, 112 + 128 * side, 126 + 89 * row, row, side, 0, 0}
+static const tm_item fpct_faces[] = { FPCT_FACE(0, 0), FPCT_FACE(1, 0), FPCT_FACE(0, 1), FPCT_FACE(1, 1) };
+static const tm_menu fpct[] = {
+    {.name = "title", WHEN1(0x105D, 0x07), .cursor = 0x402, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = PCE_UP, .next = PCE_DOWN, .confirm = PCE_RUN, ITEMS(fpct_modes), .anywhere = PCE_RUN, .hold = 4},
+    {.name = "players", .when = {{0xC10, 0xFF, 0x09, 0}, {0x105D, 0xFF, 0x00, 0}, {0x402, 0xFF, 0x00, 0}}, .nwhen = 3,
+     .cursor = 0x403, .mask = 0xFF, .cursor2 = TM_NONE, .prev = PCE_UP, .next = PCE_DOWN, .confirm = PCE_RUN,
+     ITEMS(fpct_players), .hold = 4},
+    // The tag and 5 vs 5 player menus list multitap modes; one pad stays on 1P VS COM.
+    {.name = "players (tag)", .when = {{0xC10, 0xFF, 0x09, 0}, {0x105D, 0xFF, 0x00, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = PCE_RUN, .hold = 4},
+#define FPCT_WRESTLERS(stack) \
+    {.name = "wrestlers", .when = {{0x1D7, 0xFF, stack, 0}, {0xC10, 0xFF, 0x09, 1}}, .nwhen = 2, \
+     .cursor = 0xBD, .mask = 0xFF, .cols = 2, .cursor2 = TM_NONE, .scroll = 0x15, .scroll_wrap = 8, \
+     .prev = PCE_UP, .next = PCE_DOWN, .prev2 = PCE_LEFT, .next2 = PCE_RIGHT, .confirm = PCE_I, \
+     ITEMS(fpct_faces), .hold = 4, .settle = 50}
+    FPCT_WRESTLERS(0x1F), FPCT_WRESTLERS(0xEA),
+};
+
+// ---------------------------------------------------------------------------
+// Sgt. Slaughter's Mat Wars (C64, 1989). The managers screen is the one with
+// only sprite 0 (the pointer) on; $9397 holds its x / 2 and $9398 its y.
+
+#define C64_UP 0x01
+#define C64_DOWN 0x02
+#define C64_LEFT 0x04
+#define C64_RIGHT 0x08
+#define C64_FIRE 0x10
+static const tm_menu matwars[] = {
+    {.name = "managers", WHEN1(0x1D015, 0x01), .cursor = 0x9397, .cursor2 = 0x9398, .pointer = 1,
+     .ptr_xshift = 1, .ptr_x0 = 10, .ptr_y0 = -12, .prev = C64_LEFT, .next = C64_RIGHT, .prev2 = C64_UP,
+     .next2 = C64_DOWN, .confirm = C64_FIRE, .hold = 4},
+};
+
+// ---------------------------------------------------------------------------
+// Superstar Pro Wrestling (Famicom, 1989). $1FD holds the screen: C8 title,
+// C9 mode, CA password question (with $1FC 1A; 65 is the password grid,
+// left to the pad), CC wrestler select, 82 finisher select
+// (with $1FE 6B). $120 is the cursor of the first two menus (the password
+// question counts 0 and 2), $122 of the last two.
+
+static const tm_item ssp_modes[] = {
+    PICK(24, 70, 244, 88, 0),               // 1P VS CP single
+    PICK(24, 102, 244, 120, 1),             // 1P VS CP tag
+    PICK(24, 166, 244, 184, 2),             // 1P VS 2P single
+    PICK(24, 198, 244, 216, 3),             // 1P VS 2P tag
+};
+static const tm_item ssp_password[] = {
+    PICK(120, 84, 240, 102, 0),             // don't enter one
+    PICK(120, 116, 240, 134, 2),            // enter one
+};
+#define SSP_NAME(c, r) PICK(14 + 128 * (c), 36 + 32 * (r), 114 + 128 * (c), 58 + 32 * (r), 6 * (c) + (r))
+static const tm_item ssp_wrestlers[] = {
+    SSP_NAME(0, 0), SSP_NAME(0, 1), SSP_NAME(0, 2), SSP_NAME(0, 3), SSP_NAME(0, 4), SSP_NAME(0, 5),
+    SSP_NAME(1, 0), SSP_NAME(1, 1), SSP_NAME(1, 2), SSP_NAME(1, 3), SSP_NAME(1, 4), SSP_NAME(1, 5),
+};
+#define SSP_MOVE(r) PICK(20, 56 + 16 * (r), 240, 70 + 16 * (r), r)
+static const tm_item ssp_moves[] = {
+    SSP_MOVE(0), SSP_MOVE(1), SSP_MOVE(2), SSP_MOVE(3), SSP_MOVE(4), SSP_MOVE(5), SSP_MOVE(6), SSP_MOVE(7),
+};
+static const tm_menu superstar[] = {
+    {.name = "title", WHEN1(0x1FD, 0xC8), NO_CURSOR, .anywhere = NES_START},
+    {.name = "mode", WHEN1(0x1FD, 0xC9), .cursor = 0x120, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = NES_UP, .next = NES_DOWN, .confirm = NES_START, ITEMS(ssp_modes)},
+    {.name = "password", .when = {{0x1FD, 0xFF, 0xCA, 0}, {0x1FC, 0xFF, 0x1A, 0}}, .nwhen = 2, .cursor = 0x120, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = NES_UP, .next = NES_DOWN, .confirm = NES_START, ITEMS(ssp_password)},
+    {.name = "wrestlers", WHEN1(0x1FD, 0xCC), .cursor = 0x122, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = NES_UP, .next = NES_DOWN, .confirm = NES_A, ITEMS(ssp_wrestlers)},
+    {.name = "finishers", .when = {{0x1FD, 0xFF, 0x82, 0}, {0x1FE, 0xFF, 0x6B, 0}}, .nwhen = 2,
+     .cursor = 0x122, .mask = 0xFF, .cursor2 = TM_NONE, .prev = NES_UP, .next = NES_DOWN, .confirm = NES_A,
+     ITEMS(ssp_moves)},
+};
+
+// ---------------------------------------------------------------------------
+// WCW World Championship Wrestling (NES, 1989), from the makers of Superstar
+// Pro Wrestling and built the same way; its screens are $1FD/$1FE pairs: CA 5F
+// title, CA 62 mode, CB 62 password question (YES 2 on the left, NO 0),
+// CD 65 wrestler choice, 82 6B finisher select.
+
+static const tm_item wcw_password[] = {
+    PICK(44, 116, 116, 134, 2),             // YES
+    PICK(132, 116, 204, 134, 0),            // NO
+};
+static const tm_menu wcw[] = {
+    {.name = "title", .when = {{0x1FD, 0xFF, 0xCA, 0}, {0x1FE, 0xFF, 0x5F, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = NES_START},
+    {.name = "mode", .when = {{0x1FD, 0xFF, 0xCA, 0}, {0x1FE, 0xFF, 0x62, 0}}, .nwhen = 2, .cursor = 0x120,
+     .mask = 0xFF, .cursor2 = TM_NONE, .prev = NES_UP, .next = NES_DOWN, .confirm = NES_START, ITEMS(ssp_modes)},
+    {.name = "password", .when = {{0x1FD, 0xFF, 0xCB, 0}, {0x1FE, 0xFF, 0x62, 0}}, .nwhen = 2, .cursor = 0x120,
+     .mask = 0xFF, .cursor2 = TM_NONE, .prev = NES_RIGHT, .next = NES_LEFT, .confirm = NES_START,
+     ITEMS(wcw_password)},
+    {.name = "wrestlers", .when = {{0x1FD, 0xFF, 0xCD, 0}, {0x1FE, 0xFF, 0x65, 0}}, .nwhen = 2, .cursor = 0x122,
+     .mask = 0xFF, .cursor2 = TM_NONE, .prev = NES_UP, .next = NES_DOWN, .confirm = NES_A, ITEMS(ssp_wrestlers)},
+    {.name = "finishers", .when = {{0x1FD, 0xFF, 0x82, 0}, {0x1FE, 0xFF, 0x6B, 0}}, .nwhen = 2,
+     .cursor = 0x122, .mask = 0xFF, .cursor2 = TM_NONE, .prev = NES_UP, .next = NES_DOWN, .confirm = NES_A,
+     ITEMS(ssp_moves)},
+};
+
+#define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
+
+const tm_game tm_games[] = {
+    GAME("nes-64b710d2", prowres),
+    GAME("nes-092b5371", muscle),
+    GAME("sms-fbde42d3", spw),
+    GAME("a78-bc23c57b", tmatch),
+    GAME("nes-6c4a9735", wrestlemania),
+    GAME("wwfsstar", wwfsstar),
+    GAME("wwfsstarb", wwfsstar),
+    GAME("pce-90ed6575", fpct),
+    GAME("c64-a51949f2", matwars),
+    GAME("nes-0a1bcd91", superstar),
+    GAME("nes-44bb1665", wcw),
+};
+const int tm_game_count = sizeof tm_games / sizeof tm_games[0];

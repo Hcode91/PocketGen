@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "board/c64.h"
+#include "touch/tapmenu.h"
 
 #define FN(name) Java_com_hcode91_pocketgen_ports_C64Native_##name
 
@@ -53,7 +54,7 @@ JNIEXPORT jint JNICALL FN(runFrame)(JNIEnv *env, jclass cls, jlong h, jint input
     c64 *n = (c64 *)(intptr_t)h;
     static uint32_t px[C64_W * C64_H];
     static int16_t snd[C64_MAX_SAMPLES];
-    c64_set_inputs(n, (uint32_t)inputs);
+    c64_set_inputs(n, (uint32_t)inputs | tm_frame(n));
     int count = c64_run_frame(n, px, snd);
     jsize cap = (*env)->GetArrayLength(env, audio);
     if (count > cap) count = cap;
@@ -76,5 +77,23 @@ JNIEXPORT jintArray JNICALL FN(takeMissed)(JNIEnv *env, jclass cls, jlong h) {
 JNIEXPORT void JNICALL FN(destroy)(JNIEnv *env, jclass cls, jlong h) {
     (void)env;
     (void)cls;
+    tm_detach((void *)(intptr_t)h);
     c64_destroy((c64 *)(intptr_t)h);
+}
+
+static uint8_t tm_peek_board(void *b, uint32_t a) { return c64_peek((c64 *)b, a); }
+
+// Tap-to-pick menus for the loaded game, by its content id. Returns whether it has any.
+JNIEXPORT jboolean JNICALL FN(setMenus)(JNIEnv *env, jclass cls, jlong h, jstring id) {
+    (void)cls;
+    const char *s = (*env)->GetStringUTFChars(env, id, NULL);
+    int ok = tm_attach((void *)(intptr_t)h, s, tm_peek_board);
+    (*env)->ReleaseStringUTFChars(env, id, s);
+    return ok ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL FN(touch)(JNIEnv *env, jclass cls, jlong h, jint x, jint y) {
+    (void)env;
+    (void)cls;
+    tm_tap((void *)(intptr_t)h, x, y);
 }

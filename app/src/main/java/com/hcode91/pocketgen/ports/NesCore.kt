@@ -31,6 +31,10 @@ object NesNative {
     @JvmStatic external fun runFrame(handle: Long, inputs: Int, pixels: IntArray, audio: ShortArray): Int
     @JvmStatic external fun takeMissed(handle: Long): IntArray
     @JvmStatic external fun destroy(handle: Long)
+    /** Tap-to-pick menus for the game with this content id; false if it has none. */
+    @JvmStatic external fun setMenus(handle: Long, contentId: String): Boolean
+    /** A tap on the picture, in game pixels. */
+    @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
 
     data class Info(val ok: Boolean, val message: String, val prgCrc: Long)
 
@@ -79,6 +83,7 @@ class NesCore(override val title: String) : GameCore {
     override val sampleRate = NesNative.SAMPLE_RATE
     override val maxSamplesPerFrame = NesNative.MAX_SAMPLES
     override val controls = ControlLayout(
+        tapMenus = true,
         up = NesNative.UP, down = NesNative.DOWN, left = NesNative.LEFT, right = NesNative.RIGHT,
         actions = listOf("B" to NesNative.B, "A" to NesNative.A),
         topLeft = "SELECT" to NesNative.SELECT,
@@ -101,7 +106,12 @@ class NesCore(override val title: String) : GameCore {
             .mapNotNull { it.trim().toIntOrNull(16) }.toIntArray()
     }.getOrDefault(IntArray(0))
 
-    override fun recompile(extra: IntArray) = NesNative.recompile(handle, extra)
+    override fun recompile(extra: IntArray): String {
+        NesNative.setMenus(handle, contentId)  // tap-to-pick for this game's menus, if it has any
+        return NesNative.recompile(handle, extra)
+    }
+
+    override fun touch(x: Int, y: Int) { if (handle != 0L) NesNative.touch(handle, x, y) }
     override fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray) =
         NesNative.runFrame(handle, inputs, pixels, audio)
     override fun takeMissed(): IntArray = NesNative.takeMissed(handle)

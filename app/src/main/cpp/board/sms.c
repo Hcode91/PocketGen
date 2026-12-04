@@ -483,3 +483,5 @@ int sms_take_missed(sms *s, uint32_t *out, int max) {
         if (s->missed[k >> 3] & (1 << (k & 7))) out[c++] = k;
     return c;
 }
+
+uint8_t sms_peek(sms *s, uint32_t a) { return a >= 0xC000 && a <= 0xFFFF ? s->ram[a & 0x1FFF] : 0; }

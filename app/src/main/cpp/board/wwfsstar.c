@@ -590,3 +590,5 @@ int wwfsstar_take_missed(wwfsstar *w, uint32_t *out, int max) {
         if (w->snd_missed[a >> 3] & (1 << (a & 7))) out[c++] = a | 0x1000000u;
     return c;
 }
+
+uint8_t wwfsstar_peek(wwfsstar *w, uint32_t a) { return a >= 0x1C0000 && a < 0x1C4000 ? w->work_ram[a & 0x3FFF] : 0; }

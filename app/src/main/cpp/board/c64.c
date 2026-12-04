@@ -1297,3 +1297,8 @@ int c64_take_missed(c64 *c, uint32_t *out, int max) {
     }
     return n;
 }
+
+uint8_t c64_peek(c64 *c, uint32_t a) {
+    if (a >= 0x1D000 && a < 0x1D040) return c->vic[a - 0x1D000];  // VIC registers, for the tap menus
+    return c->ram[a & 0xFFFF];
+}

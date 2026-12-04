@@ -53,6 +53,22 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   Played by tapping (`board/dos_touch.c`): numbered choices on text screens, the setup icons,
   and Hulk's move list (tap a move to do it); anywhere else is Return. KEYS shows the pad.
 
+## Tap-to-pick menus
+
+Matches are played on the pad and buttons; title screens, mode menus and wrestler selects can also
+be tapped. `cpp/touch/menus.c` describes each game's menus: which RAM bytes say the menu is up,
+where the game keeps its own cursor, and where each item sits on screen. A tap becomes the key
+presses that walk that cursor to the item and pick it (`cpp/touch/tapmenu.c`), so the game sees
+nothing it couldn't get from a pad. Covered: Pro Wrestling and M.U.S.C.L.E. (title, wrestlers),
+SEGA Pro Wrestling (teams), Title Match (kind of match, wrestlers), WrestleMania (players and
+mode, name entry, wrestlers), WWF Superstars (coin, start, wrestlers), Fire Pro Wrestling
+Combination Tag (mode, players, wrestlers), Mat Wars (managers, by steering the pointer),
+Superstar Pro Wrestling and WCW (mode, password question, wrestlers, finishers). Appoooh has
+none yet.
+
+`tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
+`PEEK`, `DUMP`) and was used to find each game's menu bytes.
+
 ## How a port runs
 
 Recompiled code is made from the game's own code, so it can't ship in the APK. Instead the phone

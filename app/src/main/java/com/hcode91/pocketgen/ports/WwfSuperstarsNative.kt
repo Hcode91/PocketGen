@@ -31,6 +31,10 @@ object WwfSuperstarsNative {
     @JvmStatic external fun runFrame(handle: Long, inputs: Int, pixels: IntArray, audio: ShortArray): Int
     @JvmStatic external fun takeMissed(handle: Long): IntArray
     @JvmStatic external fun destroy(handle: Long)
+    /** Tap-to-pick menus for the game with this content id; false if it has none. */
+    @JvmStatic external fun setMenus(handle: Long, contentId: String): Boolean
+    /** A tap on the picture, in game pixels. */
+    @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
 
     /** MAME's ROM_START(wwfsstar), the European release. */
     val europe = RomSet(

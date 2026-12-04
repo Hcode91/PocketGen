@@ -793,3 +793,5 @@ int pce_take_missed(pce *p, uint32_t *out, int max) {
         if (p->missed[k >> 3] & (1 << (k & 7))) out[c++] = k;
     return c;
 }
+
+uint8_t pce_peek(pce *p, uint32_t a) { return p->ram[a & 0x1FFF]; }  // the 8 KB of work RAM (page $F8, zero page at $2000)

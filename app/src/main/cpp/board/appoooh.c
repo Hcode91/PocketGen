@@ -394,3 +394,5 @@ int appoooh_take_missed(appoooh *a, uint32_t *out, int max) {
     a->missed_new = 0;
     return n;
 }
+
+uint8_t appoooh_peek(appoooh *s, uint32_t a) { return a >= 0xE000 && a <= 0xFFFF ? s->ram[a & 0x1FFF] : 0; }

@@ -31,6 +31,10 @@ object SmsNative {
     @JvmStatic external fun runFrame(handle: Long, inputs: Int, pixels: IntArray, audio: ShortArray): Int
     @JvmStatic external fun takeMissed(handle: Long): IntArray
     @JvmStatic external fun destroy(handle: Long)
+    /** Tap-to-pick menus for the game with this content id; false if it has none. */
+    @JvmStatic external fun setMenus(handle: Long, contentId: String): Boolean
+    /** A tap on the picture, in game pixels. */
+    @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
 
     data class Info(val ok: Boolean, val message: String, val crc: Long)
 
@@ -65,6 +69,7 @@ class SmsCore(override val title: String) : GameCore {
     override val sampleRate = SmsNative.SAMPLE_RATE
     override val maxSamplesPerFrame = SmsNative.MAX_SAMPLES
     override val controls = ControlLayout(
+        tapMenus = true,
         up = SmsNative.UP, down = SmsNative.DOWN, left = SmsNative.LEFT, right = SmsNative.RIGHT,
         actions = listOf("1" to SmsNative.BUTTON1, "2" to SmsNative.BUTTON2),
         topLeft = "RESET" to SmsNative.RESET,
@@ -87,7 +92,12 @@ class SmsCore(override val title: String) : GameCore {
             .mapNotNull { it.trim().toIntOrNull(16) }.toIntArray()
     }.getOrDefault(IntArray(0))
 
-    override fun recompile(extra: IntArray) = SmsNative.recompile(handle, extra)
+    override fun recompile(extra: IntArray): String {
+        SmsNative.setMenus(handle, contentId)  // tap-to-pick for this game's menus, if it has any
+        return SmsNative.recompile(handle, extra)
+    }
+
+    override fun touch(x: Int, y: Int) { if (handle != 0L) SmsNative.touch(handle, x, y) }
     override fun runFrame(inputs: Int, pixels: IntArray, audio: ShortArray) =
         SmsNative.runFrame(handle, inputs, pixels, audio)
     override fun takeMissed(): IntArray = SmsNative.takeMissed(handle)

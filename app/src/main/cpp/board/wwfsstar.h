@@ -94,4 +94,6 @@ void wwfsstar_set_inputs(wwfsstar *w, uint32_t bits);
 // Runs one frame (57.4 Hz). Returns the number of 48 kHz samples written.
 int wwfsstar_run_frame(wwfsstar *w, uint32_t *pixels, int16_t *audio);
 int wwfsstar_take_missed(wwfsstar *w, uint32_t *out, int max);
+// RAM as the game sees it, without side effects (for tap-to-pick menus).
+uint8_t wwfsstar_peek(wwfsstar *w, uint32_t a);
 #endif

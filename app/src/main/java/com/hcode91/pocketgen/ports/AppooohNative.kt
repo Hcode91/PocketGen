@@ -31,6 +31,10 @@ object AppooohNative {
     /** [interpreter steps, translated instructions, frames, native(1/0)] */
     @JvmStatic external fun stats(handle: Long): LongArray
     @JvmStatic external fun destroy(handle: Long)
+    /** Tap-to-pick menus for the game with this content id; false if it has none. */
+    @JvmStatic external fun setMenus(handle: Long, contentId: String): Boolean
+    /** A tap on the picture, in game pixels. */
+    @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
 
     /** ROM layout from MAME's ROM_START(appoooh). */
     val romSet = RomSet(
