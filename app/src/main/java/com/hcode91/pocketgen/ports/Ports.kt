@@ -93,6 +93,11 @@ object Ports {
             check = checkNes,
             newCore = { NesCore("WWF WrestleMania") },
         ),
+        "wwf-wrestlemania-challenge" to Port(
+            filesHint = "your WWF WrestleMania Challenge NES cartridge as a .nes file",
+            check = checkNes,
+            newCore = { NesCore("WWF WrestleMania Challenge") },
+        ),
         "superstar-pro-wrestling" to Port(
             filesHint = "your Superstar Pro Wrestling NES/Famicom cartridge as a .nes file",
             check = checkNes,

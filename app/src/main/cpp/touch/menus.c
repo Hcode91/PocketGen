@@ -283,6 +283,40 @@ static const tm_menu wcw[] = {
      ITEMS(ssp_moves)},
 };
 
+// ---------------------------------------------------------------------------
+// WWF WrestleMania Challenge (NES, 1990; content id of the European release).
+// Screens by the call stack $1FC/$1FD: CC FD title, xB F3 game type (cursor
+// $3BE), EE F5 captain, 41 FA wrestlers per team (cursor $3C0), E1 F4
+// team-mate. Captain and team-mate cycle with LEFT/RIGHT and pick with A.
+
+static const tm_item wmc_types[] = {
+    PICK(48, 112, 96, 160, 0), PICK(104, 112, 152, 160, 1), PICK(160, 112, 208, 160, 2),
+};
+static const tm_item wmc_captain[] = {
+    PRESS(0, 112, 96, 200, NES_LEFT),
+    PRESS(96, 120, 160, 200, NES_A),         // the face and name: pick
+    PRESS(160, 112, 255, 200, NES_RIGHT),
+};
+static const tm_item wmc_mate[] = {
+    PRESS(0, 112, 96, 200, NES_LEFT),
+    PRESS(140, 120, 210, 200, NES_A),        // the team-mate's face and name: pick
+    PRESS(210, 112, 255, 200, NES_RIGHT),
+};
+static const tm_menu wmc[] = {
+    {.name = "title", .when = {{0x1FC, 0xFF, 0xCC, 0}, {0x1FD, 0xFF, 0xFD, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = NES_START},
+    {.name = "game type", .when = {{0x1FC, 0x0F, 0x0B, 0}, {0x1FD, 0xFF, 0xF3, 0}}, .nwhen = 2,
+     .cursor = 0x3BE, .mask = 0xFF, .cursor2 = TM_NONE, .prev = NES_LEFT, .next = NES_RIGHT, .confirm = NES_A,
+     ITEMS(wmc_types)},
+    {.name = "captain", .when = {{0x1FC, 0xFF, 0xEE, 0}, {0x1FD, 0xFF, 0xF5, 0}}, .nwhen = 2, NO_CURSOR,
+     ITEMS(wmc_captain)},
+    {.name = "team size", .when = {{0x1FC, 0xFF, 0x41, 0}, {0x1FD, 0xFF, 0xFA, 0}}, .nwhen = 2,
+     .cursor = 0x3C0, .mask = 0xFF, .cursor2 = TM_NONE, .prev = NES_LEFT, .next = NES_RIGHT, .confirm = NES_A,
+     ITEMS(wmc_types)},
+    {.name = "team-mate", .when = {{0x1FC, 0xFF, 0xE1, 0}, {0x1FD, 0xFF, 0xF4, 0}}, .nwhen = 2, NO_CURSOR,
+     ITEMS(wmc_mate)},
+};
+
 #define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
 
 const tm_game tm_games[] = {
@@ -297,5 +331,6 @@ const tm_game tm_games[] = {
     GAME("c64-a51949f2", matwars),
     GAME("nes-0a1bcd91", superstar),
     GAME("nes-44bb1665", wcw),
+    GAME("nes-138862c5", wmc),
 };
 const int tm_game_count = sizeof tm_games / sizeof tm_games[0];
