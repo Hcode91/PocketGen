@@ -62,6 +62,15 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
 - WWF WrestleFest (1991 arcade, 68000 + Z80). Add the MAME set `wwfwfest` (or `wwfwfestu`,
   `wwfwfestu1`, `wwfwfestj`) as a zip; the board follows MAME's ddragon3.cpp.
 - Fire Pro Wrestling 2nd Bout (1991 PC Engine). Add your `.pce` file; runs on the PC Engine board.
+- Super Fire Pro Wrestling (1991 Super Famicom, 65C816 + SPC700). Add your `.sfc` or `.smc` file.
+  The Super Nintendo board is written for PocketGen from fullsnes and Anomie's notes: the 65C816
+  core and recompiler (`tools/gen_w65.py`, checked against the 65816 SingleStepTests; code is keyed
+  by its register widths, which are followed through REP and SEP), the three memory speeds, DMA
+  and HDMA, timer IRQs and the joypad read; the PPU drawn a line at a time (modes 0-7, sprites,
+  windows, colour maths, mosaic); and the sound unit, an SPC700 (checked against the SPC700
+  SingleStepTests) with the S-DSP. The console's sound boot ROM isn't used: PocketGen has its own
+  boot program that speaks the same upload protocol. The second pad is read too (Exhibition's
+  2P picks), and OPTION has 2P CONTROL to let the computer play the other side.
 
 ## Tap-to-pick menus
 
@@ -75,8 +84,10 @@ mode, name entry, wrestlers), WWF Superstars (coin, start, wrestlers), Fire Pro 
 Combination Tag (mode, players, wrestlers), Mat Wars (managers, by steering the pointer),
 Superstar Pro Wrestling and WCW (mode, password question, wrestlers, finishers), WrestleMania
 Challenge (game type, captain, team size, team-mate), HAL Wrestling (players, mode, wrestlers),
-Cutie Suzuki (mode, the wrestler ring, match card), WrestleFest (coin, start, game, wrestlers) and
-Fire Pro 2nd Bout (modes, both wrestler picks, rules, match card). Appoooh has none yet.
+Cutie Suzuki (mode, the wrestler ring, match card), WrestleFest (coin, start, game, wrestlers),
+Fire Pro 2nd Bout (modes, both wrestler picks, rules, match card) and Super Fire Pro Wrestling
+(mode, single / tag, players, time and falls, lumberjack match, options, the wrestler and tag-team
+grids for 1P and 2P, match card). Appoooh has none yet.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
 `PEEK`, `DUMP`) and was used to find each game's menu bytes.
@@ -133,6 +144,12 @@ Each game APK contains the user's own game file, so it is for their own devices 
 - `tests/x86sst`: runs the 8088 SingleStepTests (v2) against the 8086 core
   (`convert.py <suite>/v2 tests.bin 300`, then `sst tests.bin`).
 - `tests/dos`: plays a zipped-and-unpacked DOS game headless, native vs interpreter.
+- `tests/md`, `tests/gb`, `tests/wwfwfest`, `tests/snes`: the same frame-by-frame native vs
+  interpreter runs for the Mega Drive, Game Boy, WrestleFest and Super Nintendo boards
+  (`tests/snes` takes `SCRIPT=` key scripts and `LEARNED=` entry points).
+- `tests/sm83sst`, `tests/w65sst`, `tests/spcsst`: the SM83, 65816 and SPC700 SingleStepTests
+  against their interpreters (`convert.py <suite> tests.bin`, then `sst tests.bin`; the 65816 and
+  SPC700 converters read the suites straight from git).
 
 ## How games are labelled
 

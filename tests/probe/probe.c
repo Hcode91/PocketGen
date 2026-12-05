@@ -79,6 +79,13 @@ static uint32_t LO = 0xC000, HI = 0x10000;
 static board *open_game(uint8_t *d, int n) { const char *e; board *b = gb_create(d, n, &e); if (b) gb_reset(b); else puts(e); return b; }
 static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { gb_set_inputs(b, in); return gb_run_frame(b, px, au); }
 static uint8_t peek(void *b, uint32_t a) { return gb_peek((board *)b, a); }
+#elif defined(B_SNES)
+#include "../../app/src/main/cpp/board/snes.h"
+typedef snes board; enum { W = SNES_W, H = SNES_H, MAXS = SNES_MAX_SAMPLES };
+static uint32_t LO = 0x7E0000, HI = 0x800000;
+static board *open_game(uint8_t *d, int n) { const char *e; board *b = snes_create(d, n, &e); if (b) snes_reset(b); else puts(e); return b; }
+static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { snes_set_inputs(b, in); return snes_run_frame(b, px, au); }
+static uint8_t peek(void *b, uint32_t a) { return snes_peek((board *)b, a); }
 #endif
 
 typedef struct { int f; uint32_t keys; } step;

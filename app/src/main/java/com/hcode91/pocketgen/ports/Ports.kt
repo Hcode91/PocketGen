@@ -71,6 +71,12 @@ object Ports {
         else GbNative.inspect(image).let { it.ok to it.message }
     }
 
+    private val checkSnes: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else SnesNative.inspect(image).let { it.ok to it.message }
+    }
+
     private val checkA78: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
         val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         if (image == null) false to "Could not open the file."
@@ -150,6 +156,11 @@ object Ports {
             filesHint = "your Fire Pro Wrestling 2nd Bout HuCard as a .pce file",
             check = checkPce,
             newCore = { PceCore("Fire Pro Wrestling 2nd Bout") },
+        ),
+        "super-fire-pro-wrestling" to Port(
+            filesHint = "your Super Fire Pro Wrestling Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Super Fire Pro Wrestling") },
         ),
         "sgt-slaughter-s-mat-wars" to Port(
             filesHint = "your Sgt. Slaughter's Mat Wars C64 disk as a .d64 file",

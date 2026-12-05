@@ -17,6 +17,7 @@ embed_text(x86/x86rt.h pg_x86rt_text ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
 embed_text(m68k/m68krt.h pg_m68krt_text ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c)
 embed_text(h6280/h6280rt.h pg_h6280rt_text ${CMAKE_CURRENT_BINARY_DIR}/h6280rt_text.c)
 embed_text(sm83/sm83rt.h pg_sm83rt_text ${CMAKE_CURRENT_BINARY_DIR}/sm83rt_text.c)
+embed_text(w65816/w65rt.h pg_w65rt_text ${CMAKE_CURRENT_BINARY_DIR}/w65rt_text.c)
 
 # TinyCC (LGPL-2.1), built as an in-memory arm64 compiler.
 add_library(tcc STATIC third_party/tinycc/libtcc.c)
@@ -64,6 +65,14 @@ add_library(pocketgen SHARED
     sm83/sm83.c
     recomp/sm83recomp.c
     ${CMAKE_CURRENT_BINARY_DIR}/sm83rt_text.c
+    jni_snes.c
+    board/snes.c
+    board/snes_ppu.c
+    board/snes_dsp.c
+    board/spc700.c
+    w65816/w65.c
+    recomp/w65recomp.c
+    ${CMAKE_CURRENT_BINARY_DIR}/w65rt_text.c
     board/md.c
     board/ym2612.cpp
     third_party/ymfm/ymfm_opn.cpp

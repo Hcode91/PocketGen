@@ -453,6 +453,114 @@ static const tm_menu wwfwfest[] = {
      .hold = 4, .settle = 10},
 };
 
+// ---------------------------------------------------------------------------
+// Super Fire Pro Wrestling (Super Famicom, 1991). The call stack tells the
+// screens apart: $1FF7/$1FF8 30 B6 on the title; $1FF5/$1FF6 0C 9F mode
+// select (cursor $0636), F2 9F single / tag ($0634), 29 A2 the time limit and
+// falls, AD A2 lumberjack match yes / no (both keep the cursor's sprite
+// position in $0496), EB A0 1P / 1P 2P vs COM (the cursor's sprite in $0498); $1FF7/$1FF8 A5 99
+// options ($06A7). $1FFB/$1FFC 8C B8 is a wrestler select, $1FF9 A2 for one
+// wrestler (a 5-wide grid, $0691 = row * 5 + column) and A3 for tag teams; $068D has bit 1
+// clear for 1P's picks and set for 2P's (Exhibition), which are made on the
+// second pad. 2F B9 the match card.
+
+#define SN_R 0x0010
+#define SN_L 0x0020
+#define SN_X 0x0040
+#define SN_A 0x0080
+#define SN_RIGHT 0x0100
+#define SN_LEFT 0x0200
+#define SN_DOWN 0x0400
+#define SN_UP 0x0800
+#define SN_START 0x1000
+#define SN_SELECT 0x2000
+#define SN_Y 0x4000
+#define SN_B 0x8000
+#define SN_PAD2(k) ((uint32_t)(k) << 16)
+#define SFP_STACK(a, x, y) .when = {{a, 0xFF, x, 0}, {a + 1, 0xFF, y, 0}}, .nwhen = 2
+static const tm_item sfp_modes[] = {
+    PICK(24, 36, 124, 60, 0),               // official league (against the computer)
+    PICK(24, 60, 124, 84, 1),               // exhibition match
+    PICK(24, 84, 124, 108, 2),              // elimination
+    PICK(24, 108, 124, 132, 3),             // open league
+    PICK(24, 132, 124, 156, 4),             // wrestling dojo
+    PICK(24, 156, 124, 180, 5),             // PASSWORD
+    PICK(24, 180, 124, 206, 6),             // OPTION
+};
+static const tm_item sfp_stag[] = {
+    PICK(136, 138, 244, 164, 0),            // SINGLE
+    PICK(136, 164, 244, 192, 1),            // TAG
+};
+static const tm_item sfp_players[] = {
+    PICK(136, 138, 244, 164, 0x90),         // 1P vs COM
+    PICK(136, 164, 244, 192, 0xA8),         // 1P 2P vs COM
+};
+static const tm_item sfp_time[] = {
+    {134, 136, 164, 163, 0x8F, -1, SN_RIGHT},   // the minutes: next setting
+    {158, 164, 192, 192, 0xA7, -1, SN_RIGHT},   // the falls: next setting
+    PRESS(164, 136, 248, 163, SN_A),            // the words: go on
+    PRESS(192, 164, 248, 192, SN_A),
+    PRESS(128, 8, 248, 126, SN_A),              // the window above
+};
+static const tm_item sfp_yesno[] = {
+    PICK(138, 166, 184, 198, 0x8F),         // YES
+    PICK(184, 166, 228, 198, 0xB6),         // NO
+};
+#define SFP_FACE(c, r) {8 + 48 * c, 128 + 16 * r, 56 + 48 * c, 144 + 16 * r, c, r, 0, 0}
+static const tm_item sfp_faces[] = {
+    SFP_FACE(0, 0), SFP_FACE(1, 0), SFP_FACE(2, 0), SFP_FACE(3, 0), SFP_FACE(4, 0),
+    SFP_FACE(0, 1), SFP_FACE(1, 1), SFP_FACE(2, 1), SFP_FACE(3, 1), SFP_FACE(4, 1),
+    SFP_FACE(0, 2), SFP_FACE(1, 2), SFP_FACE(2, 2), SFP_FACE(3, 2), SFP_FACE(4, 2),
+    SFP_FACE(0, 3), SFP_FACE(1, 3), SFP_FACE(2, 3), SFP_FACE(3, 3), SFP_FACE(4, 3),
+    SFP_FACE(0, 4),
+};
+static const tm_item sfp_options[] = {
+    {24, 36, 232, 60, 0, -1, SN_RIGHT},     // COM LEVEL
+    {24, 60, 232, 84, 1, -1, SN_RIGHT},     // 1P CONTROL
+    {24, 84, 232, 108, 2, -1, SN_RIGHT},    // 2P CONTROL
+    {24, 108, 232, 132, 3, -1, SN_RIGHT},   // MUSIC TEST
+    {24, 132, 232, 156, 4, -1, SN_RIGHT},   // SOUND VOLUME
+    {24, 156, 232, 182, 5, -1, SN_RIGHT},   // MUSIC VOLUME
+    {24, 186, 232, 212, 6, -1, SN_A},       // EXIT
+};
+// Tag teams: two columns of five, counted down the columns ($0691 = column * 5
+// + row), so the engine's "rows" are the columns here.
+#define SFP_TEAM(c, r) {8 + 120 * c, 128 + 16 * r, 128 + 120 * c, 144 + 16 * r, r, c, 0, 0}
+static const tm_item sfp_teams[] = {
+    SFP_TEAM(0, 0), SFP_TEAM(0, 1), SFP_TEAM(0, 2), SFP_TEAM(0, 3), SFP_TEAM(0, 4),
+    SFP_TEAM(1, 0), SFP_TEAM(1, 1), SFP_TEAM(1, 2), SFP_TEAM(1, 3), SFP_TEAM(1, 4),  // the last is TAG EDIT
+};
+#define SFP_SELECT(top) {0x1FFB, 0xFF, 0x8C, 0}, {0x1FFC, 0xFF, 0xB8, 0}, {0x1FF9, 0xFF, top, 0}
+#define SFP_FACES(who, flag, k) \
+    {.name = who, .when = {SFP_SELECT(0xA2), {0x068D, 0x02, flag, 0}}, .nwhen = 4, \
+     .cursor = 0x0691, .mask = 0xFF, .cols = 5, .cursor2 = TM_NONE, .prev = k(SN_LEFT), .next = k(SN_RIGHT), \
+     .prev2 = k(SN_UP), .next2 = k(SN_DOWN), .confirm = k(SN_A), ITEMS(sfp_faces), .hold = 4, .settle = 24}
+#define SFP_TEAMS(who, flag, k) \
+    {.name = who, .when = {SFP_SELECT(0xA3), {0x068D, 0x02, flag, 0}}, .nwhen = 4, \
+     .cursor = 0x0691, .mask = 0xFF, .cols = 5, .cursor2 = TM_NONE, .prev = k(SN_UP), .next = k(SN_DOWN), \
+     .prev2 = k(SN_LEFT), .next2 = k(SN_RIGHT), .confirm = k(SN_A), ITEMS(sfp_teams), .hold = 4, .settle = 24}
+#define SFP_PAD1(k) (k)
+static const tm_menu sfp[] = {
+    {.name = "title", SFP_STACK(0x1FF7, 0x30, 0xB6), NO_CURSOR, .anywhere = SN_START, .hold = 4},
+    {.name = "mode", SFP_STACK(0x1FF5, 0x0C, 0x9F), .cursor = 0x0636, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = SN_UP, .next = SN_DOWN, .confirm = SN_A, ITEMS(sfp_modes), .hold = 4},
+    {.name = "single / tag", SFP_STACK(0x1FF5, 0xF2, 0x9F), .cursor = 0x0634, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = SN_UP, .next = SN_DOWN, .confirm = SN_A, ITEMS(sfp_stag), .hold = 4},
+    {.name = "players", SFP_STACK(0x1FF5, 0xEB, 0xA0), .cursor = 0x0498, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = SN_UP, .next = SN_DOWN, .confirm = SN_A, ITEMS(sfp_players), .hold = 4},
+    {.name = "time limit", SFP_STACK(0x1FF5, 0x29, 0xA2), .cursor = 0x0496, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = SN_UP, .next = SN_DOWN, ITEMS(sfp_time), .anywhere = SN_A, .hold = 4},
+    {.name = "lumberjack", SFP_STACK(0x1FF5, 0xAD, 0xA2), .cursor = 0x0496, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = SN_LEFT, .next = SN_RIGHT, .confirm = SN_A, ITEMS(sfp_yesno), .hold = 4},
+    {.name = "options", SFP_STACK(0x1FF7, 0xA5, 0x99), .cursor = 0x06A7, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = SN_UP, .next = SN_DOWN, ITEMS(sfp_options), .hold = 4},
+    SFP_FACES("1P wrestler", 0, SFP_PAD1),
+    SFP_FACES("2P wrestler", 2, SN_PAD2),
+    SFP_TEAMS("1P tag team", 0, SFP_PAD1),
+    SFP_TEAMS("2P tag team", 2, SN_PAD2),
+    {.name = "match card", SFP_STACK(0x1FFB, 0x2F, 0xB9), NO_CURSOR, .anywhere = SN_A, .hold = 4},
+};
+
 #define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
 
 const tm_game tm_games[] = {
@@ -475,5 +583,6 @@ const tm_game tm_games[] = {
     GAME("nes-138862c5", wmc),
     GAME("md-13795dca", cutie),
     GAME("gb-5e4a61d3", hal),
+    GAME("snes-db71bf4a", sfp),
 };
 const int tm_game_count = sizeof tm_games / sizeof tm_games[0];
