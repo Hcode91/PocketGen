@@ -87,7 +87,7 @@ Challenge (game type, captain, team size, team-mate), HAL Wrestling (players, mo
 Cutie Suzuki (mode, the wrestler ring, match card), WrestleFest (coin, start, game, wrestlers),
 Fire Pro 2nd Bout (modes, both wrestler picks, rules, match card) and Super Fire Pro Wrestling
 (mode, single / tag, players, time and falls, lumberjack match, options, the wrestler and tag-team
-grids for 1P and 2P, match card). Appoooh has none yet.
+grids for 1P and 2P, match card) and Appoooh (coin, start, wrestlers).
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
 `PEEK`, `DUMP`) and was used to find each game's menu bytes.

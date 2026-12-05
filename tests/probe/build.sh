@@ -25,3 +25,5 @@ cc $F -DB_WF -o build/probe-wf probe.c ../wwfwfest/load.c $T $C/board/wwfwfest.c
   $C/z80/z80.c $C/recomp/z80recomp.c stub_native.c build/ym2151.o build/ymfm_opm.o -lm -lstdc++
 cc $F -DB_SNES -o build/probe-snes probe.c $T $C/board/snes.c $C/board/snes_ppu.c $C/board/snes_dsp.c $C/board/spc700.c $C/w65816/w65.c \
   $C/recomp/w65recomp.c stub_native.c -lm
+cc $F -DB_APP -o build/probe-app probe.c app_load.c $T $C/board/appoooh.c $C/board/sn76489.c $C/board/msm5205.c $C/z80/z80.c \
+  $C/recomp/z80recomp.c stub_native.c -lm

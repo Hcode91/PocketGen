@@ -79,6 +79,14 @@ static uint32_t LO = 0xC000, HI = 0x10000;
 static board *open_game(uint8_t *d, int n) { const char *e; board *b = gb_create(d, n, &e); if (b) gb_reset(b); else puts(e); return b; }
 static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { gb_set_inputs(b, in); return gb_run_frame(b, px, au); }
 static uint8_t peek(void *b, uint32_t a) { return gb_peek((board *)b, a); }
+#elif defined(B_APP)
+#include "../../app/src/main/cpp/board/appoooh.h"
+typedef appoooh board; enum { W = APPOOOH_W, H = APPOOOH_H, MAXS = APPOOOH_SAMPLES_PER_FRAME };
+static uint32_t LO = 0xE000, HI = 0x10000;
+board *app_load(const char *dir);  // app_load.c
+static board *open_game(uint8_t *d, int n) { (void)n; board *b = app_load((const char *)d); if (b) appoooh_reset(b); return b; }
+static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { appoooh_set_inputs(b, in); appoooh_run_frame(b, px, au); return APPOOOH_SAMPLES_PER_FRAME; }
+static uint8_t peek(void *b, uint32_t a) { return appoooh_peek((board *)b, a); }
 #elif defined(B_SNES)
 #include "../../app/src/main/cpp/board/snes.h"
 typedef snes board; enum { W = SNES_W, H = SNES_H, MAXS = SNES_MAX_SAMPLES };
@@ -95,7 +103,7 @@ int main(int argc, char **argv) {
     if (argc < 4) return 2;
     static uint8_t img[1 << 23];
     int n = 0;
-#if defined(B_WWF) || defined(B_WF)
+#if defined(B_WWF) || defined(B_WF) || defined(B_APP)
     snprintf((char *)img, sizeof img, "%s", argv[1]);
 #else
     FILE *f = fopen(argv[1], "rb");

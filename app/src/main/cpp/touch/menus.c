@@ -454,6 +454,33 @@ static const tm_menu wwfwfest[] = {
 };
 
 // ---------------------------------------------------------------------------
+// Appoooh (arcade, 1984). $E390 says where the game is: 00 attract, B1 waiting
+// for START with credits in, B2 the wrestler select, B3 / B4 the introduction
+// and the match. The select has eight wrestlers in two columns of four;
+// $E272 counts down the columns (column * 4 + row) and button 1 picks.
+
+#define APP_UP 0x001
+#define APP_RIGHT 0x002
+#define APP_DOWN 0x004
+#define APP_LEFT 0x008
+#define APP_B1 0x010
+#define APP_COIN 0x080
+#define APP_START1 0x100
+#define APP_FACE(c, r) {6 + 72 * c, 20 + 40 * r, 76 + 72 * c, 60 + 40 * r, r, c, 0, 0}
+static const tm_item app_faces[] = {
+    APP_FACE(0, 0), APP_FACE(0, 1), APP_FACE(0, 2), APP_FACE(0, 3),
+    APP_FACE(1, 0), APP_FACE(1, 1), APP_FACE(1, 2), APP_FACE(1, 3),
+};
+static const tm_menu appoooh[] = {
+    {.name = "insert coin", WHEN1(0xE390, 0x00), NO_CURSOR, .anywhere = APP_COIN, .hold = 6},
+    {.name = "start", WHEN1(0xE390, 0xB1), NO_CURSOR, .anywhere = APP_START1, .hold = 6},
+    // the engine's rows are the columns here
+    {.name = "wrestlers", WHEN1(0xE390, 0xB2), .cursor = 0xE272, .mask = 0xFF, .cols = 4, .cursor2 = TM_NONE,
+     .prev = APP_UP, .next = APP_DOWN, .prev2 = APP_LEFT, .next2 = APP_RIGHT, .confirm = APP_B1, ITEMS(app_faces),
+     .hold = 4},
+};
+
+// ---------------------------------------------------------------------------
 // Super Fire Pro Wrestling (Super Famicom, 1991). The call stack tells the
 // screens apart: $1FF7/$1FF8 30 B6 on the title; $1FF5/$1FF6 0C 9F mode
 // select (cursor $0636), F2 9F single / tag ($0634), 29 A2 the time limit and
@@ -584,5 +611,6 @@ const tm_game tm_games[] = {
     GAME("md-13795dca", cutie),
     GAME("gb-5e4a61d3", hal),
     GAME("snes-db71bf4a", sfp),
+    GAME("appoooh", appoooh),
 };
 const int tm_game_count = sizeof tm_games / sizeof tm_games[0];
