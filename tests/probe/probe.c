@@ -57,6 +57,13 @@ board *wwf_load(const char *dir);  // wwf_load.c
 static board *open_game(uint8_t *d, int n) { (void)n; board *b = wwf_load((const char *)d); if (b) wwfsstar_reset(b); return b; }
 static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { wwfsstar_set_inputs(b, in); return wwfsstar_run_frame(b, px, au); }
 static uint8_t peek(void *b, uint32_t a) { return wwfsstar_peek((board *)b, a); }
+#elif defined(B_MD)
+#include "../../app/src/main/cpp/board/md.h"
+typedef md board; enum { W = MD_W, H = MD_H, MAXS = MD_MAX_SAMPLES };
+static uint32_t LO = 0xFF0000, HI = 0x1000000;
+static board *open_game(uint8_t *d, int n) { const char *e; board *b = md_create(d, n, &e); if (b) md_reset(b); else puts(e); return b; }
+static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { md_set_pads(b, in, 0); return md_run_frame(b, px, au); }
+static uint8_t peek(void *b, uint32_t a) { return md_peek((board *)b, a); }
 #endif
 
 typedef struct { int f; uint32_t keys; } step;
@@ -64,7 +71,7 @@ typedef struct { int f, x, y; } tap;
 
 int main(int argc, char **argv) {
     if (argc < 4) return 2;
-    static uint8_t img[1 << 20];
+    static uint8_t img[1 << 23];
     int n = 0;
 #ifdef B_WWF
     snprintf((char *)img, sizeof img, "%s", argv[1]);

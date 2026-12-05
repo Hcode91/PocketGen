@@ -16,3 +16,7 @@ c++ -O2 -std=c++14 -w -c $C/board/ym2151.cpp -o build/ym2151.o
 c++ -O2 -std=c++14 -w -c $C/third_party/ymfm/ymfm_opm.cpp -o build/ymfm_opm.o
 cc $F -DB_WWF -o build/probe-wwf probe.c wwf_load.c $T $C/board/wwfsstar.c $C/board/okim6295.c $C/m68k/m68k.c $C/recomp/m68krecomp.c \
   $C/z80/z80.c $C/recomp/z80recomp.c stub_native.c build/ym2151.o build/ymfm_opm.o -lm -lstdc++
+for f in ymfm_opn ymfm_adpcm ymfm_ssg; do [ build/$f.o -nt $C/third_party/ymfm/$f.cpp ] || c++ -O2 -std=c++14 -w -c $C/third_party/ymfm/$f.cpp -o build/$f.o; done
+c++ -O2 -std=c++14 -w -c $C/board/ym2612.cpp -o build/ym2612.o
+cc $F -DB_MD -o build/probe-md probe.c $T $C/board/md.c $C/board/sn76489.c $C/m68k/m68k.c $C/recomp/m68krecomp.c $C/z80/z80.c \
+  stub_native.c build/ym2612.o build/ymfm_opn.o build/ymfm_adpcm.o build/ymfm_ssg.o -lm -lstdc++

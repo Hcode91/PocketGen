@@ -55,6 +55,12 @@ add_library(pocketgen SHARED
     third_party/ymfm/ymfm_opm.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c
     jni_pce.c
+    jni_md.c
+    board/md.c
+    board/ym2612.cpp
+    third_party/ymfm/ymfm_opn.cpp
+    third_party/ymfm/ymfm_adpcm.cpp
+    third_party/ymfm/ymfm_ssg.cpp
     jni_c64.c
     touch/tapmenu.c
     touch/menus.c
@@ -67,5 +73,6 @@ add_library(pocketgen SHARED
     ${CMAKE_CURRENT_BINARY_DIR}/m6502rt_text.c
     ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
 target_compile_options(pocketgen PRIVATE -O2 -Wall)
-set_source_files_properties(third_party/ymfm/ymfm_opm.cpp PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties(third_party/ymfm/ymfm_opm.cpp third_party/ymfm/ymfm_opn.cpp
+    third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp PROPERTIES COMPILE_OPTIONS "-w")
 target_link_libraries(pocketgen tcc log m)

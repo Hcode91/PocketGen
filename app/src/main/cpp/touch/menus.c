@@ -317,6 +317,40 @@ static const tm_menu wmc[] = {
      ITEMS(wmc_mate)},
 };
 
+// ---------------------------------------------------------------------------
+// Cutie Suzuki no Ringside Angel (Mega Drive, 1990). $FF8862 is the screen:
+// 0A title, 06 mode select (cursor $FFE764), 00 wrestler select, 0E the
+// match card. The wrestler select is a ring of faces with the middle one
+// chosen: RIGHT brings the left face to the middle, A picks, A again confirms.
+
+#define MD_UP 0x01
+#define MD_DOWN 0x02
+#define MD_LEFT 0x04
+#define MD_RIGHT 0x08
+#define MD_B 0x10
+#define MD_C 0x20
+#define MD_A 0x40
+#define MD_START 0x80
+static const tm_item cutie_modes[] = {
+    PICK(200, 117, 310, 132, 0),            // 1PLAYER
+    PICK(200, 133, 310, 148, 1),            // 2PLAYER
+    PICK(200, 149, 310, 164, 2),            // BATTLES
+    PICK(200, 165, 310, 180, 3),            // WATCH
+};
+static const tm_item cutie_faces[] = {
+    PRESS(52, 20, 124, 90, MD_RIGHT),       // the face on the left
+    PRESS(124, 20, 196, 90, MD_A),          // the middle face: pick
+    PRESS(196, 20, 268, 90, MD_LEFT),       // the face on the right
+    PRESS(120, 140, 200, 210, MD_A),        // the 1P box: pick / confirm
+};
+static const tm_menu cutie[] = {
+    {.name = "title", WHEN1(0xFF8862, 0x0A), NO_CURSOR, .anywhere = MD_START, .hold = 4},
+    {.name = "mode", WHEN1(0xFF8862, 0x06), .cursor = 0xFFE764, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = MD_UP, .next = MD_DOWN, .confirm = MD_START, ITEMS(cutie_modes), .hold = 4, .settle = 20},
+    {.name = "wrestlers", WHEN1(0xFF8862, 0x00), NO_CURSOR, ITEMS(cutie_faces), .hold = 4},
+    {.name = "match card", WHEN1(0xFF8862, 0x0E), NO_CURSOR, .anywhere = MD_START, .hold = 4},
+};
+
 #define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
 
 const tm_game tm_games[] = {
@@ -332,5 +366,6 @@ const tm_game tm_games[] = {
     GAME("nes-0a1bcd91", superstar),
     GAME("nes-44bb1665", wcw),
     GAME("nes-138862c5", wmc),
+    GAME("md-13795dca", cutie),
 };
 const int tm_game_count = sizeof tm_games / sizeof tm_games[0];

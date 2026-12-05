@@ -59,6 +59,12 @@ object Ports {
         else C64Native.inspect(image).let { it.ok to it.message }
     }
 
+    private val checkMd: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else MdNative.inspect(image).let { it.ok to it.message }
+    }
+
     private val checkA78: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
         val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         if (image == null) false to "Could not open the file."
@@ -97,6 +103,11 @@ object Ports {
             filesHint = "your WWF WrestleMania Challenge NES cartridge as a .nes file",
             check = checkNes,
             newCore = { NesCore("WWF WrestleMania Challenge") },
+        ),
+        "cutie-suzuki-no-ringside-angel" to Port(
+            filesHint = "your Cutie Suzuki no Ringside Angel Mega Drive cartridge (.md, .bin, .gen or .smd)",
+            check = checkMd,
+            newCore = { MdCore("Cutie Suzuki no Ringside Angel") },
         ),
         "superstar-pro-wrestling" to Port(
             filesHint = "your Superstar Pro Wrestling NES/Famicom cartridge as a .nes file",
