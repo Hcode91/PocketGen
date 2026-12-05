@@ -57,6 +57,8 @@ add_library(pocketgen SHARED
     ${CMAKE_CURRENT_BINARY_DIR}/m68krt_text.c
     jni_pce.c
     jni_md.c
+    jni_wwfwfest.c
+    board/wwfwfest.c
     jni_gb.c
     board/gb.c
     sm83/sm83.c

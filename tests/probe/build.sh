@@ -21,3 +21,5 @@ c++ -O2 -std=c++14 -w -c $C/board/ym2612.cpp -o build/ym2612.o
 cc $F -DB_MD -o build/probe-md probe.c $T $C/board/md.c $C/board/sn76489.c $C/m68k/m68k.c $C/recomp/m68krecomp.c $C/z80/z80.c \
   stub_native.c build/ym2612.o build/ymfm_opn.o build/ymfm_adpcm.o build/ymfm_ssg.o -lm -lstdc++
 cc $F -DB_GB -o build/probe-gb probe.c $T $C/board/gb.c $C/sm83/sm83.c $C/recomp/sm83recomp.c stub_native.c -lm
+cc $F -DB_WF -o build/probe-wf probe.c ../wwfwfest/load.c $T $C/board/wwfwfest.c $C/board/okim6295.c $C/m68k/m68k.c $C/recomp/m68krecomp.c \
+  $C/z80/z80.c $C/recomp/z80recomp.c stub_native.c build/ym2151.o build/ymfm_opm.o -lm -lstdc++

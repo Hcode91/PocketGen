@@ -126,6 +126,7 @@ uint32_t tm_frame(void *board) {
                 e->target2 = it->value2;
                 if (m->scroll_wrap && it->value2 >= 0)
                     e->target2 = (it->value2 + e->peek(e->board, m->scroll)) % m->scroll_wrap;
+                if (m->scroll_cols) e->target = it->value + e->peek(e->board, m->scroll);
                 if (it->bits && m->cursor != TM_NONE) {
                     int cur = e->peek(e->board, m->cursor) & m->mask;
                     e->target = (cur & ~it->bits) | (it->value & it->bits);

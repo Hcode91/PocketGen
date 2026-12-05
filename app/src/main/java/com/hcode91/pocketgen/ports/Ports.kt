@@ -89,6 +89,12 @@ object Ports {
             check = checkRomSets(WwfSuperstarsNative.sets),
             newCore = { WwfSuperstarsCore() },
         ),
+        "wwf-wrestlefest" to Port(
+            filesHint = "your WWF WrestleFest arcade ROM set as a zip (MAME set \"wwfwfest\", or the US " +
+                "\"wwfwfestu\" / \"wwfwfestu1\" or Japanese \"wwfwfestj\")",
+            check = checkRomSets(WwfWrestleFestNative.sets),
+            newCore = { WwfWrestleFestCore() },
+        ),
         "m-u-s-c-l-e-tag-team-match" to Port(
             filesHint = "your M.U.S.C.L.E. cartridge as a .nes file (the US release or the Japanese " +
                 "Kinnikuman: Muscle Tag Match both work)",

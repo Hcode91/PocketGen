@@ -57,6 +57,14 @@ board *wwf_load(const char *dir);  // wwf_load.c
 static board *open_game(uint8_t *d, int n) { (void)n; board *b = wwf_load((const char *)d); if (b) wwfsstar_reset(b); return b; }
 static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { wwfsstar_set_inputs(b, in); return wwfsstar_run_frame(b, px, au); }
 static uint8_t peek(void *b, uint32_t a) { return wwfsstar_peek((board *)b, a); }
+#elif defined(B_WF)
+#include "../../app/src/main/cpp/board/wwfwfest.h"
+typedef wwfwfest board; enum { W = WF_W, H = WF_H, MAXS = WF_MAX_SAMPLES };
+static uint32_t LO = 0x1C0000, HI = 0x1C4000;
+board *wf_load(const char *dir);  // ../wwfwfest/load.c
+static board *open_game(uint8_t *d, int n) { (void)n; board *b = wf_load((const char *)d); if (b) wwfwfest_reset(b); return b; }
+static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { wwfwfest_set_inputs(b, in); return wwfwfest_run_frame(b, px, au); }
+static uint8_t peek(void *b, uint32_t a) { return wwfwfest_peek((board *)b, a); }
 #elif defined(B_MD)
 #include "../../app/src/main/cpp/board/md.h"
 typedef md board; enum { W = MD_W, H = MD_H, MAXS = MD_MAX_SAMPLES };
@@ -80,7 +88,7 @@ int main(int argc, char **argv) {
     if (argc < 4) return 2;
     static uint8_t img[1 << 23];
     int n = 0;
-#ifdef B_WWF
+#if defined(B_WWF) || defined(B_WF)
     snprintf((char *)img, sizeof img, "%s", argv[1]);
 #else
     FILE *f = fopen(argv[1], "rb");

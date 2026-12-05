@@ -419,6 +419,40 @@ static const tm_menu fp2[] = {
     {.name = "match card", WHEN1(0x3B3, 0x08), NO_CURSOR, .anywhere = PCE_RUN, .hold = 4},
 };
 
+// ---------------------------------------------------------------------------
+// WWF WrestleFest (arcade, 1991). $1C1705: 00 attract, 30 with credits, 60 game
+// and player select ($1C0598 00 / FF tells them apart), 08 in the ring. Game
+// select: $1C0161 is 1 on Royal Rumble, 0 on Saturday Night's Main Event.
+// Player select: five columns of wrestlers in two rows, three on screen;
+// $1C05D3 is row * 5 + column and $1C015E the column on the left.
+
+#define WF_UP 0x001
+#define WF_DOWN 0x002
+#define WF_LEFT 0x004
+#define WF_RIGHT 0x008
+#define WF_B1 0x010
+#define WF_START 0x040
+#define WF_COIN 0x200
+static const tm_item wf_games[] = {
+    PICK(10, 50, 150, 220, 1),              // Royal Rumble
+    PICK(170, 50, 310, 220, 0),             // Saturday Night's Main Event
+};
+#define WF_FACE(c, r) {28 + 96 * c, 36 + 97 * r, 118 + 96 * c, 128 + 97 * r, c, r, 0, 0}
+static const tm_item wf_faces[] = {
+    WF_FACE(0, 0), WF_FACE(1, 0), WF_FACE(2, 0), WF_FACE(0, 1), WF_FACE(1, 1), WF_FACE(2, 1),
+};
+static const tm_menu wwfwfest[] = {
+    {.name = "insert coin", WHEN1(0x1C1705, 0x00), NO_CURSOR, .anywhere = WF_COIN, .hold = 6},
+    {.name = "start", WHEN1(0x1C1705, 0x30), NO_CURSOR, .anywhere = WF_START, .hold = 6},
+    {.name = "game", .when = {{0x1C1705, 0xFF, 0x60, 0}, {0x1C0598, 0xFF, 0x00, 0}}, .nwhen = 2,
+     .cursor = 0x1C0161, .mask = 0xFF, .cursor2 = TM_NONE, .prev = WF_RIGHT, .next = WF_LEFT, .confirm = WF_B1,
+     ITEMS(wf_games), .hold = 4},
+    {.name = "wrestlers", .when = {{0x1C1705, 0xFF, 0x60, 0}, {0x1C0598, 0xFF, 0xFF, 0}}, .nwhen = 2,
+     .cursor = 0x1C05D3, .mask = 0xFF, .cols = 5, .cursor2 = TM_NONE, .scroll = 0x1C015E, .scroll_cols = 1,
+     .prev = WF_LEFT, .next = WF_RIGHT, .prev2 = WF_UP, .next2 = WF_DOWN, .confirm = WF_B1, ITEMS(wf_faces),
+     .hold = 4, .settle = 10},
+};
+
 #define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
 
 const tm_game tm_games[] = {
@@ -431,6 +465,10 @@ const tm_game tm_games[] = {
     GAME("wwfsstarb", wwfsstar),
     GAME("pce-90ed6575", fpct),
     GAME("pce-e88987bb", fp2),
+    GAME("wwfwfest", wwfwfest),
+    GAME("wwfwfestu", wwfwfest),
+    GAME("wwfwfestu1", wwfwfest),
+    GAME("wwfwfestj", wwfwfest),
     GAME("c64-a51949f2", matwars),
     GAME("nes-0a1bcd91", superstar),
     GAME("nes-44bb1665", wcw),
