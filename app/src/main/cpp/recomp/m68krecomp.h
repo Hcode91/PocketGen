@@ -20,6 +20,9 @@ typedef struct {
     const uint32_t *entries;
     int entry_count;
     int check_every_instruction;
+    // Code in RAM: each instruction first checks z->dirtymap for its bytes
+    // and hands a changed one to pg_fallback (the interpreter).
+    int guard;
 } pg_m68k_config;
 
 int pg_m68k_recompile(const pg_m68k_config *cfg, pg_recomp_result *out);

@@ -81,9 +81,10 @@ add_library(pocketgen SHARED
     third_party/ymfm/ymfm_adpcm.cpp
     third_party/ymfm/ymfm_ssg.cpp
     jni_c64.c
+    jni_amiga.c
     touch/tapmenu.c
     touch/menus.c
-    board/c64.c
+    board/c64.c board/amiga.c
     h6280/h6280.c
     recomp/h6280recomp.c
     board/pce.c

@@ -1019,6 +1019,16 @@ static const tm_menu swm[] = {
      .next2 = SN_DOWN, .confirm = SN_A, ITEMS(swm_faces), .hold = 4, .settle = 10},
 };
 
+// American Tag-Team Wrestling (Amiga). The byte at 68D15 says which screen
+// is up: 0 the title (once the game is in: its code word 3039 at 67582),
+// 1 the card before each match, 2 and 3 a match. Both only want fire.
+#define AMIGA_FIRE 0x10
+static const tm_menu attw[] = {
+    {.name = "title", .when = {{0x68D15, 0xFF, 0x00, 0}, {0x67582, 0xFF, 0x30, 0}, {0x67583, 0xFF, 0x39, 0}}, .nwhen = 3,
+     NO_CURSOR, .anywhere = AMIGA_FIRE, .hold = 6},
+    {.name = "card", WHEN1(0x68D15, 0x01), NO_CURSOR, .anywhere = AMIGA_FIRE, .hold = 6},
+};
+
 #define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
 
 const tm_game tm_games[] = {
@@ -1051,6 +1061,8 @@ const tm_game tm_games[] = {
     GAME("dos-6437810e", wm91),
     GAME("dos-94a19995", ert),
     GAME("snes-8fac5efd", sfp2),
+    GAME("amiga-f3aee190", attw),
+    GAME("amiga-724dab4c", attw),
     GAME("pce-534e8808", fp3),
     GAME("nes-449e6557", scc),
     GAME("snes-5c869ca5", kdc),

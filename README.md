@@ -98,6 +98,15 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   masked to five bits, PUSH SP, the flags' top bits reading 0, INT 6 for undefined opcodes, SMSW),
   which the game's protection decryption depends on. DOS now does EXEC (WWF.COM starts WWF.EXE),
   with the child's environment and program path.
+- American Tag-Team Wrestling (1992 Amiga version). Add the disk as an .adf file. A new Amiga 500
+  board (`board/amiga.c`, PAL): the 68000 from the Mega Drive port; the OCS chips (copper,
+  bitplanes with dual playfield, HAM and half-brite, sprites, the blitter with its line and fill
+  modes, Paula's four voices and interrupts); both CIAs (timers, time of day, keyboard); and a
+  floppy drive that turns the .adf's sectors into MFM tracks for the game's own trackloader. There is
+  no Kickstart ROM: the boot block runs with a small stand-in for the Exec and trackdisk calls a
+  boot block makes. The game loads its code from disk, so it is recompiled as it arrives: each
+  translated instruction checks that its bytes are unchanged (the 68000 recompiler's new `guard`
+  option), and new code is compiled in while playing, as on DOS.
 
 ## Tap-to-pick menus
 
@@ -123,7 +132,8 @@ Cage Challenge (every GAME SELECTION page, wrestlers, the announcer), Fire Pro W
 field of the settings screen, both wrestler picks, match card) and Super Fire Pro Wrestling 2 (mode
 grid, match type, exhibition rules, wrestlers, match card), WrestleMania on DOS (the intro, menu,
 the three wrestlers' bios, the TV before a match and its replies) and European Rampage Tour (menu,
-controls, both team picks, the event centre). A tap that lands while a game flickers
+controls, both team picks, the event centre) and American Tag-Team Wrestling (the title and the
+card before each match). A tap that lands while a game flickers
 between screens waits up to half a second for the menu to come back.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
@@ -183,6 +193,9 @@ Each game APK contains the user's own game file, so it is for their own devices 
 - `tests/dos`: plays a zipped-and-unpacked DOS game headless, native vs interpreter (`KEYS=` key
   scripts, `SPEED=`, `CPU286=`, `DYN=` for dynamic code); `dprobe` runs one on the interpreter with
   keys, taps and menus, snapshots, memory dumps, the services it calls and an instruction trace.
+- `tests/amiga`: `aprobe` boots an .adf headless (`DYN=` recompiled, `INPUTS=`, `TAPS=` and
+  `MENUS=`, snapshots, chip RAM dumps, `WATCH=` a byte, frame hashes to compare against the
+  interpreter, the boot environment's log and an instruction trace).
 - `tests/md`, `tests/gb`, `tests/wwfwfest`, `tests/snes`: the same frame-by-frame native vs
   interpreter runs for the Mega Drive, Game Boy, WrestleFest and Super Nintendo boards
   (these, `tests/nes` and `tests/pce` take `SCRIPT=` key scripts and `LEARNED=` entry points; the

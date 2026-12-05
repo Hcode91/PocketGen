@@ -43,6 +43,12 @@ typedef struct m68k {
     uint8_t addr_error;       // an odd word/long access happened (not modelled: flagged)
     uint8_t nmi_edge;         // level 7 seen
     uint32_t op_pc;           // address of the instruction being run
+    // Boards with code in RAM: the bytes recompiled code was made from are
+    // watched by the board; a changed one is marked in dirtymap and that
+    // instruction goes back to the interpreter.
+    uint8_t codemap_on;
+    uint8_t *dirtymap;
+    unsigned long dirty_count;
 } m68k;
 
 // --- memory -----------------------------------------------------------------

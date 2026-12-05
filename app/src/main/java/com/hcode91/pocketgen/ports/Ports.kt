@@ -53,6 +53,12 @@ object Ports {
         else PceNative.inspect(image).let { it.ok to it.message }
     }
 
+    private val checkAmiga: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else AmigaNative.inspect(image).let { it.ok to it.message }
+    }
+
     private val checkC64: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
         val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         if (image == null) false to "Could not open the file."
@@ -239,6 +245,11 @@ object Ports {
             newCore = { DosCore("WWF European Rampage Tour", "WWF.COM", europeanRampage) },
             folders = true,
             packFolder = { ctx, uri, out -> DosNative.zipFolder(ctx, uri, "WWF.COM", out) },
+        ),
+        "american-tag-team-wrestling" to Port(
+            filesHint = "your American Tag-Team Wrestling Amiga disk as an .adf file",
+            check = checkAmiga,
+            newCore = { AmigaCore("American Tag-Team Wrestling") },
         ),
     )
 

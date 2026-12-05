@@ -224,6 +224,11 @@ int pg_m68k_recompile(const pg_m68k_config *cfg, pg_recomp_result *out) {
         decode(cfg, order[i], &in);
         sb_printf(&s, "  L_%06X:\n", (unsigned)in.pc);
         if (cfg->check_every_instruction) sb_printf(&s, "    if (z->cyc >= until) { z->pc = 0x%XU; return; }\n", (unsigned)in.pc);
+        if (cfg->guard) {
+            unsigned len = (unsigned)((in.next - in.pc) & 0xFFFFFF);
+            sb_printf(&s, "    if ((*(const uint32_t *)(z->dirtymap + 0x%X) >> %u) & 0x%XU) { z->pc = 0x%XU; pg_fallback(z); continue; }\n",
+                      (unsigned)(in.pc >> 3), (unsigned)(in.pc & 7), (unsigned)((1u << len) - 1), (unsigned)in.pc);
+        }
         sb_printf(&s, "    z->pc = 0x%XU; z->cyc += %d;\n    { ", (unsigned)in.next, in.h->cyc);
         emit_body(&s, &in);
         sb_put(&s, " }\n    ");
