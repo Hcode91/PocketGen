@@ -388,6 +388,37 @@ static const tm_menu hal[] = {
     {.name = "introduction", HAL_SCREEN(0x10, 0x2A), NO_CURSOR, .anywhere = GB_A, .hold = 4},
 };
 
+// ---------------------------------------------------------------------------
+// Fire Pro Wrestling 2nd Bout (PC Engine, 1991). $3B3 is the screen: 01 title
+// (cursor $3C9), 03 single / tag (cursor $3C9), 04 players (one pad: stays on
+// 1P VS COM), 07 wrestler select, 0B match rules. The wrestler grid works as
+// in Combination Tag: $BC is team * 2 + row, $15 the team on the left, eight
+// teams. The same grid then picks the opponent ($B4 goes from 0 to 1),
+// with its cursor in $BD. The rules screen goes on with I, 08 the match card
+// with RUN.
+
+static const tm_item fp2_modes[] = {
+    PICK(40, 121, 240, 135, 0),             // EXCITE SERIES
+    PICK(40, 137, 240, 151, 1),             // WORLD CHAMPION SERIES
+    PICK(40, 153, 240, 167, 2),             // SUPER TOURNAMENT
+    PICK(40, 169, 240, 183, 3),             // ELIMINATION MATCH
+};
+static const tm_menu fp2[] = {
+    {.name = "title", WHEN1(0x3B3, 0x01), .cursor = 0x3C9, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = PCE_UP, .next = PCE_DOWN, .confirm = PCE_RUN, ITEMS(fp2_modes), .anywhere = PCE_RUN, .hold = 4},
+    {.name = "match type", WHEN1(0x3B3, 0x03), .cursor = 0x3C9, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = PCE_UP, .next = PCE_DOWN, .confirm = PCE_RUN, ITEMS(fpct_players), .hold = 4},
+    {.name = "players", WHEN1(0x3B3, 0x04), NO_CURSOR, .anywhere = PCE_RUN, .hold = 4},
+#define FP2_PICK(who, flag, cur, nudge) \
+    {.name = who, .when = {{0x3B3, 0xFF, 0x07, 0}, {0xB4, 0xFF, flag, 0}}, .nwhen = 2, .cursor = cur, .mask = 0xFF, \
+     .cols = 2, .cursor2 = TM_NONE, .scroll = 0x15, .scroll_wrap = 8, .prev = PCE_UP, .next = PCE_DOWN, \
+     .prev2 = PCE_LEFT, .next2 = PCE_RIGHT, .confirm = PCE_I, ITEMS(fpct_faces), .hold = 4, .settle = 50, .prime = nudge}
+    FP2_PICK("your wrestler", 0, 0xBC, 0),
+    FP2_PICK("opponent", 1, 0xBD, PCE_RIGHT),  // $BD is only set once the opponent's cursor has moved
+    {.name = "rules", WHEN1(0x3B3, 0x0B), NO_CURSOR, .anywhere = PCE_I, .hold = 4},  // one tap per setting
+    {.name = "match card", WHEN1(0x3B3, 0x08), NO_CURSOR, .anywhere = PCE_RUN, .hold = 4},
+};
+
 #define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
 
 const tm_game tm_games[] = {
@@ -399,6 +430,7 @@ const tm_game tm_games[] = {
     GAME("wwfsstar", wwfsstar),
     GAME("wwfsstarb", wwfsstar),
     GAME("pce-90ed6575", fpct),
+    GAME("pce-e88987bb", fp2),
     GAME("c64-a51949f2", matwars),
     GAME("nes-0a1bcd91", superstar),
     GAME("nes-44bb1665", wcw),

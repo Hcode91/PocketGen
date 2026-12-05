@@ -130,6 +130,7 @@ uint32_t tm_frame(void *board) {
                     int cur = e->peek(e->board, m->cursor) & m->mask;
                     e->target = (cur & ~it->bits) | (it->value & it->bits);
                 }
+                if (m->prime) (void)hold(e, m->prime, DECIDE);
             }
             else if (it || m->anywhere) { e->item = NULL; e->keys = it ? it->keys : m->anywhere; e->state = DECIDE; }
         }

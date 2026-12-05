@@ -140,6 +140,11 @@ object Ports {
             check = checkPce,
             newCore = { PceCore("Fire Pro Wrestling Combination Tag") },
         ),
+        "fire-pro-wrestling-2nd-bout" to Port(
+            filesHint = "your Fire Pro Wrestling 2nd Bout HuCard as a .pce file",
+            check = checkPce,
+            newCore = { PceCore("Fire Pro Wrestling 2nd Bout") },
+        ),
         "sgt-slaughter-s-mat-wars" to Port(
             filesHint = "your Sgt. Slaughter's Mat Wars C64 disk as a .d64 file",
             check = checkC64,

@@ -754,7 +754,8 @@ static void run_cpu(pce *p, unsigned long until) {
         ((h6280_run_fn)p->native.run)(z, until);
     } else {
         while (z->cyc < until) {
-            if (h6280_irq_ready(z)) h6280_take_irq(z);
+            // as the native dispatcher: the slice can end right after an interrupt is taken
+            if (h6280_irq_ready(z)) { h6280_take_irq(z); continue; }
             h6280_exec(z);
         }
     }
