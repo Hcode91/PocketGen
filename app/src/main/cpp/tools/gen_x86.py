@@ -213,6 +213,51 @@ GROUPS = [0x80, 0x81, 0x82, 0x83, 0xD0, 0xD1, 0xD2, 0xD3, 0xF6, 0xF7, 0xFE, 0xFF
 PREFIXES = [0x26, 0x2E, 0x36, 0x3E, 0xF0, 0xF1, 0xF2, 0xF3]
 
 # ---------------------------------------------------------------------------
+# 80286 real mode: the 8088 set with the 186 additions in place of the
+# aliases, PUSH SP pushing the old SP, shift counts masked to 5 bits and
+# INT 6 for undefined opcodes. 0F (two-byte opcodes) is decoded by hand in
+# the interpreter and left to it by the recompiler.
+
+OPS286 = dict(OPS)
+GRP286 = dict(GRP)
+GROUPS286 = GROUPS + [0xC0, 0xC1]
+
+
+def op286(code, name, body, modrm=False, imm='', flow='seq', cyc=3, mcyc=None):
+    d = dict(name=name, body=body, modrm=modrm, imm=imm, flow=flow, cyc=cyc, mcyc=mcyc if mcyc is not None else cyc + 8)
+    if isinstance(code, tuple):
+        GRP286[code] = d
+    else:
+        OPS286[code] = d
+
+
+del OPS286[0x0F]
+op286(0x54, 'push sp', '{ uint16_t v = z->r[SP]; push16(z, v); }', cyc=15)
+op286(0x60, 'pusha', 'op_pusha(z);', cyc=36)
+op286(0x61, 'popa', 'op_popa(z);', cyc=51)
+op286(0x62, 'bound r16,m', '{ int16_t lo = (int16_t)rd16(z, @SEG, @EA), hi = (int16_t)rd16(z, @SEG, (uint16_t)(@EA + 2)), v = (int16_t)@R16; if (v < lo || v > hi) fault_at(z, 5, @THIS); }', modrm=True, flow='fault', cyc=13, mcyc=13)
+op286(0x63, 'arpl (invalid in real mode)', 'fault_at(z, 6, @THIS);', modrm=True, flow='fault', cyc=3, mcyc=3)
+for c in range(0x64, 0x68):
+    OPS286.pop(c, None)
+op286(0x68, 'push imm16', 'push16(z, @IMM16);', imm='w', cyc=10)
+op286(0x69, 'imul r16,rm16,imm16', '@R16 = imul3(z, @RM16, @IMM16);', modrm=True, imm='w', cyc=21, mcyc=24)
+op286(0x6A, 'push simm8', 'push16(z, @SIMM8);', imm='b', cyc=10)
+op286(0x6B, 'imul r16,rm16,simm8', '@R16 = imul3(z, @RM16, @SIMM8);', modrm=True, imm='b', cyc=21, mcyc=24)
+op286(0x6C, 'insb', 'op_ins(z, 1, @REP);', cyc=5)
+op286(0x6D, 'insw', 'op_ins(z, 2, @REP);', cyc=5)
+op286(0x6E, 'outsb', 'op_outs(z, 1, @REP, @DSEG);', cyc=5)
+op286(0x6F, 'outsw', 'op_outs(z, 2, @REP, @DSEG);', cyc=5)
+del OPS286[0xC0]
+del OPS286[0xC1]
+op286(0xC8, 'enter', 'op_enter(z, @IMM16, (uint8_t)@PSEG);', imm='enter', cyc=15)
+op286(0xC9, 'leave', 'op_leave(z);', cyc=5)
+for i, n in enumerate(SH):
+    op286((0xC0, i), n + ' rm8,imm8', '{ unsigned c = @IMM8 & 31; z->cyc += c; @SETRM8((uint8_t)shift(z, %d, @RM8, c, 8)); }' % i, modrm=True, imm='b', cyc=5, mcyc=8)
+    op286((0xC1, i), n + ' rm16,imm8', '{ unsigned c = @IMM8 & 31; z->cyc += c; @SETRM16((uint16_t)shift(z, %d, @RM16, c, 16)); }' % i, modrm=True, imm='b', cyc=5, mcyc=8)
+    op286((0xD2, i), n + ' rm8,cl', '{ unsigned c = B8(z, 1) & 31; z->cyc += c; @SETRM8((uint8_t)shift(z, %d, @RM8, c, 8)); }' % i, modrm=True, cyc=5, mcyc=8)
+    op286((0xD3, i), n + ' rm16,cl', '{ unsigned c = B8(z, 1) & 31; z->cyc += c; @SETRM16((uint16_t)shift(z, %d, @RM16, c, 16)); }' % i, modrm=True, cyc=5, mcyc=8)
+
+# ---------------------------------------------------------------------------
 # Interpreter
 
 INTERP_TOKENS = [
@@ -237,6 +282,7 @@ INTERP_TOKENS = [
     ('@OP', 'op'),
     ('@REG', 'd.reg'),
     ('@REP', 'd.rep'),
+    ('@THIS', 'z->op_ip'),
 ]
 
 
@@ -251,7 +297,7 @@ def c_str(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
-IMM_CODE = {'': 0, 'b': 1, 'w': 2, 'sb': 3, 'sw': 4, 'far': 5}
+IMM_CODE = {'': 0, 'b': 1, 'w': 2, 'sb': 3, 'sw': 4, 'far': 5, 'enter': 6}
 FLOW_CODE = {'seq': 0, 'jump': 1, 'cjump': 2, 'far': 3, 'call': 4, 'farcall': 5, 'dyn': 6, 'fault': 7}
 
 
@@ -309,10 +355,18 @@ def gen_interp(path):
     w('    case 3: d->imm = (int8_t)fetch8(z); break;')
     w('    case 4: d->imm = (int16_t)fetch16(z); break;')
     w('    case 5: d->imm = fetch16(z); d->imm2 = fetch16(z); break;')
+    w('    case 6: d->imm = fetch16(z); d->imm2 = fetch8(z); break;')
     w('    }')
     w('}')
     w('')
-    w('void x86_exec(x86 *z) {')
+    gen_exec(w, 'x86_exec88', OPS, GRP, GROUPS, False)
+    gen_exec(w, 'x86_exec286', OPS286, GRP286, GROUPS286, True)
+    open(path, 'w').write('\n'.join(out) + '\n')
+
+
+def gen_exec(w, fname, OPS, GRP, GROUPS, is286):
+    w('')
+    w('void %s(x86 *z) {' % fname)
     w('    decoded d;')
     w('    int ovr = -1;')
     w('    uint8_t op;')
@@ -368,22 +422,42 @@ def gen_interp(path):
         w('        %s' % interp_body(e['body']))
         w('        break;')
         w('    }')
-    w('    default:')
-    w('        z->cyc += 2;')
-    w('        break;')
+    if is286:
+        w('    case 0x0F: {  // two-byte opcodes: SMSW (MSW reads FFF0 in real mode); the rest are undefined here')
+        w('        uint8_t op2 = fetch8(z);')
+        w('        if (op2 == 0x01) {')
+        w('            modrm(z, &d, ovr);')
+        w('            if (d.reg == 4) { z->cyc += 3; setrm16(z, &d, 0xFFF0); break; }')
+        w('        }')
+        w('        fault_at(z, 6, z->op_ip);')
+        w('        break;')
+        w('    }')
+        w('    default:')
+        w('        fault_at(z, 6, z->op_ip);')
+        w('        break;')
+    else:
+        w('    default:')
+        w('        z->cyc += 2;')
+        w('        break;')
     w('    }')
     w('    (void)d.next;')
     w('}')
-    open(path, 'w').write('\n'.join(out) + '\n')
 
 
 def gen_table(path):
     out = []
     w = out.append
     w('// Generated by tools/gen_x86.py. Do not edit.')
-    w('// Per-opcode decode info and bodies for the 8086 recompiler.')
+    w('// Per-opcode decode info and bodies for the 8086 recompiler (pg_x86_*) and')
+    w('// its 80286 real-mode variant (pg_x286_*).')
     w('typedef struct { const char *body; unsigned char modrm, imm, flow, cyc, mcyc, valid; } pg_x86_op;')
-    w('static const pg_x86_op pg_x86_ops[256] = {')
+    gen_tables(w, 'pg_x86', OPS, GRP, GROUPS)
+    gen_tables(w, 'pg_x286', OPS286, GRP286, GROUPS286)
+    open(path, 'w').write('\n'.join(out) + '\n')
+
+
+def gen_tables(w, pre, OPS, GRP, GROUPS):
+    w('static const pg_x86_op %s_ops[256] = {' % pre)
     for code in range(256):
         e = OPS.get(code)
         if code in GROUPS:
@@ -393,11 +467,11 @@ def gen_table(path):
         else:
             w('    /* %02X %s */ {%s, %d, %d, %d, %d, %d, 1},' % (code, e['name'], c_str(e['body']), int(e['modrm']), IMM_CODE[e['imm']], FLOW_CODE[e['flow']], min(e['cyc'], 255), min(e['mcyc'], 255)))
     w('};')
-    w('static const unsigned char pg_x86_group_index[256] = {')
+    w('static const unsigned char %s_group_index[256] = {' % pre)
     idx = {g: i for i, g in enumerate(GROUPS)}
     w('    ' + ', '.join(str(idx.get(c, 255)) for c in range(256)))
     w('};')
-    w('static const pg_x86_op pg_x86_groups[%d][8] = {' % len(GROUPS))
+    w('static const pg_x86_op %s_groups[%d][8] = {' % (pre, len(GROUPS)))
     for g in GROUPS:
         w('    { // %02X' % g)
         for r in range(8):
@@ -408,7 +482,6 @@ def gen_table(path):
                 w('        {%s, 1, %d, %d, %d, %d, 1},' % (c_str(e['body']), IMM_CODE[e['imm']], FLOW_CODE[e['flow']], min(e['cyc'], 255), min(e['mcyc'], 255)))
         w('    },')
     w('};')
-    open(path, 'w').write('\n'.join(out) + '\n')
 
 
 if __name__ == '__main__':

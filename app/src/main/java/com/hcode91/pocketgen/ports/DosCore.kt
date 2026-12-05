@@ -42,6 +42,12 @@ object DosNative {
     @JvmStatic external fun takeMissed(handle: Long): IntArray
     @JvmStatic external fun destroy(handle: Long)
     @JvmStatic external fun touch(handle: Long, x: Int, y: Int)
+    @JvmStatic external fun configure(handle: Long, cpu: Int, speed: Int, dynamic: Boolean, joystick: Boolean, keys: IntArray)
+    /** Tap-to-pick menus for the game with this content id; false if it has none. */
+    @JvmStatic external fun setMenus(handle: Long, contentId: String): Boolean
+
+    /** A key map entry: [bit] holds down up to two keys (PC scancodes). */
+    fun key(bit: Int, scancode: Int, second: Int = 0) = bit or (scancode shl 16) or (second shl 24)
 
     /** A zip's file names (folders flattened when everything sits in one top folder). */
     private fun entries(context: Context, uri: Uri): List<String> =
@@ -172,8 +178,24 @@ object DosNative {
     }
 }
 
+/**
+ * The PC a DOS game expects. [cpu286]: an 80286 (186/286 instructions);
+ * [speed]: CPU clock as a multiple of the PC's 4.77 MHz; [dynamic]: the
+ * program unpacks or loads its code, so it is recompiled as it appears;
+ * [joystick]: plug one in; [keys]: what the pad and buttons press (empty: the
+ * defaults, see board/dos.h); [controls]: the on-screen layout.
+ */
+data class DosSetup(
+    val cpu286: Boolean = false,
+    val speed: Int = 1,
+    val dynamic: Boolean = false,
+    val joystick: Boolean = true,
+    val keys: IntArray = IntArray(0),
+    val controls: ControlLayout? = null,
+)
+
 /** A DOS game run from its zipped files: [exe] is the program to start. */
-class DosCore(override val title: String, private val exe: String) : GameCore {
+class DosCore(override val title: String, private val exe: String, private val setup: DosSetup = DosSetup()) : GameCore {
     private var handle = 0L
     private var crc = 0L
 
@@ -181,7 +203,7 @@ class DosCore(override val title: String, private val exe: String) : GameCore {
     override val height = DosNative.HEIGHT
     override val sampleRate = DosNative.SAMPLE_RATE
     override val maxSamplesPerFrame = DosNative.MAX_SAMPLES
-    override val controls = ControlLayout(
+    override val controls = setup.controls ?: ControlLayout(
         up = DosNative.UP, down = DosNative.DOWN, left = DosNative.LEFT, right = DosNative.RIGHT,
         actions = listOf("ESC" to DosNative.ESC, "SELECT" to DosNative.SELECT),
         topLeft = "F1 DISK" to DosNative.DISK,
@@ -197,7 +219,10 @@ class DosCore(override val title: String, private val exe: String) : GameCore {
             .getOrElse { return "Could not copy the game's files: ${it.message}" }
         crc = c
         handle = DosNative.create(dir.absolutePath, exe)
-        return if (handle == 0L) DosNative.lastError() else null
+        if (handle == 0L) return DosNative.lastError()
+        DosNative.configure(handle, if (setup.cpu286) 1 else 0, setup.speed, setup.dynamic, setup.joystick, setup.keys)
+        DosNative.setMenus(handle, contentId)  // tap-to-pick for this game's menus, if it has any
+        return null
     }
 
     override fun hints(context: Context): IntArray = runCatching {

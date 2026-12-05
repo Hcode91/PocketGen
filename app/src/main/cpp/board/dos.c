@@ -14,11 +14,14 @@
 #include "../recomp/x86recomp.h"
 #include "../third_party/font8x8/font8x8_basic.h"
 
-#define CPU_HZ 4772727.0
-#define LINE_CYCLES 304
+// The CPU runs `speed` times as fast as a 4.77 MHz 8088 (s->speed: 1 for
+// games written for the PC and Tandy, more for VGA-era games); the timers and
+// the picture keep their real rates.
+#define CPU_HZ (4772727.0 * s->speed)
+#define LINE_CYCLES (304UL * (unsigned long)s->speed)
 #define LINES 262
 #define FRAME_CYCLES (LINE_CYCLES * LINES)
-#define PIT_DIV 4                      // CPU cycles per PIT clock
+#define PIT_DIV (4UL * (unsigned long)s->speed)   // CPU cycles per PIT clock
 #define TRAP_BASE 0xF1000u             // F000:1000 + 4 * vector: host services
 #define TRAP_END (TRAP_BASE + 0x400u)
 #define ENV_SEG 0x0070
@@ -31,6 +34,7 @@ static const uint32_t cga_rgb[16] = {
 };
 
 static void logf_(dos *s, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+static void default_keymap(dos *s);
 void dos_next_disk(dos *s);
 #include <stdarg.h>
 static void logf_(dos *s, const char *fmt, ...) {
@@ -72,6 +76,12 @@ static void sound_catch_up(dos *s) {
         int32_t sum = 0;
         for (int i = 0; i < n; i++) sum += pg_sn76489_tick(&s->psg);
         float in = (n ? (float)sum / (float)n : 0.0f) * 0.7f + (float)speaker_level(s);
+        // AdLib: 3.58 MHz / 72 = 49.7 kHz, nearest sample.
+        if (s->opl) {
+            s->opl_phase += 3579545.0 / 72.0 / DOS_AUDIO_RATE;
+            while (s->opl_phase >= 1.0) { s->opl_last = pg_opl2_step(s->opl); s->opl_phase -= 1.0; }
+            in += (float)s->opl_last;
+        }
         float out = in - s->dc_prev_in + 0.995f * s->dc_prev_out;
         s->dc_prev_in = in;
         s->dc_prev_out = out;
@@ -147,6 +157,8 @@ static uint8_t pit_read(dos *s, int ch) {
 
 static uint8_t port_in(x86 *z, uint16_t p) {
     dos *s = (dos *)z->userdata;
+    uint8_t vv;
+    if (p != 0x3DA && pg_vga_in(&s->vga, p, &vv)) return vv;
     switch (p) {
     case 0x20: return s->isr;
     case 0x21: return s->imr;
@@ -157,14 +169,15 @@ static uint8_t port_in(x86 *z, uint16_t p) {
     case 0x201: {
         // Joystick A from the d-pad: one-shot axis timers, buttons active low.
         s->joy_reads++;
+        if (s->no_joystick) return 0xFF;
         unsigned long t = z->cyc - s->joy_start;
         uint32_t in = s->prev_inputs;
-        unsigned long xd = (in & DOS_LEFT) ? 0 : (in & DOS_RIGHT) ? 5400 : 2750;
-        unsigned long yd = (in & DOS_UP) ? 0 : (in & DOS_DOWN) ? 5400 : 2750;
+        unsigned long xd = ((in & DOS_LEFT) ? 0 : (in & DOS_RIGHT) ? 5400 : 2750) * (unsigned long)s->speed;
+        unsigned long yd = ((in & DOS_UP) ? 0 : (in & DOS_DOWN) ? 5400 : 2750) * (unsigned long)s->speed;
         uint8_t v = 0xF0;
         if (t < xd) v |= 1;
         if (t < yd) v |= 2;
-        if (in & DOS_SELECT) v &= (uint8_t)~0x10;
+        if (in & s->joy_fire) v &= (uint8_t)~0x10;
         return v;
     }
     case 0x3DA: {
@@ -172,17 +185,26 @@ static uint8_t port_in(x86 *z, uint16_t p) {
         int line = (int)(t / LINE_CYCLES), x = (int)(t % LINE_CYCLES);
         uint8_t v = 0;
         if (line >= 200 || x >= 256) v |= 0x01;
-        if (line >= 200) v |= 0x08;
+        // CGA: vertical retrace through the blanking; VGA: the sync pulse
+        // only, a couple of lines (games time the whole frame from it).
+        if (s->vga.active ? (line >= 220 && line < 223) : line >= 200) v |= 0x08;
         s->va_index = 0xFF;  // reading status resets the video array flip-flop
+        s->vga.attr_flip = 0;  // and the attribute controller's
         return (uint8_t)(v | 0xF0);
     }
     case 0x3D5: return s->crtc[s->crtc_index & 31];
+    case 0x388: case 0x389:
+        if (!s->opl) return 0xFF;
+        sound_catch_up(s);
+        return pg_opl2_read(s->opl, 0);
     }
     return 0xFF;
 }
 
 static void port_out(x86 *z, uint16_t p, uint8_t v) {
     dos *s = (dos *)z->userdata;
+    if (p >= 0x3C0 && p <= 0x3CF) { pg_vga_out(&s->vga, p, v); return; }
+    if (p == 0x3D4 || p == 0x3D5) pg_vga_out(&s->vga, p, v);
     switch (p) {
     case 0x20:
         if (v & 0x10) { s->icw_step = 1; s->imr = 0; s->isr = 0; break; }
@@ -215,6 +237,9 @@ static void port_out(x86 *z, uint16_t p, uint8_t v) {
         pg_sn76489_write(&s->psg, v);
         break;
     case 0x201: s->joy_start = z->cyc; break;
+    case 0x388: case 0x389:
+        if (s->opl) { sound_catch_up(s); pg_opl2_write(s->opl, p & 1, v); }
+        break;
     case 0x3D4: s->crtc_index = v; break;
     case 0x3D5: s->crtc[s->crtc_index & 31] = v; break;
     case 0x3D8: s->mode_ctrl = v; break;
@@ -224,6 +249,9 @@ static void port_out(x86 *z, uint16_t p, uint8_t v) {
     case 0x3DF: if (v != s->page_reg) logf_(s, "page register %02X\n", v); s->page_reg = v; break;
     }
 }
+
+static uint8_t vga_rd(x86 *z, uint32_t a) { return pg_vga_read(&((dos *)z->userdata)->vga, a - 0xA0000); }
+static void vga_wr(x86 *z, uint32_t a, uint8_t v) { pg_vga_write(&((dos *)z->userdata)->vga, a - 0xA0000, v); }
 
 // ---------------------------------------------------------------------------
 // Keyboard
@@ -295,6 +323,7 @@ static void set_mode(dos *s, uint8_t mode) {
     mode &= 0x7F;
     s->mode = mode;
     w8(s, 0x449, mode);
+    s->cpu.vga_on = (uint8_t)pg_vga_set_mode(&s->vga, mode);
     w16(s, 0x44A, (uint16_t)((mode == 2 || mode == 3 || mode == 7) ? 80 : 40));
     w16(s, 0x450, 0);
     for (int i = 0; i < 16; i++) s->va[0x10 + i] = (uint8_t)i;
@@ -331,6 +360,7 @@ static void tty_out(dos *s, uint8_t ch) {
 
 static void render(dos *s) {
     uint32_t *fb = s->frame;
+    if (s->vga.active) { pg_vga_render(&s->vga, fb, DOS_W, DOS_H); return; }
     const uint8_t *vram = s->mem + 0xB8000;
     if (s->mode <= 3) {
         int cols = (s->mode >= 2) ? 80 : 40;
@@ -589,7 +619,7 @@ static void set_cf(x86 *z, int on) { if (on) z->flags |= F_CF; else z->flags &= 
 static void set_zf(x86 *z, int on) { if (on) z->flags |= F_ZF; else z->flags &= (uint16_t)~F_ZF; }
 static void dos_err(x86 *z, uint16_t code) { AXr = code; set_cf(z, 1); }
 
-enum { HLE_DONE, HLE_WAIT };
+enum { HLE_DONE, HLE_WAIT, HLE_JUMP };  // JUMP: the service set CS:IP itself (EXEC)
 
 static int int10(dos *s, x86 *z) {
     switch (AH) {
@@ -634,11 +664,39 @@ static int int10(dos *s, x86 *z) {
     case 0x0B: if (BH == 0) s->color_sel = (uint8_t)((s->color_sel & 0xF0) | (BL & 15)); else s->color_sel = (uint8_t)((s->color_sel & ~0x20) | (BL & 1 ? 0x20 : 0)); break;
     case 0x0E: tty_out(s, AL); break;
     case 0x0F: AL = s->mode; AH = (uint8_t)(m16(s, 0x44A) ? m16(s, 0x44A) : 80); BH = 0; break;
-    case 0x10:
-        if (AL == 0x00) s->va[0x10 + (BL & 15)] = BH;
-        else if (AL == 0x02) { uint32_t a = lin(z->sreg[ES], DXr); for (int i = 0; i < 16; i++) s->va[0x10 + i] = m8(s, a + (uint32_t)i); }
+    case 0x10: {
+        pg_vga *v = &s->vga;
+        uint32_t a = lin(z->sreg[ES], DXr);
+        switch (AL) {
+        case 0x00: s->va[0x10 + (BL & 15)] = BH; v->attr[BL & 31] = BH; break;
+        case 0x01: v->attr[0x11] = BH; break;
+        case 0x02:
+            for (int i = 0; i < 16; i++) { s->va[0x10 + i] = m8(s, a + (uint32_t)i); v->attr[i] = m8(s, a + (uint32_t)i); }
+            v->attr[0x11] = m8(s, a + 16);
+            break;
+        case 0x03: break;
+        case 0x07: BH = v->attr[BL & 31]; break;
+        case 0x08: BH = v->attr[0x11]; break;
+        case 0x09: for (int i = 0; i < 16; i++) w8(s, a + (uint32_t)i, v->attr[i]); w8(s, a + 16, v->attr[0x11]); break;
+        case 0x10: v->dac[BL][0] = DH & 63; v->dac[BL][1] = CH & 63; v->dac[BL][2] = CL & 63; break;
+        case 0x12:
+            for (int i = 0; i < CXr; i++)
+                for (int c = 0; c < 3; c++) v->dac[(BXr + i) & 255][c] = m8(s, a + (uint32_t)(i * 3 + c)) & 63;
+            break;
+        case 0x13: break;
+        case 0x15: DH = v->dac[BL][0]; CH = v->dac[BL][1]; CL = v->dac[BL][2]; break;
+        case 0x17:
+            for (int i = 0; i < CXr; i++)
+                for (int c = 0; c < 3; c++) w8(s, a + (uint32_t)(i * 3 + c), v->dac[(BXr + i) & 255][c]);
+            break;
+        case 0x1A: BL = 0; BH = 0; break;
+        default: logf_(s, "int10 10 AL=%02X\n", AL); break;
+        }
         break;
-    case 0x11: case 0x12: case 0x1A: case 0x1B: case 0x1C: break;  // no EGA/VGA
+    }
+    case 0x1A: if (AL == 0) { AL = 0x1A; BXr = 0x0008; } break;           // VGA with colour monitor
+    case 0x12: if (BL == 0x10) { BH = 0; BL = 3; CXr = 0x0009; } logf_(s, "int10 12 BL=%02X\n", BL); break;
+    case 0x11: case 0x1B: case 0x1C: logf_(s, "int10 %02X AL=%02X\n", AH, AL); break;
     case 0x13: {
         uint32_t a = lin(z->sreg[ES], z->r[BP]);
         w8(s, 0x450, DL); w8(s, 0x451, DH);
@@ -679,12 +737,132 @@ static int dos_getc(dos *s, uint8_t *out) {
     return 1;
 }
 
+
+// ---------------------------------------------------------------------------
+// EXEC (INT 21h AH=4B00) and program termination. The child gets the largest
+// free block; the parent's stack (holding the INT 21h return frame) is kept
+// and resumed when the child exits.
+
+static int exec_program(dos *s, x86 *z) {
+    char path[1024];
+    if (s->exec_depth >= 4) return 4;
+    if (!host_path(s, lin(z->sreg[DS], DXr), path, sizeof path, 0, NULL)) return 2;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 2;
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    uint8_t *img = (uint8_t *)malloc((size_t)size + 1);
+    if (!img || fread(img, 1, (size_t)size, f) != (size_t)size) { fclose(f); free(img); return 11; }
+    fclose(f);
+    // The child's environment: the parent's (or the one asked for) with the
+    // child's own path after it, which programs use to find their own file.
+    uint32_t pbl = lin(z->sreg[ES], BXr);
+    uint16_t src_env = m16(s, pbl) ? m16(s, pbl) : m16(s, (uint32_t)s->psp * 16 + 0x2C);
+    uint32_t se = (uint32_t)src_env * 16, n = 0;
+    while (n < 0x7F00 && !(m8(s, se + n) == 0 && m8(s, se + n + 1) == 0)) n++;
+    n += 2;
+    char name[128];
+    {
+        uint32_t na = lin(z->sreg[DS], DXr);
+        int k = 0;
+        char raw[96];
+        while (k < 95 && m8(s, na + (uint32_t)k)) { raw[k] = (char)toupper(m8(s, na + (uint32_t)k)); k++; }
+        raw[k] = 0;
+        if (raw[0] && raw[1] == ':') snprintf(name, sizeof name, "%s", raw);
+        else snprintf(name, sizeof name, "C:\\%s", raw[0] == '\\' ? raw + 1 : raw);
+    }
+    uint16_t env_seg = 0, largest = 0, seg = 0;
+    if (!dos_alloc(s, (uint16_t)((n + 2 + strlen(name) + 1 + 15) / 16), &env_seg, &largest)) { free(img); return 8; }
+    for (uint32_t i = 0; i < n; i++) w8(s, (uint32_t)env_seg * 16 + i, m8(s, se + i));
+    w16(s, (uint32_t)env_seg * 16 + n, 1);
+    for (size_t i = 0; i <= strlen(name); i++) w8(s, (uint32_t)env_seg * 16 + n + 2 + (uint32_t)i, (uint8_t)name[i]);
+    dos_alloc(s, 0xFFFF, &seg, &largest);
+    if (largest < 0x20 || !dos_alloc(s, largest, &seg, &largest)) { free(img); return 8; }
+    int bi = blk_find(s, seg);
+    uint16_t psp = seg, load = (uint16_t)(seg + 0x10), top = (uint16_t)(seg + largest);
+    uint32_t pb = lin(z->sreg[ES], BXr);
+    uint16_t cs, ip, ss, sp;
+    if (size > 28 && img[0] == 'M' && img[1] == 'Z') {
+        uint16_t h[14];
+        for (int i = 0; i < 14; i++) h[i] = (uint16_t)(img[i * 2] | img[i * 2 + 1] << 8);
+        long total = (long)(h[2] - (h[1] ? 1 : 0)) * 512 + h[1];
+        long hdr = (long)h[4] * 16;
+        if (total > size) total = size;
+        long body = total - hdr;
+        if (body <= 0 || (uint32_t)load * 16 + (uint32_t)body > (uint32_t)top * 16) { free(img); s->blocks[bi].owner = 0; blk_merge(s); return 8; }
+        memcpy(s->mem + (uint32_t)load * 16, img + hdr, (size_t)body);
+        for (int i = 0; i < h[3]; i++) {
+            long r = h[12] + i * 4;
+            if (r + 4 > size) break;
+            uint16_t off = (uint16_t)(img[r] | img[r + 1] << 8), sg = (uint16_t)(img[r + 2] | img[r + 3] << 8);
+            uint32_t a = lin((uint16_t)(load + sg), off);
+            w16(s, a, (uint16_t)(m16(s, a) + load));
+        }
+        ss = (uint16_t)(load + h[7]); sp = h[8];
+        cs = (uint16_t)(load + h[11]); ip = h[10];
+    } else {
+        long n = size > 0xFF00 ? 0xFF00 : size;
+        memcpy(s->mem + (uint32_t)psp * 16 + 0x100, img, (size_t)n);
+        cs = ss = psp; ip = 0x100; sp = 0xFFFE;
+        w16(s, (uint32_t)psp * 16 + 0xFFFE, 0);
+    }
+    free(img);
+    s->blocks[bi].owner = psp;
+    { int ei = blk_find(s, env_seg); if (ei >= 0) s->blocks[ei].owner = psp; }
+    // PSP: like the first program's, with the parent's environment unless
+    // the parameter block names one, and its command tail.
+    uint32_t p = (uint32_t)psp * 16;
+    memset(s->mem + p, 0, 0x100);
+    uint16_t env = env_seg;
+    w8(s, p, 0xCD); w8(s, p + 1, 0x20);
+    w16(s, p + 2, top);
+    w16(s, p + 0x16, s->psp);
+    w16(s, p + 0x2C, env);
+    w8(s, p + 0x50, 0xCD); w8(s, p + 0x51, 0x21); w8(s, p + 0x52, 0xCB);
+    for (int i = 0; i < 20; i++) w8(s, p + 0x18 + (uint32_t)i, i < 5 ? (uint8_t)i : 0xFF);
+    w16(s, p + 0x32, 20); w16(s, p + 0x34, 0x18); w16(s, p + 0x36, psp);
+    uint32_t tail = lin(m16(s, pb + 4), m16(s, pb + 2));
+    for (int i = 0; i < 128; i++) w8(s, p + 0x80 + (uint32_t)i, m8(s, tail + (uint32_t)i));
+    if (m8(s, p + 0x80) > 126) { w8(s, p + 0x80, 0); w8(s, p + 0x81, 13); }
+    exec_frame *e = &s->exec_stack[s->exec_depth++];
+    e->psp = s->psp; e->ss = z->sreg[SS]; e->sp = z->r[SP]; e->dta = s->dta;
+    logf_(s, "exec %s at %04X\n", path, psp);
+    s->psp = psp;
+    s->dta = p + 0x80;
+    z->sreg[CS] = cs; z->ip = ip;
+    z->sreg[SS] = ss; z->r[SP] = sp;
+    z->sreg[DS] = z->sreg[ES] = psp;
+    AXr = 0; BXr = 0;
+    z->flags |= F_IF;
+    return 0;
+}
+
+// Ends the running program: back to the parent after an EXEC, else the end.
+static int terminate(dos *s, x86 *z, uint8_t code, int resident) {
+    if (!s->exec_depth) { s->exited = 1; z->halted = 1; logf_(s, "exit %d\n", code); return HLE_DONE; }
+    uint16_t child = s->psp;
+    if (!resident) {
+        for (int i = 0; i < s->nblocks; i++) if (s->blocks[i].owner == child) s->blocks[i].owner = 0;
+        blk_merge(s);
+    }
+    exec_frame *e = &s->exec_stack[--s->exec_depth];
+    s->psp = e->psp;
+    s->dta = e->dta;
+    z->sreg[SS] = e->ss;
+    z->r[SP] = e->sp;
+    s->ret_code = (uint16_t)(code | (resident ? 0x300 : 0));
+    logf_(s, "child exit %d\n", code);
+    set_cf(z, 0);
+    return HLE_DONE;  // the trap returns through the parent's INT 21h frame
+}
+
 static int int21(dos *s, x86 *z) {
     uint16_t k;
     s->stat21[AH]++;
     set_cf(z, 0);
     switch (AH) {
-    case 0x00: s->exited = 1; z->halted = 1; return HLE_DONE;
+    case 0x00: return terminate(s, z, 0, 0);
     case 0x01: case 0x07: case 0x08: {
         uint8_t c;
         if (!dos_getc(s, &c)) return HLE_WAIT;
@@ -848,9 +1026,15 @@ static int int21(dos *s, x86 *z) {
         if (e) { BXr = largest; dos_err(z, (uint16_t)e); }
         break;
     }
-    case 0x4B: logf_(s, "exec refused\n"); dos_err(z, 2); break;
-    case 0x4C: s->exited = 1; z->halted = 1; logf_(s, "exit %d\n", AL); return HLE_DONE;
-    case 0x4D: AXr = 0; break;
+    case 0x4B: {
+        if (AL != 0) { logf_(s, "exec %02X refused\n", AL); dos_err(z, 1); break; }
+        int e = exec_program(s, z);
+        if (e) { logf_(s, "exec failed %d\n", e); dos_err(z, (uint16_t)e); break; }
+        return HLE_JUMP;
+    }
+    case 0x4C: return terminate(s, z, AL, 0);
+    case 0x31: return terminate(s, z, AL, 1);
+    case 0x4D: AXr = s->ret_code; s->ret_code = 0; break;
     case 0x4E: {
         char path[1024], last[64] = "";
         uint32_t a = lin(z->sreg[DS], DXr);
@@ -896,9 +1080,22 @@ static int int21(dos *s, x86 *z) {
     return HLE_DONE;
 }
 
+static int hle_(dos *s, int n);
 static int hle(dos *s, int n) {
     x86 *z = &s->cpu;
     s->hle_calls++;
+    if (s->trace_hle) {
+        fprintf(stderr, "int %02X AX=%04X BX=%04X CX=%04X DX=%04X DS=%04X ES=%04X from %04X:%04X\n", n, AXr, BXr, CXr, DXr, z->sreg[DS], z->sreg[ES],
+                m16(s, lin(z->sreg[SS], (uint16_t)(z->r[SP] + 2))), m16(s, lin(z->sreg[SS], z->r[SP])));
+        int r = hle_(s, n);
+        fprintf(stderr, "   -> AX=%04X BX=%04X CX=%04X DX=%04X CF=%d\n", AXr, BXr, CXr, DXr, z->flags & 1);
+        return r;
+    }
+    return hle_(s, n);
+}
+
+static int hle_(dos *s, int n) {
+    x86 *z = &s->cpu;
     switch (n) {
     case 0x10: return int10(s, z);
     case 0x11: AXr = 0x0021; break;      // 80x25 colour, no floppies of note
@@ -909,12 +1106,12 @@ static int hle(dos *s, int n) {
     case 0x1A:
         if (AH == 0) { DXr = m16(s, 0x46C); CXr = m16(s, 0x46E); AL = 0; }
         break;
-    case 0x20: s->exited = 1; break;
+    case 0x20: return terminate(s, z, 0, 0);
     case 0x21: return int21(s, z);
     case 0x2F: break;
     case 0x33: AXr = 0; break;           // no mouse
     case 0xF0: kbd_store(s, AL); break;  // from our INT 9 handler
-    default: break;
+    default: if (n != 0x1C && n != 0x08 && n != 0x09) logf_(s, "int %02X AX=%04X\n", n, AXr); break;
     }
     return HLE_DONE;
 }
@@ -926,7 +1123,9 @@ static void do_trap(dos *s) {
     uint32_t a = lin(z->sreg[CS], z->ip);
     int n = (int)((a - TRAP_BASE) / 4);
     z->cyc += 40;
-    if (hle(s, n) == HLE_WAIT) {
+    int r = hle(s, n);
+    if (r == HLE_JUMP) return;
+    if (r == HLE_WAIT) {
         // Wait the way the BIOS does: interrupts on, try again later.
         z->flags |= F_IF;
         z->cyc += 300;
@@ -951,14 +1150,31 @@ static void missed_add(dos *s, uint32_t key) {
     if (s->missed_count * 2 >= s->missed_cap) return;
     uint32_t h = (key * 2654435761u) & (uint32_t)(s->missed_cap - 1);
     while (s->missed[h] && s->missed[h] != key + 1) h = (h + 1) & (uint32_t)(s->missed_cap - 1);
-    if (!s->missed[h]) { s->missed[h] = key + 1; s->missed_count++; }
+    if (!s->missed[h]) {
+        s->missed[h] = key + 1;
+        s->missed_count++;
+        uint32_t a = lin((uint16_t)(key >> 16), (uint16_t)key);
+        s->ran_pages[a >> 11] |= (uint8_t)(1 << ((a >> 8) & 7));
+    }
 }
 
 static void step(dos *s) {
     x86 *z = &s->cpu;
+    if (s->trace > 0) {
+        s->trace--;
+        fprintf(stderr, "%04X:%04X DS=%04X ES=%04X SS=%04X AX=%04X BX=%04X CX=%04X DX=%04X SI=%04X DI=%04X SP=%04X F=%04X\n", z->sreg[CS], z->ip, z->sreg[DS], z->sreg[ES], z->sreg[SS], z->r[AX], z->r[BX],
+                z->r[CX], z->r[DX], z->r[SI], z->r[DI], z->r[SP], z->flags);
+    }
     if (at_trap(s)) { do_trap(s); return; }
     if (z->halted) { z->cyc += 20; return; }
     x86_exec(z);
+}
+
+// Code the recompiler may use: the program image, or with dynamic code any
+// conventional memory above the BIOS data (what's there when it compiles).
+static int code_ok(const dos *s, uint32_t a) {
+    if (s->dyn) return a >= 0x600 && a < 0xA0000;
+    return a >= s->code_lo && a < s->code_hi;
 }
 
 static void hook_fallback(x86 *z) {
@@ -966,7 +1182,7 @@ static void hook_fallback(x86 *z) {
     if (!at_trap(s) && !z->halted) {
         s->interp_steps++;
         uint32_t a = lin(z->sreg[CS], z->ip);
-        if (a >= s->code_lo && a < s->code_hi) missed_add(s, (uint32_t)z->sreg[CS] << 16 | z->ip);
+        if (code_ok(s, a)) missed_add(s, (uint32_t)z->sreg[CS] << 16 | z->ip);
     }
     step(s);
 }
@@ -977,8 +1193,22 @@ typedef void (*x86_run_fn)(x86 *z, unsigned long until);
 
 static void run_cpu(dos *s, unsigned long until) {
     x86 *z = &s->cpu;
-    if (s->native_ok) { ((x86_run_fn)s->native.run)(z, until); return; }
+    if (s->native_ok) {
+        ((x86_run_fn)s->native.run)(z, until);
+        return;
+    }
     if (z->cyc < until) x86_take_interrupts(z);
+    if (s->dyn) {
+        while (z->cyc < until && !s->exited) {
+            if (!at_trap(s) && !z->halted) {
+                uint32_t a = lin(z->sreg[CS], z->ip);
+                if (code_ok(s, a)) missed_add(s, (uint32_t)z->sreg[CS] << 16 | z->ip);
+                s->interp_steps++;
+            }
+            step(s);
+        }
+        return;
+    }
     while (z->cyc < until && !s->exited) step(s);
 }
 
@@ -1098,12 +1328,18 @@ dos *dos_create(const char *root, const char *exe, const char **error) {
                 }
     }
     snprintf(s->exe, sizeof s->exe, "%s", exe);
+    s->speed = 1;
+    default_keymap(s);
+    s->joy_fire = DOS_SELECT;
     x86 *z = &s->cpu;
     z->mem = s->mem;
     z->userdata = s;
     z->port_in = port_in;
     z->port_out = port_out;
     z->irq_ack = irq_ack;
+    z->vga_rd = vga_rd;
+    z->vga_wr = vga_wr;
+    pg_vga_reset(&s->vga);
     z->flags = 0xF202;
     // IVT: every vector to its host trap; hardware ones to small handlers
     for (int n = 0; n < 256; n++) {
@@ -1132,6 +1368,8 @@ dos *dos_create(const char *root, const char *exe, const char **error) {
     s->pit_mode[0] = 3;
     s->next_irq0 = 65536UL * PIT_DIV;
     pg_sn76489_init(&s->psg);
+    s->opl = pg_opl2_create();
+    if (s->opl) pg_opl2_reset(s->opl);
     for (int i = 0; i < 4; i++) pg_sn76489_write(&s->psg, (uint8_t)(0x9F | i << 5));  // silence
     set_mode(s, 3);
     s->log[0] = 0;
@@ -1142,31 +1380,52 @@ dos *dos_create(const char *root, const char *exe, const char **error) {
 void dos_destroy(dos *s) {
     if (!s) return;
     pg_native_free(&s->native);
+    if (s->opl) pg_opl2_destroy(s->opl);
     for (int i = 0; i < DOS_MAX_FILES; i++) if (s->files[i]) fclose(s->files[i]);
     free(s->mem);
     free(s->missed);
+    free(s->codemap);
+    free(s->dirtymap);
+    free(s->hints);
     free(s);
 }
 
+// Default keys (MicroLeague Wrestling): see dos.h.
+static const uint32_t default_keys[] = {
+    DOS_UP | 0x48u << 16 | 0x10u << 24, DOS_DOWN | 0x50u << 16 | 0x2Cu << 24, DOS_LEFT | 0x4Bu << 16, DOS_RIGHT | 0x4Du << 16,
+    DOS_SELECT | 0x1Cu << 16 | 0x0Fu << 24, DOS_ESC | 0x01u << 16, DOS_F1 | 0x3Bu << 16, DOS_F2 | 0x3Cu << 16,
+    DOS_F3 | 0x3Du << 16, DOS_F4 | 0x3Eu << 16, DOS_F5 | 0x3Fu << 16, DOS_DISK | 0x3Bu << 16,
+    DOS_KEY1 | 0x02u << 16, DOS_KEY2 | 0x03u << 16,
+};
+
+static void default_keymap(dos *s) { dos_set_keymap(s, default_keys, (int)(sizeof default_keys / sizeof default_keys[0])); }
+
+void dos_set_keymap(dos *s, const uint32_t *keys, int n) {
+    if (n > (int)(sizeof s->keymap / sizeof s->keymap[0])) n = (int)(sizeof s->keymap / sizeof s->keymap[0]);
+    memcpy(s->keymap, keys, sizeof(uint32_t) * (size_t)n);
+    s->nkeymap = n;
+}
+
+void dos_set_joystick(dos *s, int on) { s->no_joystick = !on; }
+
 void dos_set_inputs(dos *s, uint32_t bits) {
-    static const struct { uint32_t bit; uint8_t sc[2]; } map[] = {
-        {DOS_UP, {0x48, 0x10}}, {DOS_DOWN, {0x50, 0x2C}}, {DOS_LEFT, {0x4B, 0}}, {DOS_RIGHT, {0x4D, 0}},
-        {DOS_SELECT, {0x1C, 0x0F}}, {DOS_ESC, {0x01, 0}}, {DOS_F1, {0x3B, 0}}, {DOS_F2, {0x3C, 0}},
-        {DOS_F3, {0x3D, 0}}, {DOS_F4, {0x3E, 0}}, {DOS_F5, {0x3F, 0}}, {DOS_DISK, {0x3B, 0}},
-        {DOS_KEY1, {0x02, 0}}, {DOS_KEY2, {0x03, 0}},
-    };
     uint32_t changed = bits ^ s->prev_inputs;
     if ((changed & bits & DOS_DISK) && s->ndisks) {
         dos_next_disk(s);
         logf_(s, "disk %s\n", s->disks[s->disk]);
     }
-    for (size_t i = 0; i < sizeof map / sizeof map[0]; i++) {
-        if (!(changed & map[i].bit)) continue;
-        for (int k = 0; k < 2 && map[i].sc[k]; k++)
-            dos_key(s, (bits & map[i].bit) ? map[i].sc[k] : (uint8_t)(map[i].sc[k] | 0x80));
+    for (int i = 0; i < s->nkeymap; i++) {
+        uint32_t bit = s->keymap[i] & 0xFFFF;
+        if (!(changed & bit)) continue;
+        for (int k = 0; k < 2; k++) {
+            uint8_t sc = (uint8_t)(s->keymap[i] >> (16 + 8 * k));
+            if (sc) dos_key(s, (bits & bit) ? sc : (uint8_t)(sc | 0x80));
+        }
     }
     s->prev_inputs = bits;
 }
+
+static void recompile_now(dos *s);
 
 int dos_run_frame(dos *s, uint32_t *pixels, int16_t *audio) {
     x86 *z = &s->cpu;
@@ -1190,10 +1449,37 @@ int dos_run_frame(dos *s, uint32_t *pixels, int16_t *audio) {
     if (s->exited && z->cyc < end) z->cyc = end;
     sound_catch_up(s);
     s->frames++;
+    // Dynamic code: once new code has run on the interpreter (unpacked,
+    // decrypted or loaded since the last compile), translate it too.
+    if (s->dyn && s->native_wanted && s->frames >= s->next_compile && !s->exited &&
+        (s->missed_count > s->compiled_missed + 64 || !s->native_ok ||
+         (s->cpu.dirty_count && s->interp_steps > s->compiled_steps + 200000))) {
+        recompile_now(s);
+        s->next_compile = s->frames + 120;
+    }
     render(s);
     memcpy(pixels, s->frame, sizeof s->frame);
     memcpy(audio, s->samples, sizeof(int16_t) * (size_t)s->sample_count);
     return s->sample_count;
+}
+
+void dos_set_dynamic_code(dos *s, int on) {
+    s->dyn = on ? 1 : 0;
+    if (s->dyn && s->missed_cap < (1 << 18)) {
+        uint32_t *m = (uint32_t *)calloc(1 << 18, sizeof(uint32_t));
+        if (m) { free(s->missed); s->missed = m; s->missed_cap = 1 << 18; s->missed_count = 0; }
+    }
+}
+
+void dos_set_cpu(dos *s, int model) {
+    s->cpu.model = (uint8_t)(model ? 1 : 0);
+    load_flags(&s->cpu, s->cpu.flags);
+}
+
+void dos_set_speed(dos *s, int speed) {
+    if (speed < 1) speed = 1;
+    s->speed = speed;
+    s->next_irq0 = s->cpu.cyc + (unsigned long)pit_period(s, 0) * PIT_DIV;
 }
 
 int dos_disk_count(dos *s) { return s->ndisks; }
@@ -1208,9 +1494,10 @@ int dos_take_missed(dos *s, uint32_t *out, int max) {
 
 static int fetch_code(void *user, uint32_t a) {
     dos *s = (dos *)user;
-    // Only the program image as loaded: code the game loads or builds later
-    // (drivers read from data files, overlays) stays with the interpreter.
-    if (a < s->code_lo || a >= s->code_hi) return -1;
+    // Without dynamic code only the program image as loaded: code the game
+    // loads or builds later (drivers, overlays) stays with the interpreter.
+    if (!code_ok(s, a)) return -1;
+    if (s->codemap) s->codemap[a >> 3] |= (uint8_t)(1 << (a & 7));
     return s->mem[a];
 }
 
@@ -1220,9 +1507,53 @@ static double now_ms(void) {
     return ts.tv_sec * 1000.0 + ts.tv_nsec / 1e6;
 }
 
+static int recompile(dos *s, const uint32_t *extra, int extra_count);
+
 int dos_recompile(dos *s, const uint32_t *extra, int extra_count) {
+    s->native_wanted = 1;
+    if (s->dyn && extra != s->hints) {
+        free(s->hints);
+        s->hints = extra_count > 0 ? (uint32_t *)malloc(sizeof(uint32_t) * (size_t)extra_count) : NULL;
+        s->nhints = s->hints ? extra_count : 0;
+        if (s->hints) memcpy(s->hints, extra, sizeof(uint32_t) * (size_t)extra_count);
+    }
+    // Dynamic code: the hints wait until their code is in memory and has run.
+    if (s->dyn) return recompile(s, NULL, 0);
+    return recompile(s, extra, extra_count);
+}
+
+// With dynamic code: recompiles from memory as it is now, with the hints and
+// everything the interpreter has run so far.
+static void recompile_now(dos *s) {
+    int n = s->nhints + s->missed_count;
+    uint32_t *e = (uint32_t *)malloc(sizeof(uint32_t) * (size_t)(n + 1));
+    if (!e) return;
+    int c = 0;
+    for (int i = 0; i < s->nhints; i++) {
+        uint32_t a = lin((uint16_t)(s->hints[i] >> 16), (uint16_t)s->hints[i]);
+        if (s->ran_pages[a >> 11] >> ((a >> 8) & 7) & 1) e[c++] = s->hints[i];  // its 256 bytes have run code
+    }
+    for (int i = 0; i < s->missed_cap; i++) if (s->missed[i]) e[c++] = s->missed[i] - 1;
+    recompile(s, e, c);
+    free(e);
+    s->compiled_missed = s->missed_count;
+    s->compiled_steps = s->interp_steps;
+}
+
+static int recompile(dos *s, const uint32_t *extra, int extra_count) {
     pg_native_free(&s->native);
     s->native_ok = 0;
+    if (s->dyn) {
+        if (!s->codemap) s->codemap = (uint8_t *)calloc((1 << 17) + 8, 1);
+        else memset(s->codemap, 0, 1 << 17);
+        if (!s->dirtymap) s->dirtymap = (uint8_t *)calloc((1 << 17) + 8, 1);
+        else memset(s->dirtymap, 0, 1 << 17);
+        s->cpu.codemap = NULL;
+        s->cpu.dirtymap = s->dirtymap;
+        s->code_changes += (int)(s->cpu.dirty_count != 0);
+        s->cpu.dirty_count = 0;
+        if (!s->codemap || !s->dirtymap) return 0;
+    }
     int count = 1 + (extra_count > 0 ? extra_count : 0);
     uint32_t *entries = (uint32_t *)malloc(sizeof(uint32_t) * (size_t)count);
     if (!entries) { snprintf(s->status_text, sizeof s->status_text, "Out of memory"); return 0; }
@@ -1237,6 +1568,8 @@ int dos_recompile(dos *s, const uint32_t *extra, int extra_count) {
     // Stop on the exact instruction where a slice's budget runs out, as the
     // interpreter does.
     cfg.check_every_instruction = 1;
+    cfg.model = s->cpu.model;
+    cfg.guard = s->dyn;
     double t0 = now_ms();
     pg_recomp_result res;
     int rc = pg_x86_recompile(&cfg, &res);
@@ -1253,6 +1586,8 @@ int dos_recompile(dos *s, const uint32_t *extra, int extra_count) {
         return 0;
     }
     s->native_ok = 1;
+    if (s->dyn) s->cpu.codemap = s->codemap;
+    s->compiles++;
     snprintf(s->status_text, sizeof s->status_text, "Recompiled %d instructions (%.0f ms) and compiled them (%.0f ms)",
              res.instructions, t1 - t0, t2 - t1);
     return 1;

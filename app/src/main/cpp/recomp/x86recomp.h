@@ -20,6 +20,8 @@ typedef struct {
     const uint32_t *entries;  // CS << 16 | IP
     int entry_count;
     int check_every_instruction;
+    int model;                // 0: 8088, 1: 80286 real mode (x86.model)
+    int guard;                // stop before each instruction once z->code_dirty is set
 } pg_x86_config;
 
 int pg_x86_recompile(const pg_x86_config *cfg, pg_recomp_result *out);

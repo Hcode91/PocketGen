@@ -43,7 +43,9 @@ add_library(pocketgen SHARED
     board/nes.c
     board/sms.c
     board/a78.c
-    board/dos.c
+    board/dos.c board/vga.c board/opl2.cpp
+    third_party/ymfm/ymfm_opl.cpp
+    third_party/ymfm/ymfm_pcm.cpp
     board/dos_touch.c
     x86/x86.c
     recomp/x86recomp.c
@@ -91,5 +93,6 @@ add_library(pocketgen SHARED
     ${CMAKE_CURRENT_BINARY_DIR}/x86rt_text.c)
 target_compile_options(pocketgen PRIVATE -O2 -Wall)
 set_source_files_properties(third_party/ymfm/ymfm_opm.cpp third_party/ymfm/ymfm_opn.cpp
-    third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp PROPERTIES COMPILE_OPTIONS "-w")
+    third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp third_party/ymfm/ymfm_opl.cpp
+    third_party/ymfm/ymfm_pcm.cpp PROPERTIES COMPILE_OPTIONS "-w")
 target_link_libraries(pocketgen tcc log m)

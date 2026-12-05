@@ -84,6 +84,20 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   compile quickly, the recompiler starts again without guessing and leaves the rest to the
   learned entry points.
 - Fire Pro Wrestling 3: Legend Bout (1992 PC Engine). Add your `.pce` file.
+- WWF WrestleMania (1991 DOS version). Add the game folder, or a zip of it (WWF.EXE with WWF.1 and
+  WWF.2). The DOS board now has an EGA / VGA display (`board/vga.c`: the four planes with the
+  graphics controller's write and read modes and latches, chain-4 and unchained 256-colour modes,
+  the attribute palette and the DAC, line compare and panning), an AdLib (ymfm's OPL2) and a CPU
+  clock set per game (this one runs at eight times the PC's 4.77 MHz). The program is
+  PKLITE-packed, so it is recompiled as it unpacks: code is translated from memory once it has run,
+  each translated instruction checks that its bytes are unchanged (a rewritten one goes back to
+  the interpreter), and new code is recompiled every couple of seconds while it keeps appearing.
+- WWF European Rampage Tour (1992 DOS version). Add the folder, or a zip of it, started by
+  WWF.COM. It needs a 286: the CPU core has an 80286 real-mode model (`tools/gen_x86.py` writes it
+  next to the 8088 one: the 186 instructions, ENTER / LEAVE, shifts by an immediate, shift counts
+  masked to five bits, PUSH SP, the flags' top bits reading 0, INT 6 for undefined opcodes, SMSW),
+  which the game's protection decryption depends on. DOS now does EXEC (WWF.COM starts WWF.EXE),
+  with the child's environment and program path.
 
 ## Tap-to-pick menus
 
@@ -107,7 +121,9 @@ the scrolling wrestler grid), Thunder Pro Wrestling Retsuden (mode, players, the
 grid, EXCITING's rules, round card), Kinnikuman (mode, characters, the story between bouts), Steel
 Cage Challenge (every GAME SELECTION page, wrestlers, the announcer), Fire Pro Wrestling 3 (every
 field of the settings screen, both wrestler picks, match card) and Super Fire Pro Wrestling 2 (mode
-grid, match type, exhibition rules, wrestlers, match card). A tap that lands while a game flickers
+grid, match type, exhibition rules, wrestlers, match card), WrestleMania on DOS (the intro, menu,
+the three wrestlers' bios, the TV before a match and its replies) and European Rampage Tour (menu,
+controls, both team picks, the event centre). A tap that lands while a game flickers
 between screens waits up to half a second for the menu to come back.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
@@ -164,7 +180,9 @@ Each game APK contains the user's own game file, so it is for their own devices 
 - `tests/a78`: the same for `.a78` files.
 - `tests/x86sst`: runs the 8088 SingleStepTests (v2) against the 8086 core
   (`convert.py <suite>/v2 tests.bin 300`, then `sst tests.bin`).
-- `tests/dos`: plays a zipped-and-unpacked DOS game headless, native vs interpreter.
+- `tests/dos`: plays a zipped-and-unpacked DOS game headless, native vs interpreter (`KEYS=` key
+  scripts, `SPEED=`, `CPU286=`, `DYN=` for dynamic code); `dprobe` runs one on the interpreter with
+  keys, taps and menus, snapshots, memory dumps, the services it calls and an instruction trace.
 - `tests/md`, `tests/gb`, `tests/wwfwfest`, `tests/snes`: the same frame-by-frame native vs
   interpreter runs for the Mega Drive, Game Boy, WrestleFest and Super Nintendo boards
   (these, `tests/nes` and `tests/pce` take `SCRIPT=` key scripts and `LEARNED=` entry points; the

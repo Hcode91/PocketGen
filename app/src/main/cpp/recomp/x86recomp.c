@@ -133,7 +133,7 @@ static int decode(const pg_x86_config *cfg, uint16_t cs, uint16_t ip, insn *in) 
         break;
     }
     in->op = b;
-    const pg_x86_op *info = &pg_x86_ops[b];
+    const pg_x86_op *info = cfg->model ? &pg_x286_ops[b] : &pg_x86_ops[b];
     if (!info->valid) return 0;
     in->mod = 3;
     if (info->modrm) {
@@ -153,8 +153,8 @@ static int decode(const pg_x86_config *cfg, uint16_t cs, uint16_t ip, insn *in) 
         }
     }
     if (info->valid == 2) {
-        int g = pg_x86_group_index[b];
-        info = &pg_x86_groups[g][in->reg];
+        int g = cfg->model ? pg_x286_group_index[b] : pg_x86_group_index[b];
+        info = cfg->model ? &pg_x286_groups[g][in->reg] : &pg_x86_groups[g][in->reg];
         if (!info->valid) return 0;
     }
     in->info = info;
@@ -170,6 +170,13 @@ static int decode(const pg_x86_config *cfg, uint16_t cs, uint16_t ip, insn *in) 
         if (lo < 0 || hi < 0) return 0;
         in->imm = info->imm == 4 ? (int16_t)(lo | hi << 8) : (lo | hi << 8);
         break;
+    case 6: {
+        int b0 = byte_at(cfg, cs, p++), b1 = byte_at(cfg, cs, p++), b2 = byte_at(cfg, cs, p++);
+        if (b0 < 0 || b1 < 0 || b2 < 0) return 0;
+        in->imm = b0 | b1 << 8;
+        in->imm2 = (uint16_t)b2;
+        break;
+    }
     case 5: {
         int b0 = byte_at(cfg, cs, p++), b1 = byte_at(cfg, cs, p++), b2 = byte_at(cfg, cs, p++), b3 = byte_at(cfg, cs, p++);
         if (b0 < 0 || b1 < 0 || b2 < 0 || b3 < 0) return 0;
@@ -256,6 +263,8 @@ static void emit_body(sb *s, const insn *in) {
             sb_printf(s, "%d", in->op);
         } else if (TOK("@REG")) {
             sb_printf(s, "%d", in->reg);
+        } else if (TOK("@THIS")) {
+            sb_printf(s, "(uint16_t)0x%X", (unsigned)in->ip);
         } else if (TOK("@REP")) {
             sb_printf(s, "%d", in->rep);
         } else {
@@ -327,7 +336,14 @@ int pg_x86_recompile(const pg_x86_config *cfg, pg_recomp_result *out) {
         insn in;
         decode(cfg, (uint16_t)(k >> 16), (uint16_t)k, &in);
         sb_printf(&s, "  L_%08X:\n", (unsigned)k);
-        if (cfg->check_every_instruction) sb_printf(&s, "    if (z->cyc >= until) { z->ip = 0x%X; return; }\n", (unsigned)in.ip);
+        if (cfg->guard) {
+            // the instruction's bytes, as one window of the dirty map
+            uint32_t a = lin(in.cs, in.ip);
+            unsigned len = (unsigned)in.len;
+            sb_printf(&s, "    if (z->cyc >= until) { z->ip = 0x%X; return; }\n", (unsigned)in.ip);
+            sb_printf(&s, "    if ((*(const uint32_t *)(z->dirtymap + 0x%X) >> %u) & 0x%XU) { z->ip = 0x%X; pg_fallback(z); continue; }\n",
+                      (unsigned)(a >> 3), (unsigned)(a & 7), (unsigned)((1u << len) - 1), (unsigned)in.ip);
+        } else if (cfg->check_every_instruction) sb_printf(&s, "    if (z->cyc >= until) { z->ip = 0x%X; return; }\n", (unsigned)in.ip);
         int cyc = (in.mod == 3 ? in.info->cyc : in.info->mcyc) + 2 * in.prefixes;
         sb_printf(&s, "    z->ip = 0x%X; z->cyc += %d;\n    ", (unsigned)in.next, cyc);
         emit_body(&s, &in);

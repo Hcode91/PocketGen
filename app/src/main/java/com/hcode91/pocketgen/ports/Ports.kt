@@ -225,6 +225,61 @@ object Ports {
             folders = true,
             packFolder = { ctx, uri, out -> DosNative.zipFolder(ctx, uri, "MLW2.EXE", out) },
         ),
+        "wwf-wrestlemania-1991" to Port(
+            filesHint = "your WWF WrestleMania DOS game: its folder, or a zip of it (WWF.EXE with WWF.1 and WWF.2)",
+            check = { ctx, uri -> DosNative.check(ctx, uri, "WWF.EXE") },
+            newCore = { DosCore("WWF WrestleMania", "WWF.EXE", wrestleMania91) },
+            folders = true,
+            packFolder = { ctx, uri, out -> DosNative.zipFolder(ctx, uri, "WWF.EXE", out) },
+        ),
+        "wwf-european-rampage-tour" to Port(
+            filesHint = "your WWF European Rampage Tour DOS game: its folder, or a zip of it (started by WWF.COM, " +
+                "with WWF.EXE)",
+            check = { ctx, uri -> DosNative.check(ctx, uri, "WWF.COM") },
+            newCore = { DosCore("WWF European Rampage Tour", "WWF.COM", europeanRampage) },
+            folders = true,
+            packFolder = { ctx, uri, out -> DosNative.zipFolder(ctx, uri, "WWF.COM", out) },
+        ),
+    )
+
+    // WrestleMania (1991): VGA (it draws in EGA modes with the VGA's colours),
+    // a fast PC, PKLITE-packed. Player 1's keys: Q / A / O / P and Space; no
+    // joystick (pressing fire on one starts its calibration).
+    private val wrestleMania91 = DosSetup(
+        speed = 8, dynamic = true, joystick = false,
+        keys = intArrayOf(
+            DosNative.key(DosNative.UP, 0x10), DosNative.key(DosNative.DOWN, 0x1E),
+            DosNative.key(DosNative.LEFT, 0x18), DosNative.key(DosNative.RIGHT, 0x19),
+            DosNative.key(DosNative.SELECT, 0x39), DosNative.key(DosNative.ESC, 0x01),
+            DosNative.key(DosNative.KEY1, 0x32), DosNative.key(DosNative.KEY2, 0x21),
+        ),
+        controls = ControlLayout(
+            up = DosNative.UP, down = DosNative.DOWN, left = DosNative.LEFT, right = DosNative.RIGHT,
+            actions = listOf("FIRE" to DosNative.SELECT),
+            topLeft = "ESC" to DosNative.ESC,
+            topRight = "MUSIC" to DosNative.KEY1,
+            rightKeys = listOf("FX" to DosNative.KEY2),
+            tapMenus = true,
+        ),
+    )
+
+    // European Rampage Tour: a 286 with VGA; the arrows and Space (Return also
+    // picks in the menus). Its code is loaded and decrypted at run time.
+    private val europeanRampage = DosSetup(
+        cpu286 = true, speed = 8, dynamic = true, joystick = true,
+        keys = intArrayOf(
+            DosNative.key(DosNative.UP, 0x48), DosNative.key(DosNative.DOWN, 0x50),
+            DosNative.key(DosNative.LEFT, 0x4B), DosNative.key(DosNative.RIGHT, 0x4D),
+            DosNative.key(DosNative.SELECT, 0x39), DosNative.key(DosNative.KEY1, 0x1C),
+            DosNative.key(DosNative.ESC, 0x01),
+        ),
+        controls = ControlLayout(
+            up = DosNative.UP, down = DosNative.DOWN, left = DosNative.LEFT, right = DosNative.RIGHT,
+            actions = listOf("RETURN" to DosNative.KEY1, "FIRE" to DosNative.SELECT),
+            topLeft = "ESC" to DosNative.ESC,
+            topRight = "RETURN" to DosNative.KEY1,
+            tapMenus = true,
+        ),
     )
 
     fun get(gameId: String): Port? = ports[gameId]

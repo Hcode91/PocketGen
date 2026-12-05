@@ -9,7 +9,22 @@
 
 // MicroLeague Wrestling, played by tapping: Tandy, player 1 on the keyboard,
 // player 2 on the computer, into a match, picking moves from the list.
+// KEYS=file instead: lines "frame scancode" (hex; 80 bit = release).
+static int nk = -1, kf[4096];
+static unsigned kc[4096];
+
 static void script(dos *s, int f) {
+    if (nk < 0) {
+        nk = 0;
+        FILE *k = getenv("KEYS") ? fopen(getenv("KEYS"), "r") : NULL;
+        while (k && nk < 4096 && fscanf(k, "%d %x", &kf[nk], &kc[nk]) == 2) nk++;
+        if (k) fclose(k);
+        if (!getenv("KEYS")) nk = 0;
+    }
+    if (getenv("KEYS")) {
+        for (int i = 0; i < nk; i++) if (kf[i] == f) dos_key(s, (uint8_t)kc[i]);
+        return;
+    }
     static const struct { int f, x, y; } taps[] = {
         {100, 120, 26},                 // "2. Tandy 16 color"
         {700, 320, 30}, {1000, 320, 30}, {1300, 320, 30}, {1700, 320, 30},
@@ -41,6 +56,13 @@ int main(int argc, char **argv) {
         const char *err;
         dos *a = dos_create(argv[1], argv[2], &err), *b = dos_create(argv[1], argv[2], &err);
         if (!a || !b) { printf("error: %s\n", err); return 1; }
+        dos *both[2] = {a, b};
+        for (int i = 0; i < 2; i++) {
+            if (getenv("CPU286")) dos_set_cpu(both[i], 1);
+            if (getenv("SPEED")) dos_set_speed(both[i], atoi(getenv("SPEED")));
+            if (getenv("DYN")) dos_set_dynamic_code(both[i], 1);
+            if (getenv("NOJOY")) dos_set_joystick(both[i], 0);
+        }
         dos_recompile(a, learned, nlearned);
         printf("pass %d: %s (%s)\n", pass, a->status_text, a->native_ok ? "native" : "interpreter");
         static uint32_t pa[DOS_W * DOS_H], pb[DOS_W * DOS_H];
@@ -62,8 +84,8 @@ int main(int argc, char **argv) {
             }
             if (pass == 1 && f % 900 == 899) { char p[512]; snprintf(p, sizeof p, "%s/frame%05d.ppm", argv[4], f + 1); ppm(p, pa); }
         }
-        printf("  frames differing native vs interpreter: %d; interpreter steps %lu; audio rms %.0f; hle %lu\n", diffs, a->interp_steps,
-               ns ? __builtin_sqrt(rms / ns) : 0.0, a->hle_calls);
+        printf("  frames differing native vs interpreter: %d; interpreter steps %lu; audio rms %.0f; hle %lu; compiles %d, code changes %d; %s\n", diffs,
+               a->interp_steps, ns ? __builtin_sqrt(rms / ns) : 0.0, a->hle_calls, a->compiles, a->code_changes, a->status_text);
         uint32_t got[1 << 16];
         int n = dos_take_missed(a, got, 1 << 16);
         for (int i = 0; i < n && nlearned < (1 << 16); i++) {

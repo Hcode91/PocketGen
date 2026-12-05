@@ -5,7 +5,11 @@
 
 // Executes one instruction (with its prefixes). Interrupts are the caller's
 // business: see x86_take_interrupts.
-void x86_exec(x86 *z);
+void x86_exec88(x86 *z);
+void x86_exec286(x86 *z);
+static inline void x86_exec(x86 *z) {
+    if (z->model) x86_exec286(z); else x86_exec88(z);
+}
 
 // Takes a pending hardware interrupt if IF allows it.
 static inline void x86_take_interrupts(x86 *z) {

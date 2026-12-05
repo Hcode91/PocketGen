@@ -880,6 +880,76 @@ static const tm_menu fp3[] = {
 };
 
 // ---------------------------------------------------------------------------
+// WWF WrestleMania (DOS, 1991). Linear addresses (the program always loads
+// at the same place). The word at $13F4 is the routine running the screen:
+// 1CEA the arena intro (fire starts), 2E4C the menu (cursor $342A: 0 COMPETE
+// FOR BELT, 1 PRACTICE) and the loading screen ($0B56 is 1 there), 137A / 16A4 / 19CE the bios of the three wrestlers
+// you can be (left / right turn the page, fire picks), 2E8C the TV before a
+// match (and PLAYER 1 SELECT): $2F75 1 and $2F6F 0 while a reply is being chosen. Keys are the
+// board's input bits (Q / A / O / P / Space in this game's key map).
+
+#define DOS_UP 0x01
+#define DOS_DOWN 0x02
+#define DOS_LEFT 0x04
+#define DOS_RIGHT 0x08
+#define DOS_FIRE 0x10
+#define WM91_AT(lo, hi) {0x13F4, 0xFF, lo, 0}, {0x13F5, 0xFF, hi, 0}
+static const tm_item wm91_menu[] = {
+    PICK(120, 78, 520, 114, 0),             // COMPETE FOR BELT
+    PICK(120, 122, 520, 150, 1),            // PRACTICE
+};
+static const tm_item wm91_pages[] = {
+    PRESS(0, 0, 200, 200, DOS_LEFT),        // the wrestler before
+    PRESS(200, 0, 440, 200, DOS_FIRE),      // this one
+    PRESS(440, 0, 640, 200, DOS_RIGHT),     // the next
+};
+#define WM91_BIO(lo, hi) \
+    {.name = "wrestlers", .when = {WM91_AT(lo, hi)}, .nwhen = 2, NO_CURSOR, ITEMS(wm91_pages), .hold = 6}
+static const tm_menu wm91[] = {
+    {.name = "intro", .when = {WM91_AT(0xEA, 0x1C)}, .nwhen = 2, NO_CURSOR, .anywhere = DOS_FIRE, .hold = 6},
+    {.name = "menu", .when = {WM91_AT(0x4C, 0x2E), {0x0B56, 0xFF, 0, 0}}, .nwhen = 3, .cursor = 0x342A, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = DOS_UP, .next = DOS_DOWN, .confirm = DOS_FIRE, ITEMS(wm91_menu), .hold = 6, .settle = 6},
+    WM91_BIO(0x7A, 0x13),
+    WM91_BIO(0xA4, 0x16),
+    WM91_BIO(0xCE, 0x19),
+    {.name = "reply", .when = {WM91_AT(0x8C, 0x2E), {0x2F75, 0xFF, 1, 0}, {0x2F6F, 0xFF, 0, 0}}, .nwhen = 4, NO_CURSOR,
+     ITEMS(wm91_pages), .hold = 6},
+    {.name = "TV", .when = {WM91_AT(0x8C, 0x2E)}, .nwhen = 2, NO_CURSOR, .anywhere = DOS_FIRE, .hold = 6},
+};
+
+// ---------------------------------------------------------------------------
+// WWF European Rampage Tour (DOS, 1992), started by WWF.COM. Linear
+// addresses; the screens are told apart by the return addresses at the
+// bottom of the game's stack ($126CC-$126CF): 1E96 / 06CF the menu (cursor
+// $45F6), 1E99 / 06CF the choice of controls, 0213 / 06CF centring the
+// joystick, 1F05 / 06DE picking the first wrestler (cursor $E4A0: Savage,
+// Warrior, Hogan, Hart) and 1FB1 / 06DE his partner ($E4A2), 06FA in $126CE
+// the event centre. The menu is moved with the
+// arrows; Space (or fire) picks.
+
+#define ERT_AT(lo, hi, lo2, hi2) {0x126CC, 0xFF, lo, 0}, {0x126CD, 0xFF, hi, 0}, {0x126CE, 0xFF, lo2, 0}, {0x126CF, 0xFF, hi2, 0}
+static const tm_item ert_menu[] = {
+    PICK(30, 94, 610, 118, 0),              // 1P TAG TEAM CONTEST
+    PICK(30, 130, 610, 154, 1),             // 2P TAG TEAM CONTEST
+    PICK(30, 166, 610, 192, 2),             // 2P PRACTICE MATCH
+};
+static const tm_item ert_team[] = {
+    PICK(0, 0, 150, 84, 0), PICK(150, 0, 320, 84, 1), PICK(320, 0, 490, 84, 2), PICK(490, 0, 640, 84, 3),
+};
+static const tm_menu ert[] = {
+    {.name = "menu", .when = {ERT_AT(0x96, 0x1E, 0xCF, 0x06)}, .nwhen = 4, .cursor = 0x45F6, .mask = 0xFF,
+     .cursor2 = TM_NONE, .prev = DOS_UP, .next = DOS_DOWN, .confirm = DOS_FIRE, ITEMS(ert_menu), .hold = 6, .settle = 6},
+    {.name = "controls", .when = {ERT_AT(0x99, 0x1E, 0xCF, 0x06)}, .nwhen = 4, NO_CURSOR, .anywhere = DOS_FIRE, .hold = 6},
+    {.name = "joystick", .when = {ERT_AT(0x13, 0x02, 0xCF, 0x06)}, .nwhen = 4, NO_CURSOR, .anywhere = DOS_FIRE, .hold = 6},
+    {.name = "first wrestler", .when = {ERT_AT(0x05, 0x1F, 0xDE, 0x06)}, .nwhen = 4, .cursor = 0xE4A0, .mask = 0xFF,
+     .cursor2 = TM_NONE, .prev = DOS_LEFT, .next = DOS_RIGHT, .confirm = DOS_FIRE, ITEMS(ert_team), .hold = 6, .settle = 6},
+    {.name = "partner", .when = {ERT_AT(0xB1, 0x1F, 0xDE, 0x06)}, .nwhen = 4, .cursor = 0xE4A2, .mask = 0xFF,
+     .cursor2 = TM_NONE, .prev = DOS_LEFT, .next = DOS_RIGHT, .confirm = DOS_FIRE, ITEMS(ert_team), .hold = 6, .settle = 6},
+    {.name = "event centre", .when = {{0x126CE, 0xFF, 0xFA, 0}, {0x126CF, 0xFF, 0x06, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = DOS_FIRE, .hold = 6},
+};
+
+// ---------------------------------------------------------------------------
 // Kinnikuman: Dirty Challenger (Super NES, 1992). The screens are told apart
 // by the call stack at $03F8-$03FF: $03FC/$03FD 9B D9 on the title menu
 // (cursor $03FA), CB D9 on the 1P menu (same cursor), $03FC B1 on the
@@ -978,6 +1048,8 @@ const tm_game tm_games[] = {
     GAME("gb-a8a43013", tks),
     GAME("gb-8ece1c04", ws2),
     GAME("snes-17c027c4", swm),
+    GAME("dos-6437810e", wm91),
+    GAME("dos-94a19995", ert),
     GAME("snes-8fac5efd", sfp2),
     GAME("pce-534e8808", fp3),
     GAME("nes-449e6557", scc),

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "board/dos.h"
+#include "touch/tapmenu.h"
 
 #define FN(name) Java_com_hcode91_pocketgen_ports_DosNative_##name
 
@@ -51,7 +52,7 @@ JNIEXPORT jint JNICALL FN(runFrame)(JNIEnv *env, jclass cls, jlong h, jint input
     dos *n = (dos *)(intptr_t)h;
     static uint32_t px[DOS_W * DOS_H];
     static int16_t snd[DOS_MAX_SAMPLES];
-    dos_set_inputs(n, (uint32_t)inputs);
+    dos_set_inputs(n, (uint32_t)inputs | (n->has_menus ? tm_frame(n) : 0));
     int count = dos_run_frame(n, px, snd);
     jsize cap = (*env)->GetArrayLength(env, audio);
     if (count > cap) count = cap;
@@ -74,10 +75,45 @@ JNIEXPORT jintArray JNICALL FN(takeMissed)(JNIEnv *env, jclass cls, jlong h) {
 JNIEXPORT void JNICALL FN(destroy)(JNIEnv *env, jclass cls, jlong h) {
     (void)env;
     (void)cls;
+    tm_detach((void *)(intptr_t)h);
     dos_destroy((dos *)(intptr_t)h);
+}
+
+// The PC each game expects: cpu 0 = 8088, 1 = 286; speed: multiple of
+// 4.77 MHz; dynamic: recompile code as it appears (packed programs);
+// joystick: whether one is plugged in; keys: see dos_set_keymap (empty:
+// the default). Call before recompile.
+JNIEXPORT void JNICALL FN(configure)(JNIEnv *env, jclass cls, jlong h, jint cpu, jint speed, jboolean dynamic,
+                                     jboolean joystick, jintArray keys) {
+    (void)cls;
+    dos *n = (dos *)(intptr_t)h;
+    dos_set_cpu(n, cpu);
+    dos_set_speed(n, speed);
+    dos_set_dynamic_code(n, dynamic);
+    dos_set_joystick(n, joystick);
+    jsize count = keys ? (*env)->GetArrayLength(env, keys) : 0;
+    if (count > 0 && count <= 24) {
+        uint32_t k[24];
+        (*env)->GetIntArrayRegion(env, keys, 0, count, (jint *)k);
+        dos_set_keymap(n, k, count);
+    }
+}
+
+static uint8_t tm_peek_board(void *b, uint32_t a) { return ((dos *)b)->mem[a & 0xFFFFF]; }
+
+// Tap-to-pick menus for the loaded game, by its content id. Returns whether it has any.
+JNIEXPORT jboolean JNICALL FN(setMenus)(JNIEnv *env, jclass cls, jlong h, jstring id) {
+    (void)cls;
+    const char *s = (*env)->GetStringUTFChars(env, id, NULL);
+    dos *n = (dos *)(intptr_t)h;
+    n->has_menus = tm_attach(n, s, tm_peek_board);
+    (*env)->ReleaseStringUTFChars(env, id, s);
+    return n->has_menus ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL FN(touch)(JNIEnv *env, jclass cls, jlong h, jint x, jint y) {
     (void)env; (void)cls;
-    dos_touch((dos *)(intptr_t)h, x, y);
+    dos *n = (dos *)(intptr_t)h;
+    if (n->has_menus) tm_tap(n, x, y);
+    else dos_touch(n, x, y);
 }

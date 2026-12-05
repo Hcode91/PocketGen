@@ -50,23 +50,47 @@ typedef struct x86 {
     uint8_t redirected;
     // Instruction start, for HLE traps and faults.
     uint16_t op_cs, op_ip;
+    // 0: 8088; 1: 80286 in real mode (186 instructions, flags bits 12-15
+    // read as 0, shift counts masked to 5 bits, PUSH SP pushes the old SP).
+    uint8_t model;
+    // Video memory behind A0000-AFFFF when set (EGA / VGA planes).
+    uint8_t vga_on;
+    uint8_t (*vga_rd)(struct x86 *z, uint32_t a);
+    void (*vga_wr)(struct x86 *z, uint32_t a, uint8_t v);
+    // Bytes the recompiled code was made from (one bit per byte, NULL when
+    // not watched). A write that changes one marks it in dirtymap, and the
+    // recompiled code runs that instruction on the interpreter from then on.
+    uint8_t *codemap, *dirtymap;
+    unsigned long dirty_count;
 } x86;
 
 #define B8(z, n) (((uint8_t *)&(z)->r[(n) & 3])[(n) >> 2])
 #define SEGB(z, s) ((uint32_t)(z)->sreg[s] << 4)
 
+static inline uint8_t rdl(x86 *z, uint32_t a) {
+    if (z->vga_on && (a >> 16) == 0xA) return z->vga_rd(z, a);
+    return z->mem[a];
+}
+static inline void wrl(x86 *z, uint32_t a, uint8_t v) {
+    if (z->vga_on && (a >> 16) == 0xA) { z->vga_wr(z, a, v); return; }
+    if (z->codemap && (z->codemap[a >> 3] >> (a & 7) & 1) && z->mem[a] != v) {
+        z->dirtymap[a >> 3] |= (uint8_t)(1 << (a & 7));
+        z->dirty_count++;
+    }
+    z->mem[a] = v;
+}
 static inline uint8_t rd8(x86 *z, uint32_t segb, uint16_t off) {
-    return z->mem[(segb + off) & 0xFFFFF];
+    return rdl(z, (segb + off) & 0xFFFFF);
 }
 static inline uint16_t rd16(x86 *z, uint32_t segb, uint16_t off) {
-    return (uint16_t)(z->mem[(segb + off) & 0xFFFFF] | z->mem[(segb + (uint16_t)(off + 1)) & 0xFFFFF] << 8);
+    return (uint16_t)(rdl(z, (segb + off) & 0xFFFFF) | rdl(z, (segb + (uint16_t)(off + 1)) & 0xFFFFF) << 8);
 }
 static inline void wr8(x86 *z, uint32_t segb, uint16_t off, uint8_t v) {
-    z->mem[(segb + off) & 0xFFFFF] = v;
+    wrl(z, (segb + off) & 0xFFFFF, v);
 }
 static inline void wr16(x86 *z, uint32_t segb, uint16_t off, uint16_t v) {
-    z->mem[(segb + off) & 0xFFFFF] = (uint8_t)v;
-    z->mem[(segb + (uint16_t)(off + 1)) & 0xFFFFF] = (uint8_t)(v >> 8);
+    wrl(z, (segb + off) & 0xFFFFF, (uint8_t)v);
+    wrl(z, (segb + (uint16_t)(off + 1)) & 0xFFFFF, (uint8_t)(v >> 8));
 }
 
 static inline uint8_t in8(x86 *z, uint16_t p) { return z->port_in(z, p); }
@@ -278,8 +302,9 @@ static inline unsigned shift(x86 *z, int op, unsigned v, unsigned count, int bit
 // ---------------------------------------------------------------------------
 // Control transfer
 
+#define FLAGS_FIXED(z) ((z)->model ? 0x0002 : 0xF002)
 static inline void x86_interrupt(x86 *z, int n) {
-    push16(z, (uint16_t)(z->flags | 0xF002));
+    push16(z, (uint16_t)(z->flags | FLAGS_FIXED(z)));
     push16(z, z->sreg[CS]);
     push16(z, z->ip);
     z->flags &= (uint16_t)~(F_IF | F_TF);
@@ -495,6 +520,67 @@ static inline int cond(x86 *z, int c) {
 }
 
 static inline void load_flags(x86 *z, uint16_t v) {
-    z->flags = (uint16_t)((v & 0x0FD5) | 0xF002);
+    z->flags = (uint16_t)((v & 0x0FD5) | FLAGS_FIXED(z));
+}
+
+// ---------------------------------------------------------------------------
+// 80186 / 80286 additions
+
+// Faults on the 286 return to the faulting instruction.
+static inline void fault_at(x86 *z, int n, uint16_t ip) {
+    z->ip = ip;
+    x86_interrupt(z, n);
+    z->redirected = 1;
+}
+static inline void op_pusha(x86 *z) {
+    uint16_t sp = z->r[SP];
+    push16(z, z->r[AX]); push16(z, z->r[CX]); push16(z, z->r[DX]); push16(z, z->r[BX]);
+    push16(z, sp); push16(z, z->r[BP]); push16(z, z->r[SI]); push16(z, z->r[DI]);
+}
+static inline void op_popa(x86 *z) {
+    z->r[DI] = pop16(z); z->r[SI] = pop16(z); z->r[BP] = pop16(z); (void)pop16(z);
+    z->r[BX] = pop16(z); z->r[DX] = pop16(z); z->r[CX] = pop16(z); z->r[AX] = pop16(z);
+}
+static inline uint16_t imul3(x86 *z, uint16_t a, uint16_t b) {
+    int32_t r = (int32_t)(int16_t)a * (int16_t)b;
+    setf(z, F_CF | F_OF, r != (int16_t)r);
+    return (uint16_t)r;
+}
+static inline void op_enter(x86 *z, uint16_t size, uint8_t level) {
+    level &= 31;
+    push16(z, z->r[BP]);
+    uint16_t frame = z->r[SP];
+    if (level) {
+        for (int i = 1; i < level; i++) { z->r[BP] = (uint16_t)(z->r[BP] - 2); push16(z, rd16(z, SEGB(z, SS), z->r[BP])); }
+        push16(z, frame);
+    }
+    z->r[BP] = frame;
+    z->r[SP] = (uint16_t)(z->r[SP] - size);
+}
+static inline void op_leave(x86 *z) {
+    z->r[SP] = z->r[BP];
+    z->r[BP] = pop16(z);
+}
+static inline void op_ins(x86 *z, int size, int rep) {
+    int d = dstep(z, size);
+    if (rep && !z->r[CX]) return;
+    do {
+        if (size == 1) wr8(z, SEGB(z, ES), z->r[DI], in8(z, z->r[DX]));
+        else wr16(z, SEGB(z, ES), z->r[DI], in16(z, z->r[DX]));
+        z->r[DI] = (uint16_t)(z->r[DI] + d);
+        z->cyc += 8;
+        if (rep) z->r[CX]--;
+    } while (rep && z->r[CX]);
+}
+static inline void op_outs(x86 *z, int size, int rep, uint32_t seg) {
+    int d = dstep(z, size);
+    if (rep && !z->r[CX]) return;
+    do {
+        if (size == 1) out8(z, z->r[DX], rd8(z, seg, z->r[SI]));
+        else out16(z, z->r[DX], rd16(z, seg, z->r[SI]));
+        z->r[SI] = (uint16_t)(z->r[SI] + d);
+        z->cyc += 8;
+        if (rep) z->r[CX]--;
+    } while (rep && z->r[CX]);
 }
 #endif

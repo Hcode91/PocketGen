@@ -13,6 +13,8 @@
 #include "../recomp/native.h"
 #include "../x86/x86.h"
 #include "sn76489.h"
+#include "vga.h"
+#include "opl2.h"
 
 #define DOS_W 640
 #define DOS_H 200
@@ -24,6 +26,11 @@
 typedef struct {
     uint16_t seg, size, owner;  // paragraphs; owner 0 = free
 } dos_block;
+
+typedef struct {
+    uint16_t psp, ss, sp;       // the parent, and its stack at the INT 21h EXEC call
+    uint32_t dta;
+} exec_frame;
 
 typedef struct dos {
     x86 cpu;
@@ -43,6 +50,9 @@ typedef struct dos {
     char find_dir[512], find_pat[16];
     int find_index;
     int exited;
+    exec_frame exec_stack[4];
+    int exec_depth;
+    uint16_t ret_code;
     uint8_t last_error;
 
     // PIC
@@ -61,14 +71,23 @@ typedef struct dos {
     uint8_t port60;
     uint8_t pending_scan;       // second half of an extended key for DOS reads
     uint32_t prev_inputs;
+    uint32_t keymap[24];        // input bit | scancode << 16 | second scancode << 24
+    int nkeymap;
+    int no_joystick;
+    int has_menus;              // tap-to-pick menus attached (jni_dos.c)
+    uint32_t joy_fire;          // input bits that press joystick button 1
     unsigned long joy_start;    // last write to the game port
     unsigned long joy_reads;
     // video (Tandy 1000 / CGA)
     uint8_t mode;               // BIOS mode
     uint8_t mode_ctrl, color_sel, va_index, va[32], crtc_index, crtc[32];
     uint8_t page_reg;
+    pg_vga vga;                 // EGA / VGA modes (0D-13)
     // sound
     pg_sn76489 psg;
+    pg_opl2 *opl;               // AdLib at 388h/389h
+    double opl_phase;           // OPL samples owed, in fractions
+    int32_t opl_last;
     unsigned long psg_next_tick;
     double sample_clock;
     int32_t acc;
@@ -77,6 +96,9 @@ typedef struct dos {
     int16_t samples[DOS_MAX_SAMPLES];
     int sample_count;
 
+    int speed;
+    long trace;
+    int trace_hle;              // debugging: print every host service call                 // debugging: instructions left to print                  // CPU clock as a multiple of 4.77 MHz
     unsigned long frames;
     unsigned long frame_start;
     unsigned long hle_calls;
@@ -86,6 +108,17 @@ typedef struct dos {
     // recompiled code
     pg_native native;
     int native_ok;
+    int native_wanted;          // dos_recompile was asked for
+    int dyn;                    // dynamic code: recompile what runs, from memory
+    uint8_t *codemap;           // bytes the current translation was made from
+    uint8_t *dirtymap;          // ... and those changed since
+    uint8_t ran_pages[512];     // 256-byte pages where code has run (dynamic code)
+    unsigned long compiled_steps;
+    uint32_t *hints;            // learned entry points, kept for recompiles
+    int nhints;
+    int compiled_missed;        // missed_count at the last compile
+    unsigned long next_compile; // frame
+    int compiles, code_changes; // statistics
     int translated;
     unsigned long interp_steps;
     uint32_t *missed;           // learned CS:IP keys run by the interpreter (open hash set)
@@ -105,9 +138,25 @@ enum {
     DOS_KEY1 = 4096, DOS_KEY2 = 8192,
 };
 
+// Per-game keys: each entry is an input bit (low 16 bits) with up to two
+// scancodes (bits 16-23 and 24-31) it holds down. The default is the table
+// above. The joystick (d-pad, fire on DOS_SELECT) can be left unplugged.
+void dos_set_keymap(dos *s, const uint32_t *keys, int n);
+void dos_set_joystick(dos *s, int on);
+
 // root: folder with the game's files; exe: the program to run (e.g. "MLW2.EXE").
 dos *dos_create(const char *root, const char *exe, const char **error);
 void dos_destroy(dos *s);
+// Dynamic code (packed or loaded programs): the recompiler translates code as
+// it is found in memory, recompiling while new code runs; a write to
+// translated code hands that code back to the interpreter until then. Call
+// before dos_recompile.
+void dos_set_dynamic_code(dos *s, int on);
+// 0: 8088 (the default); 1: 80286 in real mode (186/286 instructions).
+// Call before the first frame, and before dos_recompile.
+void dos_set_cpu(dos *s, int model);
+// Runs the CPU `speed` times as fast as the PC's 4.77 MHz (call before the first frame).
+void dos_set_speed(dos *s, int speed);
 int dos_recompile(dos *s, const uint32_t *extra, int extra_count);
 void dos_set_inputs(dos *s, uint32_t bits);
 // Queues a raw scancode (set 1, make or break).
