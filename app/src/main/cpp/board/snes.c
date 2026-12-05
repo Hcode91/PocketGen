@@ -211,6 +211,10 @@ static uint8_t bus_read(void *u, uint32_t a) {
     int idx = (int)(a >> 13);
     uint8_t *p = s->rmap[idx];
     if (p) { s->cpu.cyc += s->speed[idx]; return s->open_bus = p[a & 0x1FFF]; }
+    // Open bus is the last byte the CPU put on the bus. Recompiled code doesn't fetch its
+    // instruction bytes, so take the one the interpreter would have fetched last for the usual
+    // absolute access: the address's high byte.
+    s->open_bus = (uint8_t)(a >> 8);
     if (is_io(a)) { s->cpu.cyc += (unsigned long)io_speed(a); return s->open_bus = io_read(s, a); }
     s->cpu.cyc += s->speed[idx];
     return s->open_bus;

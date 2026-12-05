@@ -7,7 +7,22 @@
 #include <string.h>
 #include "../../app/src/main/cpp/board/pce.h"
 
+// SCRIPT=file: lines "frame keys" (hex, held from that frame on) replace the default input.
+static int nsteps = -1, sf[4096];
+static uint32_t sk[4096];
+
 static uint32_t script(int f) {
+    if (nsteps < 0) {
+        nsteps = 0;
+        FILE *s = getenv("SCRIPT") ? fopen(getenv("SCRIPT"), "r") : NULL;
+        while (s && nsteps < 4096 && fscanf(s, "%d %x", &sf[nsteps], &sk[nsteps]) == 2) nsteps++;
+        if (s) fclose(s);
+    }
+    if (nsteps > 0) {
+        uint32_t k = 0;
+        for (int i = 0; i < nsteps && sf[i] <= f; i++) k = sk[i];
+        return (uint32_t)k;
+    }
     if (f % 150 >= 120 && f % 150 < 126) return PCE_RUN;
     if (f > 1500) {
         uint32_t b = 0;
@@ -43,6 +58,12 @@ int main(int argc, char **argv) {
     int passes = argc > 4 ? atoi(argv[4]) : 3;
     static uint32_t learned[200000];
     int nlearned = 0;
+    if (getenv("LEARNED")) {
+        FILE *lf = fopen(getenv("LEARNED"), "r");
+        unsigned v;
+        while (lf && nlearned < (int)(sizeof learned / sizeof learned[0]) && fscanf(lf, "%x", &v) == 1) learned[nlearned++] = v;
+        if (lf) fclose(lf);
+    }
     for (int pass = 0; pass < passes; pass++) {
         const char *err;
         pce *a = pce_create(img, (uint32_t)size, &err), *b = pce_create(img, (uint32_t)size, &err);

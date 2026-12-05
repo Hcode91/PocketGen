@@ -35,6 +35,8 @@ typedef struct {
     uint8_t scroll_wrap;       // >0: lists that scroll; item value2 counts from the RAM byte at `scroll`,
     uint32_t scroll;           //     modulo scroll_wrap
     uint8_t scroll_cols;       // the list scrolls sideways instead: item value counts from `scroll`
+    int8_t scroll_shift;       // the byte at `scroll` counts in steps of 1 << scroll_shift (negative: it
+                               // counts pages of 1 << -scroll_shift items)
     uint32_t prev, next;       // keys that lower / raise the cursor value
     uint32_t prev2, next2;     // same for the second cursor
     uint32_t confirm;          // pressed once the cursor is on the tapped item (0: just move there)

@@ -7,7 +7,22 @@
 #include <string.h>
 #include "../../app/src/main/cpp/board/md.h"
 
+// SCRIPT=file: lines "frame keys" (hex, held from that frame on) replace the default input.
+static int nsteps = -1, sf[4096];
+static uint32_t sk[4096];
+
 static uint32_t script(int f) {
+    if (nsteps < 0) {
+        nsteps = 0;
+        FILE *s = getenv("SCRIPT") ? fopen(getenv("SCRIPT"), "r") : NULL;
+        while (s && nsteps < 4096 && fscanf(s, "%d %x", &sf[nsteps], &sk[nsteps]) == 2) nsteps++;
+        if (s) fclose(s);
+    }
+    if (nsteps > 0) {
+        uint32_t k = 0;
+        for (int i = 0; i < nsteps && sf[i] <= f; i++) k = sk[i];
+        return (uint32_t)k;
+    }
     // through the menus of Cutie Suzuki no Ringside Angel into a match, then mash
     static const int at[][2] = {{900, MD_START}, {1100, MD_START}, {1400, MD_A}, {1500, MD_A}, {3200, MD_A}, {3300, MD_START}};
     for (unsigned i = 0; i < sizeof at / sizeof at[0]; i++) if (f >= at[i][0] && f < at[i][0] + 6) return (uint32_t)at[i][1];
@@ -46,6 +61,12 @@ int main(int argc, char **argv) {
     int passes = argc > 4 ? atoi(argv[4]) : 3;
     static uint32_t learned[200000];
     int nlearned = 0;
+    if (getenv("LEARNED")) {
+        FILE *lf = fopen(getenv("LEARNED"), "r");
+        unsigned v;
+        while (lf && nlearned < (int)(sizeof learned / sizeof learned[0]) && fscanf(lf, "%x", &v) == 1) learned[nlearned++] = v;
+        if (lf) fclose(lf);
+    }
     for (int pass = 0; pass < passes; pass++) {
         const char *err;
         md *a = md_create(img, size, &err), *b = md_create(img, size, &err);

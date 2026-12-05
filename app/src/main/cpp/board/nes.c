@@ -537,6 +537,12 @@ int nes_recompile(nes *n, const uint32_t *extra, int extra_count) {
     double t0 = now_ms();
     pg_recomp_result res;
     int rc = pg_m6502_recompile(&cfg, &res);
+    if (!rc && res.instructions > 150000 && cfg.window) {
+        // Guessing banks found mostly data: keep to what's known and learned.
+        free(res.source);
+        cfg.no_bank_guess = 1;
+        rc = pg_m6502_recompile(&cfg, &res);
+    }
     free(entries);
     if (rc) { snprintf(n->status_text, sizeof n->status_text, "Recompiler failed; using the interpreter"); return 0; }
     double t1 = now_ms();

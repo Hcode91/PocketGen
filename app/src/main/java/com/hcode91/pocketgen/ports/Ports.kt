@@ -162,6 +162,51 @@ object Ports {
             check = checkSnes,
             newCore = { SnesCore("Super Fire Pro Wrestling") },
         ),
+        "wwf-superstars-1991" to Port(
+            filesHint = "your WWF Superstars Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("WWF Superstars") },
+        ),
+        "shin-nippon-pro-wrestling-toukon-sanjushi" to Port(
+            filesHint = "your Shin Nippon Pro Wrestling: Toukon Sanjushi Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("Shin Nippon Pro Wrestling: Toukon Sanjushi") },
+        ),
+        "wwf-super-wrestlemania" to Port(
+            filesHint = "your WWF Super WrestleMania Super Nintendo cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("WWF Super WrestleMania") },
+        ),
+        "thunder-pro-wrestling-retsuden" to Port(
+            filesHint = "your Thunder Pro Wrestling Retsuden Mega Drive cartridge (.md, .bin, .gen or .smd)",
+            check = checkMd,
+            newCore = { MdCore("Thunder Pro Wrestling Retsuden") },
+        ),
+        "wwf-superstars-2" to Port(
+            filesHint = "your WWF Superstars 2 Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("WWF Superstars 2") },
+        ),
+        "kinnikuman-dirty-challenger" to Port(
+            filesHint = "your Kinnikuman: Dirty Challenger Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Kinnikuman: Dirty Challenger") },
+        ),
+        "wwf-wrestlemania-steel-cage-challenge" to Port(
+            filesHint = "your WWF WrestleMania: Steel Cage Challenge NES cartridge as a .nes file",
+            check = checkNes,
+            newCore = { NesCore("WWF WrestleMania: Steel Cage Challenge") },
+        ),
+        "fire-pro-wrestling-3-legend-bout" to Port(
+            filesHint = "your Fire Pro Wrestling 3: Legend Bout HuCard as a .pce file",
+            check = checkPce,
+            newCore = { PceCore("Fire Pro Wrestling 3: Legend Bout") },
+        ),
+        "super-fire-pro-wrestling-2" to Port(
+            filesHint = "your Super Fire Pro Wrestling 2 Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Super Fire Pro Wrestling 2") },
+        ),
         "sgt-slaughter-s-mat-wars" to Port(
             filesHint = "your Sgt. Slaughter's Mat Wars C64 disk as a .d64 file",
             check = checkC64,

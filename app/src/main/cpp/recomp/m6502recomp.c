@@ -179,6 +179,7 @@ static void push_work(discovery *d, uint32_t key) {
 static void push_target(discovery *d, const pg_m6502_config *cfg, int from_bank_id, uint16_t from, uint16_t t) {
     if (!in_window(cfg, t)) { push_work(d, PG_KEY(0, t)); return; }
     if (from_bank_id > 0 && region(cfg, from) == region(cfg, t)) { push_work(d, PG_KEY(from_bank_id, t)); return; }
+    if (cfg->no_bank_guess) return;
     for (int b = 0; b < cfg->window->banks; b++) push_work(d, PG_KEY(b + 1, t));
 }
 

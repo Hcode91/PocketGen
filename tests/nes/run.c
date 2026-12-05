@@ -7,7 +7,22 @@
 #include <string.h>
 #include "../../app/src/main/cpp/board/nes.h"
 
+// SCRIPT=file: lines "frame keys" (hex, held from that frame on) replace the default input.
+static int nsteps = -1, sf[4096];
+static uint32_t sk[4096];
+
 static uint8_t script(int f) {
+    if (nsteps < 0) {
+        nsteps = 0;
+        FILE *s = getenv("SCRIPT") ? fopen(getenv("SCRIPT"), "r") : NULL;
+        while (s && nsteps < 4096 && fscanf(s, "%d %x", &sf[nsteps], &sk[nsteps]) == 2) nsteps++;
+        if (s) fclose(s);
+    }
+    if (nsteps > 0) {
+        uint32_t k = 0;
+        for (int i = 0; i < nsteps && sf[i] <= f; i++) k = sk[i];
+        return (uint8_t)k;
+    }
     // Press Start now and then, mash A/B and walk around once in game.
     if (f % 120 >= 100 && f % 120 < 106) return NES_START;
     if (f > 900) {
@@ -42,6 +57,12 @@ int main(int argc, char **argv) {
     int frames = atoi(argv[2]);
     static uint32_t learned[65536];
     int nlearned = 0;
+    if (getenv("LEARNED")) {
+        FILE *lf = fopen(getenv("LEARNED"), "r");
+        unsigned v;
+        while (lf && nlearned < (int)(sizeof learned / sizeof learned[0]) && fscanf(lf, "%x", &v) == 1) learned[nlearned++] = v;
+        if (lf) fclose(lf);
+    }
     for (int pass = 0; pass < 3; pass++) {
         const char *err;
         nes *a = nes_create(img, size, &err), *b = nes_create(img, size, &err);

@@ -19,7 +19,7 @@ typedef struct {
     const tm_item *item;   // item being walked to (NULL for a plain press)
     uint32_t keys;         // keys being held / of a plain press
     int target, target2;   // cursor values being walked to
-    int pending_tap, tap_x, tap_y;
+    int pending_tap, tap_x, tap_y;  // pending_tap: frames left to find a menu for it
 } tm_engine;
 
 static tm_engine engines[8];
@@ -52,7 +52,7 @@ void tm_detach(void *board) {
 void tm_tap(void *board, int x, int y) {
     tm_engine *e = find(board);
     if (!e) return;
-    e->pending_tap = 1;
+    e->pending_tap = 30;  // some games flicker between screens; wait for the menu a little
     e->tap_x = x;
     e->tap_y = y;
 }
@@ -104,8 +104,8 @@ uint32_t tm_frame(void *board) {
     tm_engine *e = find(board);
     if (!e) return 0;
     if (e->pending_tap) {
-        e->pending_tap = 0;
         const tm_menu *m = active(e);
+        e->pending_tap = m ? 0 : e->pending_tap - 1;
         if (m && m->pointer) {
             e->menu = m;
             e->item = NULL;
@@ -124,9 +124,14 @@ uint32_t tm_frame(void *board) {
                 e->item = it; e->keys = 0; e->state = DECIDE;
                 e->target = it->value;
                 e->target2 = it->value2;
+                int base = 0;
+                if (m->scroll_wrap || m->scroll_cols) {
+                    base = e->peek(e->board, m->scroll);
+                    base = m->scroll_shift >= 0 ? base >> m->scroll_shift : base << -m->scroll_shift;
+                }
                 if (m->scroll_wrap && it->value2 >= 0)
-                    e->target2 = (it->value2 + e->peek(e->board, m->scroll)) % m->scroll_wrap;
-                if (m->scroll_cols) e->target = it->value + e->peek(e->board, m->scroll);
+                    e->target2 = (it->value2 + base) % m->scroll_wrap;
+                if (m->scroll_cols) e->target = it->value + base;
                 if (it->bits && m->cursor != TM_NONE) {
                     int cur = e->peek(e->board, m->cursor) & m->mask;
                     e->target = (cur & ~it->bits) | (it->value & it->bits);

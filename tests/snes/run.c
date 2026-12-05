@@ -87,6 +87,13 @@ int main(int argc, char **argv) {
             int dr = memcmp(a->wram, b->wram, sizeof a->wram) != 0 || memcmp(a->ppu.vram, b->ppu.vram, sizeof a->ppu.vram) != 0 ||
                      memcmp(a->aram, b->aram, sizeof a->aram) != 0;
             if (dv || da || dr || a->cpu.cyc != b->cpu.cyc) {
+                if (!diffs) {
+                    int shown = 0;
+                    for (int i = 0; i < (int)sizeof a->wram && shown < 12; i++)
+                        if (a->wram[i] != b->wram[i]) { printf("  wram %05X %02X/%02X\n", i, a->wram[i], b->wram[i]); shown++; }
+                    for (int i = 0; i < 0x10000 && shown < 24; i++)
+                        if (a->aram[i] != b->aram[i]) { printf("  aram %04X %02X/%02X\n", i, a->aram[i], b->aram[i]); shown++; }
+                }
                 if (!diffs) printf("  first difference at frame %d (cyc %lu/%lu pc %02X:%04X/%02X:%04X) video %d audio %d ram %d\n", fr,
                                    a->cpu.cyc, b->cpu.cyc, a->cpu.pbr, a->cpu.pc, b->cpu.pbr, b->cpu.pc, dv, da, dr);
                 diffs++;

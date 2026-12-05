@@ -35,6 +35,11 @@ typedef struct {
     // instruction; the board's pg_bank answers for the slot holding z->pc.
     // 0: one slot.
     uint32_t slot_size;
+    // Don't guess the bank of a jump into the window from outside it (normally
+    // every bank is tried): such targets go to the dispatcher, and the entries
+    // learned while playing fill them in. For big banked games whose guesses
+    // would mostly be data.
+    int no_bank_guess;
     // Check for interrupts before every instruction, as the interpreter does
     // (for boards that raise them mid-instruction-stream: scanline IRQs, a
     // CLI letting one in, an NMI enabled during vblank).

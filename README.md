@@ -71,6 +71,19 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   SingleStepTests) with the S-DSP. The console's sound boot ROM isn't used: PocketGen has its own
   boot program that speaks the same upload protocol. The second pad is read too (Exhibition's
   2P picks), and OPTION has 2P CONTROL to let the computer play the other side.
+- WWF Superstars (1991 Game Boy) and Shin Nippon Pro Wrestling: Toukon Sanjushi (1991 Game Boy).
+  Add your `.gb` file; both run on the Game Boy board.
+- WWF Super WrestleMania (1992 Super NES), Kinnikuman: Dirty Challenger (1992 Super Famicom) and
+  Super Fire Pro Wrestling 2 (1992 Super Famicom). Add your `.sfc` or `.smc` file; they run on the
+  Super Nintendo board, which now gives I/O and unmapped reads the same open-bus value whether the
+  code is recompiled or interpreted.
+- Thunder Pro Wrestling Retsuden (1992 Mega Drive). Add your cartridge; runs on the Mega Drive board.
+- WWF Superstars 2 (1992 Game Boy). Add your `.gb` file.
+- WWF WrestleMania: Steel Cage Challenge (1992 NES; MMC3, content id of the European release). Add
+  your `.nes` file. When following every guessed bank for MMC3 code makes the program too large to
+  compile quickly, the recompiler starts again without guessing and leaves the rest to the
+  learned entry points.
+- Fire Pro Wrestling 3: Legend Bout (1992 PC Engine). Add your `.pce` file.
 
 ## Tap-to-pick menus
 
@@ -87,7 +100,15 @@ Challenge (game type, captain, team size, team-mate), HAL Wrestling (players, mo
 Cutie Suzuki (mode, the wrestler ring, match card), WrestleFest (coin, start, game, wrestlers),
 Fire Pro 2nd Bout (modes, both wrestler picks, rules, match card) and Super Fire Pro Wrestling
 (mode, single / tag, players, time and falls, lumberjack match, options, the wrestler and tag-team
-grids for 1P and 2P, match card) and Appoooh (coin, start, wrestlers).
+grids for 1P and 2P, match card), Appoooh (coin, start, wrestlers), WWF Superstars on the Game Boy
+(wrestler, falls, time limit, match card), Toukon Sanjushi (title, characters, speeches), WWF
+Superstars 2 (the icon menus, both wrestler grids), Super WrestleMania (players, match, difficulty,
+the scrolling wrestler grid), Thunder Pro Wrestling Retsuden (mode, players, the paged wrestler
+grid, EXCITING's rules, round card), Kinnikuman (mode, characters, the story between bouts), Steel
+Cage Challenge (every GAME SELECTION page, wrestlers, the announcer), Fire Pro Wrestling 3 (every
+field of the settings screen, both wrestler picks, match card) and Super Fire Pro Wrestling 2 (mode
+grid, match type, exhibition rules, wrestlers, match card). A tap that lands while a game flickers
+between screens waits up to half a second for the menu to come back.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
 `PEEK`, `DUMP`) and was used to find each game's menu bytes.
@@ -146,7 +167,8 @@ Each game APK contains the user's own game file, so it is for their own devices 
 - `tests/dos`: plays a zipped-and-unpacked DOS game headless, native vs interpreter.
 - `tests/md`, `tests/gb`, `tests/wwfwfest`, `tests/snes`: the same frame-by-frame native vs
   interpreter runs for the Mega Drive, Game Boy, WrestleFest and Super Nintendo boards
-  (`tests/snes` takes `SCRIPT=` key scripts and `LEARNED=` entry points).
+  (these, `tests/nes` and `tests/pce` take `SCRIPT=` key scripts and `LEARNED=` entry points; the
+  shipped hints in `assets/hints` came from runs that play through the menus into a match).
 - `tests/sm83sst`, `tests/w65sst`, `tests/spcsst`: the SM83, 65816 and SPC700 SingleStepTests
   against their interpreters (`convert.py <suite> tests.bin`, then `sst tests.bin`; the 65816 and
   SPC700 converters read the suites straight from git).
