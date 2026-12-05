@@ -65,6 +65,12 @@ object Ports {
         else MdNative.inspect(image).let { it.ok to it.message }
     }
 
+    private val checkGb: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
+        val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        if (image == null) false to "Could not open the file."
+        else GbNative.inspect(image).let { it.ok to it.message }
+    }
+
     private val checkA78: (Context, Uri) -> Pair<Boolean, String> = { ctx, uri ->
         val image = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         if (image == null) false to "Could not open the file."
@@ -98,6 +104,11 @@ object Ports {
             filesHint = "your WWF WrestleMania NES cartridge as a .nes file",
             check = checkNes,
             newCore = { NesCore("WWF WrestleMania") },
+        ),
+        "hal-wrestling" to Port(
+            filesHint = "your HAL Wrestling Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("HAL Wrestling") },
         ),
         "wwf-wrestlemania-challenge" to Port(
             filesHint = "your WWF WrestleMania Challenge NES cartridge as a .nes file",

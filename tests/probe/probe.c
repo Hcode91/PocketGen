@@ -24,7 +24,7 @@ static uint8_t peek(void *b, uint32_t a) { return nes_peek((board *)b, a); }
 #elif defined(B_SMS)
 #include "../../app/src/main/cpp/board/sms.h"
 typedef sms board; enum { W = SMS_W, H = SMS_H, MAXS = SMS_MAX_SAMPLES };
-static uint32_t LO = 0xC000, HI = 0xE000;
+static uint32_t LO = 0xC000, HI = 0x10000;
 static board *open_game(uint8_t *d, int n) { const char *e; board *b = sms_create(d, n, &e); if (b) sms_reset(b); else puts(e); return b; }
 static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { sms_set_inputs(b, (uint8_t)in); return sms_run_frame(b, px, au); }
 static uint8_t peek(void *b, uint32_t a) { return sms_peek((board *)b, a); }
@@ -64,6 +64,13 @@ static uint32_t LO = 0xFF0000, HI = 0x1000000;
 static board *open_game(uint8_t *d, int n) { const char *e; board *b = md_create(d, n, &e); if (b) md_reset(b); else puts(e); return b; }
 static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { md_set_pads(b, in, 0); return md_run_frame(b, px, au); }
 static uint8_t peek(void *b, uint32_t a) { return md_peek((board *)b, a); }
+#elif defined(B_GB)
+#include "../../app/src/main/cpp/board/gb.h"
+typedef gb board; enum { W = GB_W, H = GB_H, MAXS = GB_MAX_SAMPLES };
+static uint32_t LO = 0xC000, HI = 0x10000;
+static board *open_game(uint8_t *d, int n) { const char *e; board *b = gb_create(d, n, &e); if (b) gb_reset(b); else puts(e); return b; }
+static int frame(board *b, uint32_t in, uint32_t *px, int16_t *au) { gb_set_inputs(b, in); return gb_run_frame(b, px, au); }
+static uint8_t peek(void *b, uint32_t a) { return gb_peek((board *)b, a); }
 #endif
 
 typedef struct { int f; uint32_t keys; } step;

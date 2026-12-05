@@ -351,6 +351,43 @@ static const tm_menu cutie[] = {
     {.name = "match card", WHEN1(0xFF8862, 0x0E), NO_CURSOR, .anywhere = MD_START, .hold = 4},
 };
 
+// ---------------------------------------------------------------------------
+// HAL Wrestling (Game Boy, 1990). The call stack tells the screens apart:
+// $DFFD/$DFFE are 02 0D on the title, 04 21 mode select, 05 24 wrestler
+// select, 10 2A the introduction. Title: $C2DB is 1 on 1 PLAYER, 0 on
+// 2 PLAYERS. Mode: $C2DC. Wrestlers: two panels, $C299 40 / 80 for the
+// top / bottom one.
+
+#define GB_RIGHT 0x01
+#define GB_LEFT 0x02
+#define GB_UP 0x04
+#define GB_DOWN 0x08
+#define GB_A 0x10
+#define GB_B 0x20
+#define GB_START 0x80
+#define HAL_SCREEN(a, b) .when = {{0xDFFD, 0xFF, a, 0}, {0xDFFE, 0xFF, b, 0}}, .nwhen = 2
+static const tm_item hal_players[] = {
+    PICK(10, 64, 80, 86, 1),                // 1 PLAYER
+    PICK(80, 64, 152, 86, 0),               // 2 PLAYERS
+};
+static const tm_item hal_modes[] = {
+    PICK(8, 40, 152, 74, 0),                // SINGLE MATCH
+    PICK(8, 80, 152, 128, 1),               // 4 VS 4 ELIMINATION MATCH
+};
+static const tm_item hal_wrestlers[] = {
+    PICK(4, 20, 156, 80, 0x40),             // the top wrestler
+    PICK(4, 82, 156, 142, 0x80),            // the bottom one
+};
+static const tm_menu hal[] = {
+    {.name = "title", HAL_SCREEN(0x02, 0x0D), .cursor = 0xC2DB, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = GB_RIGHT, .next = GB_LEFT, .confirm = GB_START, ITEMS(hal_players), .anywhere = GB_START, .hold = 4},
+    {.name = "mode", HAL_SCREEN(0x04, 0x21), .cursor = 0xC2DC, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = GB_UP, .next = GB_DOWN, .confirm = GB_A, ITEMS(hal_modes), .hold = 4},
+    {.name = "wrestlers", HAL_SCREEN(0x05, 0x24), .cursor = 0xC299, .mask = 0xC0, .cursor2 = TM_NONE,
+     .prev = GB_UP, .next = GB_DOWN, .confirm = GB_A, ITEMS(hal_wrestlers), .hold = 4},
+    {.name = "introduction", HAL_SCREEN(0x10, 0x2A), NO_CURSOR, .anywhere = GB_A, .hold = 4},
+};
+
 #define GAME(id, menus) {id, menus, (int)(sizeof menus / sizeof menus[0])}
 
 const tm_game tm_games[] = {
@@ -367,5 +404,6 @@ const tm_game tm_games[] = {
     GAME("nes-44bb1665", wcw),
     GAME("nes-138862c5", wmc),
     GAME("md-13795dca", cutie),
+    GAME("gb-5e4a61d3", hal),
 };
 const int tm_game_count = sizeof tm_games / sizeof tm_games[0];
