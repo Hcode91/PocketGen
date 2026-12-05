@@ -52,6 +52,16 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   folders act as floppy disks: "F1 DISK" puts the next one in the drive.
   Played by tapping (`board/dos_touch.c`): numbered choices on text screens, the setup icons,
   and Hulk's move list (tap a move to do it); anywhere else is Return. KEYS shows the pad.
+- WWF WrestleMania Challenge (1990 NES, 6502). Add your `.nes` file; runs on the NES board.
+- HAL Wrestling (1990 Game Boy, SM83). Add your `.gb` file. The Game Boy board (LCD controller
+  with mode timing and STAT interrupts, timer, APU, MBC1/3/5) and the SM83 core and recompiler
+  (`tools/gen_sm83.py`, checked against the SM83 SingleStepTests) are written for PocketGen.
+- Cutie Suzuki no Ringside Angel (1990 Mega Drive, 68000 + Z80). Add your cartridge (.md, .bin,
+  .gen or .smd). The Mega Drive board (VDP with DMA and shadow/highlight, YM2612 via ymfm, PSG,
+  pads) follows Charles MacDonald's notes and MAME's VDP; the Z80 sound program is interpreted.
+- WWF WrestleFest (1991 arcade, 68000 + Z80). Add the MAME set `wwfwfest` (or `wwfwfestu`,
+  `wwfwfestu1`, `wwfwfestj`) as a zip; the board follows MAME's ddragon3.cpp.
+- Fire Pro Wrestling 2nd Bout (1991 PC Engine). Add your `.pce` file; runs on the PC Engine board.
 
 ## Tap-to-pick menus
 
@@ -63,8 +73,10 @@ nothing it couldn't get from a pad. Covered: Pro Wrestling and M.U.S.C.L.E. (tit
 SEGA Pro Wrestling (teams), Title Match (kind of match, wrestlers), WrestleMania (players and
 mode, name entry, wrestlers), WWF Superstars (coin, start, wrestlers), Fire Pro Wrestling
 Combination Tag (mode, players, wrestlers), Mat Wars (managers, by steering the pointer),
-Superstar Pro Wrestling and WCW (mode, password question, wrestlers, finishers). Appoooh has
-none yet.
+Superstar Pro Wrestling and WCW (mode, password question, wrestlers, finishers), WrestleMania
+Challenge (game type, captain, team size, team-mate), HAL Wrestling (players, mode, wrestlers),
+Cutie Suzuki (mode, the wrestler ring, match card), WrestleFest (coin, start, game, wrestlers) and
+Fire Pro 2nd Bout (modes, both wrestler picks, rules, match card). Appoooh has none yet.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
 `PEEK`, `DUMP`) and was used to find each game's menu bytes.
