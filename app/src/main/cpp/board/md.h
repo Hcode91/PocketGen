@@ -74,6 +74,18 @@ typedef struct md {
 
     uint32_t *frame;            // MD_W * MD_H being drawn
 
+    // An add-on that takes over part of the 68000's map (the Mega-CD: its BIOS,
+    // PRG-RAM window and word RAM below 0x400000, its registers at 0xA12000),
+    // runs alongside each line and mixes its sound in. NULL for cartridges.
+    void *ext;
+    int (*ext_read)(void *ext, uint32_t a, int size, uint16_t *out);  // 1 if it handled the access
+    int (*ext_write)(void *ext, uint32_t a, int size, uint16_t v);
+    void (*ext_line)(void *ext, int line, unsigned long main_end);
+    void (*ext_audio)(void *ext, int16_t *samples, int count);
+    void (*ext_cpu_step)(m68k *z);                          // the 68000's interpreter step, if the add-on keeps its own
+    int ext_watch_ram;                                       // nonzero: tell ext_ram_written about RAM writes
+    void (*ext_ram_written)(void *ext, uint32_t offset);    // (code recompiled from RAM watches its bytes)
+
     // recompiled code
     pg_native native;
     int native_ok;
@@ -94,6 +106,10 @@ void md_set_pads(md *m, uint32_t pad1, uint32_t pad2);
 // Runs one frame. Returns the number of 48 kHz samples written.
 int md_run_frame(md *m, uint32_t *pixels, int16_t *audio);
 int md_take_missed(md *m, uint32_t *out, int max);
+// One 68000 step on the interpreter (interrupts first), and taking interrupts
+// alone: for add-ons that build their own recompiled code for the main CPU.
+void md_cpu_step(m68k *z);
+void md_cpu_take_interrupts(m68k *z);
 // RAM as the game sees it (0xE00000-0xFFFFFF), without side effects (tap menus).
 uint8_t md_peek(md *m, uint32_t a);
 #endif

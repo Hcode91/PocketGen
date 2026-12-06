@@ -112,6 +112,17 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   games and Fire Pro III are HiROM) and WWF King of the Ring (1993, Game Boy), on the existing boards.
   Each was checked frame by frame against the interpreter into a match, and ships the entry points
   learned on the way (`assets/hints`).
+- WWF Rage in the Cage (1993, Sega CD). Add the disc image: a zip of it, or its folder (the .cue
+  with its .bin files); it is copied into the app once and read from there. A new Mega-CD board
+  (`board/segacd.c`) plugs into the Mega Drive board's expansion port: the sub 68000 with its
+  PRG-RAM, word RAM in 2M mode, the gate array's registers and interrupts, the graphics chip's
+  stamp rotation and scaling, the RF5C164 PCM chip and CD audio. There is no BIOS ROM: the boot is
+  done by the host (the IP goes to main RAM and starts past its security block, the SP to
+  PRG-RAM), and the sub BIOS's entry points (`_CDBIOS`, `_BURAM`, the jump table at 5F00) are
+  served by the host, with the drive delivering sectors at 75 a second. Both 68000s run code they
+  load from the disc, so both are recompiled as their code arrives, with each translated
+  instruction checking its bytes (word RAM writes from either CPU, the CDC's DMA and the graphics
+  chip all count). Checked against the interpreter frame by frame through the menus into a match.
 
 ## Tap-to-pick menus
 
@@ -144,7 +155,9 @@ picks the opponent, both wrestler picks, match card), Zen-Nippon Pro Wrestling a
 (title, modes, settings, the singles and team grids), FMW (intro, story or two players, the wrestler
 grid, the versus screen) and Super Fire Pro Wrestling III (modes, single / tag / handicap, the rules
 and NEXT, both picks from the scrolling wrestler list, which taps walk the short way round, match
-card). A tap that lands while a game flickers
+card) and Rage in the Cage (the attract sequence, kind of match, players, difficulty, who picks
+the opponent, both wrestler picks; its setup menus are told apart by what their routine leaves just
+under the stack top). A tap that lands while a game flickers
 between screens waits up to half a second for the menu to come back.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,
@@ -207,6 +220,8 @@ Each game APK contains the user's own game file, so it is for their own devices 
 - `tests/amiga`: `aprobe` boots an .adf headless (`DYN=` recompiled, `INPUTS=`, `TAPS=` and
   `MENUS=`, snapshots, chip RAM dumps, `WATCH=` a byte, frame hashes to compare against the
   interpreter, the boot environment's log and an instruction trace).
+- `tests/segacd`: `cprobe` boots a .cue headless (`DYN=` recompiled, `SCRIPT=`, `TAPS=` and `MENUS=`,
+  snapshots, RAM and video RAM dumps, frame hashes to compare against the interpreter, `HINTSOUT=`).
 - `tests/md`, `tests/gb`, `tests/wwfwfest`, `tests/snes`: the same frame-by-frame native vs
   interpreter runs for the Mega Drive, Game Boy, WrestleFest and Super Nintendo boards
   (these, `tests/nes` and `tests/pce` take `SCRIPT=` key scripts and `LEARNED=` entry points; the

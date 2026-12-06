@@ -1019,6 +1019,43 @@ static const tm_menu swm[] = {
      .next2 = SN_DOWN, .confirm = SN_A, ITEMS(swm_faces), .hold = 4, .settle = 10},
 };
 
+// WWF Rage in the Cage (Mega-CD). C picks. The setup menus share one cursor
+// (FF5679) and are told apart by the words their routine leaves under the
+// stack top (FFFCD7..FFFCDF); the wrestler pick and the title by tiles in
+// video RAM (C00000- here is the VDP's VRAM). A bit of MD pad: C = 0x20.
+#define MD_C_KEY 0x20
+#define MD_UP_KEY 0x01
+#define MD_DOWN_KEY 0x02
+#define MD_LEFT_KEY 0x04
+#define MD_RIGHT_KEY 0x08
+#define MD_START_KEY 0x80
+#define RITC_STACK(a, b) {0xFFFCD7, 0xFF, a, 0}, {0xFFFCDB, 0xFF, b, 0}, {0xFFFCDE, 0xFF, 0x3A, 0}, {0xFFFCDF, 0xFF, 0x18, 0}
+static const tm_item ritc_kind[] = {PICK(40, 4, 280, 27, 0), PICK(40, 28, 280, 51, 1), PICK(40, 52, 280, 75, 2), PICK(40, 76, 280, 99, 3)};
+static const tm_item ritc_two[] = {PICK(40, 4, 280, 27, 0), PICK(40, 28, 280, 51, 1)};
+static const tm_item ritc_opp[] = {PICK(40, 28, 280, 51, 0), PICK(40, 52, 280, 75, 1)};
+static const tm_item ritc_diff[] = {
+    PICK(30, 30, 63, 60, 0), PICK(64, 30, 86, 60, 1), PICK(87, 30, 108, 60, 2), PICK(109, 30, 131, 60, 3),
+    PICK(132, 30, 153, 60, 4), PICK(154, 30, 176, 60, 5), PICK(177, 30, 198, 60, 6), PICK(199, 30, 221, 60, 7),
+    PICK(222, 30, 250, 60, 8),
+};
+static const tm_item ritc_pick[] = {PRESS(0, 0, 99, 223, MD_UP_KEY), PRESS(220, 0, 319, 223, MD_DOWN_KEY), PRESS(100, 0, 219, 223, MD_C_KEY)};
+#define RITC_LIST .cursor = 0xFF5679, .mask = 0xFF, .cursor2 = TM_NONE, .confirm = MD_C_KEY, .hold = 8, .settle = 8
+static const tm_menu ritc[] = {
+    // the attract sequence (logos, the title, video clips): START, which the title and the clips take
+    {.name = "title", .when = {{0xFFFCDD, 0xFF, 0xFF, 0}, {0xFFFCDE, 0xFF, 0x52, 0}, {0xFFFCDF, 0xFF, 0x82, 0}}, .nwhen = 3,
+     NO_CURSOR, .anywhere = MD_START_KEY, .hold = 8},
+    {.name = "kind of match", .when = {RITC_STACK(0x00, 0x01)}, .nwhen = 4, RITC_LIST, .prev = MD_UP_KEY, .next = MD_DOWN_KEY,
+     ITEMS(ritc_kind)},
+    {.name = "players", .when = {RITC_STACK(0x05, 0x01)}, .nwhen = 4, RITC_LIST, .prev = MD_UP_KEY, .next = MD_DOWN_KEY,
+     ITEMS(ritc_two)},
+    {.name = "opponent", .when = {RITC_STACK(0x0D, 0x04)}, .nwhen = 4, RITC_LIST, .prev = MD_UP_KEY, .next = MD_DOWN_KEY,
+     ITEMS(ritc_opp)},
+    {.name = "difficulty", .when = {{0xFFFCDA, 0xFF, 0x2D, 0}, {0xFFFCDB, 0xFF, 0x98, 0}, {0xFFFCDE, 0xFF, 0x3A, 0},
+                                    {0xFFFCDF, 0xFF, 0x18, 0}}, .nwhen = 4, RITC_LIST, .prev = MD_LEFT_KEY,
+     .next = MD_RIGHT_KEY, ITEMS(ritc_diff)},
+    {.name = "wrestler", .when = {{0xC0E6B1, 0xFF, 0x7B, 0}}, .nwhen = 1, NO_CURSOR, ITEMS(ritc_pick), .hold = 8},
+};
+
 // Super Fire Pro Wrestling III: Final Bout (Super NES). B picks. The word at
 // 7E0090 says which screen is up: 93A3 the title (7E036B = 00), the mode
 // list (7E036B = A0, cursor 7E0056) and the single / tag / handicap list
@@ -1235,6 +1272,7 @@ const tm_game tm_games[] = {
     GAME("gb-7f0cd87c", kor),
     GAME("snes-f9206a29", rr),
     GAME("snes-978dc1ca", sfp3),
+    GAME("scd-c56daa35", ritc),
     GAME("snes-88b2da36", fmw),
     GAME("snes-e00fdc09", zen),
     GAME("snes-a5f59477", zen),

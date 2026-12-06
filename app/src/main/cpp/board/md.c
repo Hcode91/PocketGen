@@ -146,7 +146,8 @@ static void dma_68k(md *m) {
     uint32_t words = (uint32_t)(m->reg[0x13] | m->reg[0x14] << 8);
     if (!words) words = 0x10000;
     for (uint32_t i = 0; i < words; i++) {
-        uint16_t v = bus_read16(m, src);
+        // the Mega-CD's word RAM hands the VDP each word one read late (games allow for it)
+        uint16_t v = bus_read16(m, (m->ext && src >= 0x200000 && src < 0x240000) ? src - 2 : src);
         switch (m->code & 0x0F) {
         case 1: vram_write_word(m, v); break;
         case 3: m->cram[(m->addr & 0x7E) >> 1] = v & 0x0EEE; break;
@@ -550,6 +551,10 @@ static void z80_restart(md *m) {
 
 static uint8_t bus_read8(md *m, uint32_t a) {
     a &= 0xFFFFFF;
+    if (m->ext && (a < 0x400000 || (a & 0xFFFF00) == 0xA12000)) {
+        uint16_t v;
+        if (m->ext_read(m->ext, a, 1, &v)) return (uint8_t)v;
+    }
     if (a < 0x400000) return a < m->rom_size ? m->rom[a] : 0xFF;
     if (a >= 0xE00000) return m->ram[a & 0xFFFF];
     if (a >= 0xC00000) {
@@ -571,6 +576,10 @@ static uint8_t bus_read8(md *m, uint32_t a) {
 
 static uint16_t bus_read16(md *m, uint32_t a) {
     a &= 0xFFFFFE;
+    if (m->ext && (a < 0x400000 || (a & 0xFFFF00) == 0xA12000)) {
+        uint16_t v;
+        if (m->ext_read(m->ext, a, 2, &v)) return v;
+    }
     if (a < 0x400000) return a < m->rom_size ? (uint16_t)(m->rom[a] << 8 | m->rom[a + 1]) : 0xFFFF;
     if (a >= 0xE00000) return (uint16_t)(m->ram[a & 0xFFFF] << 8 | m->ram[(a & 0xFFFF) + 1]);
     if (a >= 0xC00000) {
@@ -595,7 +604,12 @@ static void set_z80_reset(md *m, int on) {
 
 static void bus_write8(md *m, uint32_t a, uint8_t v) {
     a &= 0xFFFFFF;
-    if (a >= 0xE00000) { m->ram[a & 0xFFFF] = v; return; }
+    if (m->ext && (a < 0x400000 || (a & 0xFFFF00) == 0xA12000) && m->ext_write(m->ext, a, 1, v)) return;
+    if (a >= 0xE00000) {
+        m->ram[a & 0xFFFF] = v;
+        if (m->ext_watch_ram) m->ext_ram_written(m->ext, a & 0xFFFF);
+        return;
+    }
     if (a >= 0xC00000) {
         if (a > 0xC0001F && (a & 0xE700E0) != 0xC00000) return;
         vdp_write8(m, a & 0x1F, v);
@@ -617,7 +631,13 @@ static void bus_write8(md *m, uint32_t a, uint8_t v) {
 
 static void bus_write16(md *m, uint32_t a, uint16_t v) {
     a &= 0xFFFFFE;
-    if (a >= 0xE00000) { m->ram[a & 0xFFFF] = (uint8_t)(v >> 8); m->ram[(a & 0xFFFF) + 1] = (uint8_t)v; return; }
+    if (m->ext && (a < 0x400000 || (a & 0xFFFF00) == 0xA12000) && m->ext_write(m->ext, a, 2, v)) return;
+    if (a >= 0xE00000) {
+        m->ram[a & 0xFFFF] = (uint8_t)(v >> 8);
+        m->ram[(a & 0xFFFF) + 1] = (uint8_t)v;
+        if (m->ext_watch_ram) { m->ext_ram_written(m->ext, a & 0xFFFF); m->ext_ram_written(m->ext, (a & 0xFFFF) + 1); }
+        return;
+    }
     if (a >= 0xC00000) {
         if (a > 0xC0001F && (a & 0xE700E0) != 0xC00000) return;
         vdp_write16(m, a & 0x1E, v);
@@ -654,6 +674,9 @@ static void md_step(m68k *z) {
     if (z->stopped) { z->cyc += 4; return; }
     m68k_exec(z);
 }
+
+void md_cpu_step(m68k *z) { md_step(z); }
+void md_cpu_take_interrupts(m68k *z) { take_interrupts(z); }
 
 static void hook_fallback(m68k *z) {
     md *m = (md *)z->userdata;
@@ -835,6 +858,7 @@ void md_set_pads(md *m, uint32_t pad1, uint32_t pad2) {
 static void run_main(md *m, unsigned long until) {
     m68k *z = &m->cpu;
     if (m->native_ok) ((m68k_run_fn)m->native.run)(z, until);
+    else if (m->ext_cpu_step) while (z->cyc < until) m->ext_cpu_step(z);
     else while (z->cyc < until) md_step(z);
 }
 
@@ -875,10 +899,12 @@ int md_run_frame(md *m, uint32_t *pixels, int16_t *audio) {
         update_irq(m);
         unsigned long end = base + line_cycles(line + 1);
         run_main(m, end);
+        if (m->ext) m->ext_line(m->ext, line, end);
         run_z80(m, zbase + (unsigned long)(line + 1) * MASTER_PER_LINE / Z80_DIV);
         sound_catch_up(m, m->cpu.cyc < end ? m->cpu.cyc : end);
     }
     sound_catch_up(m, base + line_cycles(lines));
+    if (m->ext) m->ext_audio(m->ext, m->samples, m->sample_count);
     m->frames++;
     memcpy(pixels, m->frame, sizeof(uint32_t) * MD_W * MD_H);
     memcpy(audio, m->samples, sizeof(int16_t) * (size_t)m->sample_count);

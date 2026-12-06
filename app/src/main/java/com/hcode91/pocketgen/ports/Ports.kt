@@ -276,6 +276,13 @@ object Ports {
             check = checkSnes,
             newCore = { SnesCore("Zen-Nippon Pro Wrestling Dash") },
         ),
+        "wwf-rage-in-the-cage" to Port(
+            filesHint = "your WWF Rage in the Cage Sega CD disc image: a zip of it, or its folder (the .cue with its .bin files)",
+            check = { ctx, uri -> SegaCdNative.check(ctx, uri) },
+            newCore = { SegaCdCore("WWF Rage in the Cage") },
+            folders = true,
+            packFolder = { ctx, uri, out -> SegaCdNative.zipFolder(ctx, uri, out) },
+        ),
         "american-tag-team-wrestling" to Port(
             filesHint = "your American Tag-Team Wrestling Amiga disk as an .adf file",
             check = checkAmiga,
