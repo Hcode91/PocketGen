@@ -123,6 +123,13 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   load from the disc, so both are recompiled as their code arrives, with each translated
   instruction checking its bytes (word RAM writes from either CPU, the CDC's DMA and the graphics
   chip all count). Checked against the interpreter frame by frame through the menus into a match.
+- WCW SuperBrawl Wrestling, Super Fire Pro Wrestling Special, Fire Pro Joshi: All-Star Dream Slam
+  and Zen-Nippon Pro Wrestling: Fight da Pon! (1994, Super NES / Super Famicom) and WWF Raw,
+  Zen-Nippon Pro Wrestling Jet and WCW: The Main Event (1994, Game Boy), on the existing boards,
+  each checked against the interpreter frame by frame and shipping its learned entry points. Two
+  Super NES fixes came with them: a timer IRQ set early in a line now fires there, before the
+  line's refresh (Fire Pro Special's attract crashed when its raster IRQ ran into the NMI), and the
+  hi-res modes with interlace draw their backgrounds at 448 lines (its option screens).
 
 ## Tap-to-pick menus
 
@@ -157,7 +164,13 @@ grid, the versus screen) and Super Fire Pro Wrestling III (modes, single / tag /
 and NEXT, both picks from the scrolling wrestler list, which taps walk the short way round, match
 card) and Rage in the Cage (the attract sequence, kind of match, players, difficulty, who picks
 the opponent, both wrestler picks; its setup menus are told apart by what their routine leaves just
-under the stack top). A tap that lands while a game flickers
+under the stack top), SuperBrawl (main menu, event, kind of match, the wrestler grid, the profile's
+YES / NO, match card), Fire Pro Special (title, the mode carousel, one match or battle royal, One
+Night Match's menu and option page, both picks from the scrolling lists), Fire Pro Joshi (the mode
+cards, the pairing, the paged wrestler strip, match settings), Fight da Pon (title menus, the
+scenario grid, the battle mode's wrestler picks), WWF Raw (title, the setup lists, the wrestler
+grid), Zen-Nippon Jet (title, game and level, the wrestler grid) and The Main Event (title, kind of
+match, title belt, time or falls, the wrestler picks, match card). A tap that lands while a game flickers
 between screens waits up to half a second for the menu to come back.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,

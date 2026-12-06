@@ -207,6 +207,8 @@ static void render_bg(snes *s, int bg, int bpp, int row, layer_line *out) {
     int direct = bpp == 8 && (p->cgwsel & 1);
     int mos = (p->mosaic >> bg) & 1 ? (p->mosaic >> 4) + 1 : 1;
     int y0 = row - row % mos;
+    // hi-res modes with interlace draw 448 lines; show the even field's lines
+    if (hires && (p->setini & 1)) y0 *= 2;
     int opt = mode == 2 || mode == 4 || mode == 6;
     int hofs0 = p->hofs[bg], vofs0 = p->vofs[bg];
     for (int x = 0; x < SNES_W; x++) {

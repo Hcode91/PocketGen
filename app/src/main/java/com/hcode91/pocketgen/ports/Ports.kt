@@ -283,6 +283,41 @@ object Ports {
             folders = true,
             packFolder = { ctx, uri, out -> SegaCdNative.zipFolder(ctx, uri, out) },
         ),
+        "wcw-superbrawl-wrestling" to Port(
+            filesHint = "your WCW SuperBrawl Wrestling Super NES cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("WCW SuperBrawl Wrestling") },
+        ),
+        "super-fire-pro-wrestling-special" to Port(
+            filesHint = "your Super Fire Pro Wrestling Special Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Super Fire Pro Wrestling Special") },
+        ),
+        "fire-pro-joshi-all-star-dream-slam" to Port(
+            filesHint = "your Fire Pro Joshi: All-Star Dream Slam Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Fire Pro Joshi") },
+        ),
+        "zen-nippon-pro-wrestling-fight-da-pon" to Port(
+            filesHint = "your Zen-Nippon Pro Wrestling: Fight da Pon! Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Fight da Pon!") },
+        ),
+        "wwf-raw-1994" to Port(
+            filesHint = "your WWF Raw Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("WWF Raw") },
+        ),
+        "zen-nippon-pro-wrestling-jet" to Port(
+            filesHint = "your Zen-Nippon Pro Wrestling Jet Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("Zen-Nippon Pro Wrestling Jet") },
+        ),
+        "wcw-the-main-event" to Port(
+            filesHint = "your WCW: The Main Event Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("WCW: The Main Event") },
+        ),
         "american-tag-team-wrestling" to Port(
             filesHint = "your American Tag-Team Wrestling Amiga disk as an .adf file",
             check = checkAmiga,

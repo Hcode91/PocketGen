@@ -155,6 +155,9 @@ int main(int argc, char **argv) {
         const char *act = tm_active(b);
         if (act != last) { printf("f%d menu %s\n", fr, act ? act : "-"); last = act; }
         frame(b, keys | extra, px, au);
+#if defined(B_SNES)
+        if (getenv("PCLOG") && fr >= atoi(getenv("PCLOG"))) printf("f%d pc %02X:%04X setini %02X mode %02X\n", fr, b->cpu.pbr, b->cpu.pc, b->ppu.setini, b->ppu.bgmode);
+#endif
         if (dump) for (uint32_t a = LO; a < HI; a++) fputc(peek(b, a), dump);
         int save = every ? (fr + 1) % every == 0 : 0;
         if (shots && !every) {

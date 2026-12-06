@@ -202,6 +202,8 @@ uint32_t tm_frame(void *board) {
         }
         if (!key && m->cursor2 != TM_NONE && it->value2 >= 0) {
             int v = e->peek(e->board, m->cursor2) & m->mask2;
+            // a list index that counts in steps, read through the same shift as the scroll
+            if (m->scroll_wrap && m->cursor2 == m->scroll && m->scroll_shift > 0) v >>= m->scroll_shift;
             if (m->wrap_walk && m->scroll_wrap) {
                 int ahead = ((e->target2 - v) % m->scroll_wrap + m->scroll_wrap) % m->scroll_wrap;
                 if (ahead) key = ahead <= m->scroll_wrap / 2 ? m->next2 : m->prev2;

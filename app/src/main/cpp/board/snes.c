@@ -697,10 +697,15 @@ int snes_run_frame(snes *s, uint32_t *pixels, int16_t *audio) {
             }
         }
         // the rest of the line: DRAM refresh, the timer IRQ, H-blank (draw, HDMA), end
+        // in time order: the timer IRQ can come before the refresh or after H-blank
         long irq = irq_point(s);
         long points[3] = {536, irq, 1096};
+        int order[3] = {0, 1, 2};
+        if (irq >= 0 && irq < 536) { order[0] = 1; order[1] = 0; }
+        else if (irq > 1096) { order[1] = 2; order[2] = 1; }
         int fired = 0;
-        for (int k = 0; k < 3; k++) {
+        for (int o = 0; o < 3; o++) {
+            int k = order[o];
             if (points[k] < 0) continue;
             run_cpu(s, base + (unsigned long)points[k]);
             if (k == 0) s->cpu.cyc += 40;
