@@ -246,6 +246,36 @@ object Ports {
             folders = true,
             packFolder = { ctx, uri, out -> DosNative.zipFolder(ctx, uri, "WWF.COM", out) },
         ),
+        "wwf-royal-rumble-1993" to Port(
+            filesHint = "your WWF Royal Rumble Super NES cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("WWF Royal Rumble") },
+        ),
+        "zen-nippon-pro-wrestling" to Port(
+            filesHint = "your Zen-Nippon Pro Wrestling Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Zen-Nippon Pro Wrestling") },
+        ),
+        "onita-atsushi-fmw" to Port(
+            filesHint = "your Onita Atsushi FMW Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Onita Atsushi FMW") },
+        ),
+        "wwf-king-of-the-ring" to Port(
+            filesHint = "your WWF King of the Ring Game Boy cartridge as a .gb file",
+            check = checkGb,
+            newCore = { GbCore("WWF King of the Ring") },
+        ),
+        "super-fire-pro-wrestling-iii-final-bout" to Port(
+            filesHint = "your Super Fire Pro Wrestling III: Final Bout Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Super Fire Pro Wrestling III") },
+        ),
+        "zen-nippon-pro-wrestling-dash-sekai-saikyou-tag" to Port(
+            filesHint = "your Zen-Nippon Pro Wrestling Dash Super Famicom cartridge (.sfc or .smc)",
+            check = checkSnes,
+            newCore = { SnesCore("Zen-Nippon Pro Wrestling Dash") },
+        ),
         "american-tag-team-wrestling" to Port(
             filesHint = "your American Tag-Team Wrestling Amiga disk as an .adf file",
             check = checkAmiga,

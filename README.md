@@ -107,6 +107,11 @@ a page where you link your own file (ROM or disc image) or folder (PC install).
   boot block makes. The game loads its code from disk, so it is recompiled as it arrives: each
   translated instruction checks that its bytes are unchanged (the 68000 recompiler's new `guard`
   option), and new code is compiled in while playing, as on DOS.
+- WWF Royal Rumble, Zen-Nippon Pro Wrestling, Onita Atsushi FMW, Super Fire Pro Wrestling III:
+  Final Bout and Zen-Nippon Pro Wrestling Dash (1993, Super NES / Super Famicom; both Zen-Nippon
+  games and Fire Pro III are HiROM) and WWF King of the Ring (1993, Game Boy), on the existing boards.
+  Each was checked frame by frame against the interpreter into a match, and ships the entry points
+  learned on the way (`assets/hints`).
 
 ## Tap-to-pick menus
 
@@ -132,8 +137,14 @@ Cage Challenge (every GAME SELECTION page, wrestlers, the announcer), Fire Pro W
 field of the settings screen, both wrestler picks, match card) and Super Fire Pro Wrestling 2 (mode
 grid, match type, exhibition rules, wrestlers, match card), WrestleMania on DOS (the intro, menu,
 the three wrestlers' bios, the TV before a match and its replies) and European Rampage Tour (menu,
-controls, both team picks, the event centre) and American Tag-Team Wrestling (the title and the
-card before each match). A tap that lands while a game flickers
+controls, both team picks, the event centre), American Tag-Team Wrestling (the title and the
+card before each match), King of the Ring (title, the settings list, the wrestler pick; its screens
+are told apart by their tile maps), Royal Rumble (kind of match, players, rules, difficulty, who
+picks the opponent, both wrestler picks, match card), Zen-Nippon Pro Wrestling and Zen-Nippon Dash
+(title, modes, settings, the singles and team grids), FMW (intro, story or two players, the wrestler
+grid, the versus screen) and Super Fire Pro Wrestling III (modes, single / tag / handicap, the rules
+and NEXT, both picks from the scrolling wrestler list, which taps walk the short way round, match
+card). A tap that lands while a game flickers
 between screens waits up to half a second for the menu to come back.
 
 `tests/probe` runs a game headless with scripted keys or taps (`TAPS`, `MENUS`, `KEYLOG`,

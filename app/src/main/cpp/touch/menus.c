@@ -1019,6 +1019,177 @@ static const tm_menu swm[] = {
      .next2 = SN_DOWN, .confirm = SN_A, ITEMS(swm_faces), .hold = 4, .settle = 10},
 };
 
+// Super Fire Pro Wrestling III: Final Bout (Super NES). B picks. The word at
+// 7E0090 says which screen is up: 93A3 the title (7E036B = 00), the mode
+// list (7E036B = A0, cursor 7E0056) and the single / tag / handicap list
+// beside it (7E036B = AA; cursor a sprite's Y, 7E0052); 933A the rules
+// (cursor 7E0056: 5 players, 6 / 7 the two toggles, 8 match, 9 / 10 time
+// and falls, 11 referee, 12 timing, 13 COM level, 14 NEXT; B changes the
+// row, NEXT goes on; DOWN steps over 7 and 10, so those are left to the pad); A0D7 the
+// wrestler list, which scrolls round 57 names with the picked one in the
+// middle (7E0AD0), first the player's and then the computer's; A15E the
+// match card.
+static const tm_item sfp3_modes[] = {
+    PICK(32, 44, 150, 67, 0), PICK(32, 68, 150, 91, 1), PICK(32, 92, 150, 115, 2), PICK(32, 116, 150, 139, 3),
+    PICK(32, 140, 150, 163, 4), PICK(32, 164, 150, 187, 5),
+};
+static const tm_item sfp3_kinds[] = {PICK(150, 44, 240, 67, 47), PICK(150, 68, 240, 91, 71), PICK(150, 92, 240, 115, 95)};
+static const tm_item sfp3_rules[] = {
+    PICK(16, 104, 127, 119, 6), PICK(16, 120, 240, 135, 8), PICK(16, 136, 159, 151, 9), PICK(16, 152, 240, 167, 11),
+    PICK(16, 168, 240, 183, 12), PICK(16, 184, 240, 199, 13), PICK(16, 200, 240, 215, 14),
+};
+static const tm_item sfp3_list[] = {  // rows above and below the picked name, as steps round the list
+    {152, 16, 240, 31, 0, 51, 0}, {152, 32, 240, 47, 0, 52, 0}, {152, 48, 240, 63, 0, 53, 0}, {152, 64, 240, 79, 0, 54, 0},
+    {152, 80, 240, 95, 0, 55, 0}, {152, 96, 240, 111, 0, 56, 0}, {152, 112, 240, 127, 0, 0, 0}, {152, 128, 240, 143, 0, 1, 0},
+    {152, 144, 240, 159, 0, 2, 0}, {152, 160, 240, 175, 0, 3, 0}, {152, 176, 240, 191, 0, 4, 0}, {152, 192, 240, 207, 0, 5, 0},
+};
+#define SFP3_AT(lo, hi) {0x7E0090, 0xFF, lo, 0}, {0x7E0091, 0xFF, hi, 0}
+static const tm_menu sfp3[] = {
+    {.name = "title", .when = {SFP3_AT(0xA3, 0x93), {0x7E036B, 0xFF, 0x00, 0}}, .nwhen = 3, NO_CURSOR,
+     .anywhere = SN_START, .hold = 6},
+    {.name = "modes", .when = {SFP3_AT(0xA3, 0x93), {0x7E036B, 0xFF, 0xA0, 0}}, .nwhen = 3, .cursor = 0x7E0056,
+     .mask = 0xFF, .cursor2 = TM_NONE, .prev = SN_UP, .next = SN_DOWN, .confirm = SN_B, ITEMS(sfp3_modes), .hold = 6,
+     .settle = 6},
+    {.name = "single / tag", .when = {SFP3_AT(0xA3, 0x93), {0x7E036B, 0xFF, 0xAA, 0}}, .nwhen = 3, .cursor = 0x7E0052,
+     .mask = 0xFF, .cursor2 = TM_NONE, .prev = SN_UP, .next = SN_DOWN, .confirm = SN_B, ITEMS(sfp3_kinds), .hold = 6,
+     .settle = 6},
+    // the rules screen keeps 7E036B = FF (A8 on NEXT); after B on a row it stays in another state (8F51)
+    // until the next B. 7E0090 = A3 is the single / tag list, whose 7E036B (AA) also has bit 3.
+    {.name = "rules", .when = {{0x7E036B, 0x08, 0x08, 0}, {0x7E0056, 0xF0, 0x00, 0}, {0x7E0090, 0xFF, 0xA3, 1}}, .nwhen = 3,
+     .cursor = 0x7E0056, .mask = 0xFF, .cursor2 = TM_NONE,
+     .prev = SN_UP, .next = SN_DOWN, .confirm = SN_B, ITEMS(sfp3_rules), .hold = 6, .settle = 6},
+    {.name = "wrestler", .when = {SFP3_AT(0xD7, 0xA0)}, .nwhen = 2, .cursor = TM_NONE, .cursor2 = 0x7E0AD0, .mask2 = 0xFF,
+     .scroll = 0x7E0AD0, .scroll_wrap = 57, .wrap_walk = 1, .prev2 = SN_UP, .next2 = SN_DOWN, .confirm = SN_B,
+     ITEMS(sfp3_list), .anywhere = SN_B, .hold = 6, .settle = 6},
+    {.name = "match card", .when = {SFP3_AT(0x5E, 0xA1)}, .nwhen = 2, NO_CURSOR, .anywhere = SN_B, .hold = 6},
+};
+
+// Onita Atsushi FMW (Super NES). Title: 7E0064 = 00 with 7E00C7 = 22,
+// 7E001B = 6C and 7E003F = 21 (before that, START skips the intro); its
+// two lines (story, two players) are picked by a sprite whose Y is 7E0922.
+// The wrestler pick (7E0064 = 01, 7E000C = 03, 7E00CC = 00) is a 2 x 2 of
+// portraits, column 7E0003, row 7E0006. The versus screen after it has
+// 7E00CC = 20 and waits for START.
+static const tm_item fmw_title[] = {PICK(80, 164, 176, 181, 168), PICK(80, 182, 176, 199, 186)};
+static const tm_item fmw_pick[] = {
+    {0, 0, 127, 111, 0, 0, 0}, {128, 0, 255, 111, 1, 0, 0}, {0, 112, 127, 223, 0, 1, 0}, {128, 112, 255, 223, 1, 1, 0},
+};
+static const tm_menu fmw[] = {
+    {.name = "intro", .when = {{0x7E0064, 0xFF, 0x00, 0}, {0x7E001B, 0xFF, 0x6C, 1}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = SN_START, .hold = 6},
+    {.name = "title", .when = {{0x7E0064, 0xFF, 0x00, 0}, {0x7E00C7, 0xFF, 0x22, 0}, {0x7E001B, 0xFF, 0x6C, 0}, {0x7E003F, 0xFF, 0x21, 0}},
+     .nwhen = 4,
+     .cursor = 0x7E0922,
+     .mask = 0xFF, .cursor2 = TM_NONE, .prev = SN_UP, .next = SN_DOWN, .confirm = SN_START, ITEMS(fmw_title),
+     .anywhere = SN_START, .hold = 6, .settle = 6},
+    {.name = "wrestler", .when = {{0x7E0064, 0xFF, 0x01, 0}, {0x7E000C, 0xFF, 0x03, 0}, {0x7E00CC, 0xFF, 0x00, 0}}, .nwhen = 3,
+     .cursor = 0x7E0003, .mask = 0xFF, .cursor2 = 0x7E0006, .mask2 = 0xFF, .prev = SN_LEFT, .next = SN_RIGHT,
+     .prev2 = SN_UP, .next2 = SN_DOWN, .confirm = SN_START, ITEMS(fmw_pick), .hold = 6, .settle = 6},
+    {.name = "versus", .when = {{0x7E0064, 0xFF, 0x01, 0}, {0x7E00CC, 0xFF, 0x20, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = SN_START, .hold = 6},
+};
+
+// Zen-Nippon Pro Wrestling (Super NES). 7E0064 says which screen is up: 03
+// the title, 07 START / PASSWORD (7E0094 = 1) and then the mode list (cursor 7E1004, also the mode once picked), 05
+// the settings, 13 the wrestler or team grid (cursor 7E1008, counting across
+// the rows). The settings only take START with the cursor on the options
+// column (7E10EC = 1), so a tap there moves it across first and starts with
+// what is set (the level is changed on the pad). 7E0096 is the mode by the
+// first game's numbering (Dash lists them in another order but numbers them
+// the same): 1 and 3 are the tag modes, with the two-column team grid; the
+// rest pick from the four-column singles grid. Dash keeps all of these in
+// the same places.
+static const tm_item zen_modes[] = {
+    PICK(16, 22, 240, 45, 0), PICK(16, 46, 240, 69, 1), PICK(16, 70, 240, 93, 2), PICK(16, 94, 240, 117, 3),
+    PICK(16, 118, 240, 141, 4), PICK(16, 142, 240, 165, 5), PICK(16, 166, 240, 189, 6),
+};
+static const tm_item zen_settings[] = {PICK(0, 0, 255, 223, 1)};
+static const tm_item zen_singles[] = {
+    {16, 52, 71, 70, 0, 0, 0}, {72, 52, 127, 70, 1, 0, 0}, {128, 52, 183, 70, 2, 0, 0},
+    {184, 52, 239, 70, 3, 0, 0}, {16, 71, 71, 89, 0, 1, 0}, {72, 71, 127, 89, 1, 1, 0},
+    {128, 71, 183, 89, 2, 1, 0}, {184, 71, 239, 89, 3, 1, 0}, {16, 90, 71, 108, 0, 2, 0},
+    {72, 90, 127, 108, 1, 2, 0}, {128, 90, 183, 108, 2, 2, 0}, {184, 90, 239, 108, 3, 2, 0},
+    {16, 109, 71, 127, 0, 3, 0}, {72, 109, 127, 127, 1, 3, 0}, {128, 109, 183, 127, 2, 3, 0},
+    {184, 109, 239, 127, 3, 3, 0},
+};
+static const tm_item zen_teams[] = {
+    {16, 52, 127, 70, 0, 0, 0}, {128, 52, 239, 70, 1, 0, 0}, {16, 71, 127, 89, 0, 1, 0},
+    {128, 71, 239, 89, 1, 1, 0}, {16, 90, 127, 108, 0, 2, 0}, {128, 90, 239, 108, 1, 2, 0},
+    {16, 109, 127, 127, 0, 3, 0}, {128, 109, 239, 127, 1, 3, 0},
+};
+static const tm_menu zen[] = {
+    {.name = "title", .when = {{0x7E0064, 0xFF, 0x03, 0}, {0x7E0094, 0xFF, 0x01, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = SN_START, .hold = 6},
+    {.name = "start or password", .when = {{0x7E0064, 0xFF, 0x07, 0}, {0x7E0094, 0xFF, 0x01, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = SN_START, .hold = 6},
+    {.name = "modes", .when = {{0x7E0064, 0xFF, 0x07, 0}, {0x7E0094, 0xFF, 0x03, 0}}, .nwhen = 2, .cursor = 0x7E1004, .mask = 0xFF, .cursor2 = TM_NONE, .prev = SN_UP,
+     .next = SN_DOWN, .confirm = SN_START, ITEMS(zen_modes), .hold = 6, .settle = 6},
+    {.name = "settings", WHEN1(0x7E0064, 0x05), .cursor = 0x7E10EC, .mask = 0xFF, .cursor2 = TM_NONE, .prev = SN_LEFT,
+     .next = SN_RIGHT, .confirm = SN_START, ITEMS(zen_settings), .hold = 6, .settle = 6},
+    {.name = "wrestlers", .when = {{0x7E0064, 0xFF, 0x13, 0}, {0x7E0096, 0xFD, 0x01, 1}}, .nwhen = 2,
+     .cursor = 0x7E1008, .mask = 0xFF, .cols = 4, .cursor2 = TM_NONE, .prev = SN_LEFT, .next = SN_RIGHT,
+     .prev2 = SN_UP, .next2 = SN_DOWN, .confirm = SN_START, ITEMS(zen_singles), .hold = 6, .settle = 6},
+    {.name = "teams", .when = {{0x7E0064, 0xFF, 0x13, 0}, {0x7E0096, 0xFD, 0x01, 0}}, .nwhen = 2,
+     .cursor = 0x7E1008, .mask = 0xFF, .cols = 2, .cursor2 = TM_NONE, .prev = SN_LEFT, .next = SN_RIGHT,
+     .prev2 = SN_UP, .next2 = SN_DOWN, .confirm = SN_START, ITEMS(zen_teams), .hold = 6, .settle = 6},
+};
+
+// WWF Royal Rumble (Super NES). 7E000C is the game's mode: 04 title, 08 the
+// setup menus (7E0064 and 7E0048 both say which), 02 the wrestler picks, 06
+// the match card. Each setup menu's cursor is 7E006A; the difficulty's is
+// the number itself. In two-player games player 2 picks on the second pad.
+#define RR_SETUP(n) .when = {{0x7E000C, 0xFF, 0x08, 0}, {0x7E0064, 0xFF, n, 0}, {0x7E0048, 0xFF, n, 0}}, .nwhen = 3, \
+    .cursor = 0x7E006A, .mask = 0xFF, .cursor2 = TM_NONE, .confirm = SN_START, .hold = 6, .settle = 6
+static const tm_item rr_kind[] = {PICK(48, 49, 208, 60, 0), PICK(48, 61, 208, 72, 1), PICK(48, 73, 208, 84, 2), PICK(48, 85, 208, 97, 3)};
+static const tm_item rr_two[] = {PICK(48, 61, 208, 72, 0), PICK(48, 73, 208, 85, 1)};
+static const tm_item rr_three[] = {PICK(48, 49, 208, 60, 0), PICK(48, 61, 208, 72, 1), PICK(48, 73, 208, 85, 2)};
+static const tm_item rr_rules[] = {PICK(48, 49, 208, 60, 0), PICK(48, 61, 208, 72, 1), PICK(48, 73, 208, 85, 2)};
+static const tm_item rr_diff[] = {
+    PICK(56, 70, 71, 90, 1), PICK(72, 70, 83, 90, 2), PICK(84, 70, 96, 90, 3), PICK(97, 70, 109, 90, 4),
+    PICK(110, 70, 122, 90, 5), PICK(123, 70, 135, 90, 6), PICK(136, 70, 149, 90, 7), PICK(150, 70, 162, 90, 8),
+    PICK(163, 70, 175, 90, 9), PICK(176, 70, 200, 90, 10),
+};
+static const tm_item rr_pick[] = {PRESS(0, 0, 63, 223, SN_LEFT), PRESS(192, 0, 255, 223, SN_RIGHT), PRESS(64, 0, 191, 223, SN_START)};
+static const tm_menu rr[] = {
+    {.name = "title", WHEN1(0x7E000C, 0x04), NO_CURSOR, .anywhere = SN_START, .hold = 6},
+    {.name = "kind of match", RR_SETUP(0), .prev = SN_UP, .next = SN_DOWN, ITEMS(rr_kind)},
+    // one-on-one: one or two players; the team matches (7E089E, the kind) add two players vs the CPU
+    {.name = "players", .when = {{0x7E000C, 0xFF, 0x08, 0}, {0x7E0064, 0xFF, 2, 0}, {0x7E0048, 0xFF, 2, 0}, {0x7E089E, 0xFF, 0, 0}},
+     .nwhen = 4, .cursor = 0x7E006A, .mask = 0xFF, .cursor2 = TM_NONE, .confirm = SN_START, .hold = 6, .settle = 6,
+     .prev = SN_UP, .next = SN_DOWN, ITEMS(rr_two)},
+    {.name = "players (teams)", .when = {{0x7E000C, 0xFF, 0x08, 0}, {0x7E0064, 0xFF, 2, 0}, {0x7E0048, 0xFF, 2, 0}, {0x7E089E, 0xFF, 0, 1}},
+     .nwhen = 4, .cursor = 0x7E006A, .mask = 0xFF, .cursor2 = TM_NONE, .confirm = SN_START, .hold = 6, .settle = 6,
+     .prev = SN_UP, .next = SN_DOWN, ITEMS(rr_three)},
+    {.name = "rules", RR_SETUP(4), .prev = SN_LEFT, .next = SN_RIGHT, ITEMS(rr_rules)},
+    {.name = "difficulty", RR_SETUP(6), .prev = SN_LEFT, .next = SN_RIGHT, ITEMS(rr_diff)},
+    {.name = "opponent", RR_SETUP(8), .prev = SN_LEFT, .next = SN_RIGHT, ITEMS(rr_two)},
+    {.name = "wrestler", WHEN1(0x7E000C, 0x02), NO_CURSOR, ITEMS(rr_pick), .hold = 6},
+    {.name = "match card", WHEN1(0x7E000C, 0x06), NO_CURSOR, .anywhere = SN_START, .hold = 6},
+};
+
+// WWF King of the Ring (Game Boy). The screens are told apart by their tile
+// maps (9800-): the logo on the title, the settings screen's two dividers
+// (tile 46), "Player 1" over the wrestler pick. The settings cursor (C478)
+// counts text rows: 2-5 the kind of match, 6-8 the difficulty; A ticks the
+// row. The game reads the pad every sixth frame, so keys are held for 8.
+static const tm_item kor_settings[] = {
+    PICK(0, 38, 159, 53, 2), PICK(0, 54, 159, 69, 3), PICK(0, 70, 159, 85, 4), PICK(0, 86, 159, 99, 5),
+    PICK(0, 101, 159, 117, 6), PICK(0, 118, 159, 133, 7), PICK(0, 134, 159, 143, 8),
+    PRESS(0, 17, 159, 35, GB_START),  // the band under "Player vs. Computer": done
+};
+static const tm_item kor_pick[] = {
+    PRESS(0, 0, 52, 143, GB_LEFT), PRESS(108, 0, 159, 143, GB_RIGHT), PRESS(53, 0, 107, 143, GB_A),
+};
+static const tm_menu kor[] = {
+    {.name = "title", .when = {{0x9887, 0xFF, 0x01, 0}, {0x9888, 0xFF, 0x06, 0}}, .nwhen = 2, NO_CURSOR,
+     .anywhere = GB_START, .hold = 8},
+    {.name = "settings", .when = {{0x9880, 0xFF, 0x46, 0}, {0x9985, 0xFF, 0x46, 0}, {0x98A0, 0xFF, 0x47, 0}}, .nwhen = 3,
+     .cursor = 0xC478, .mask = 0xFF, .cursor2 = TM_NONE, .prev = GB_UP, .next = GB_DOWN, .confirm = GB_A,
+     ITEMS(kor_settings), .hold = 8, .settle = 6},
+    {.name = "wrestler", .when = {{0x99E7, 0xFF, 0x1C, 0}, {0x9A04, 0xFF, 0x2E, 0}}, .nwhen = 2, NO_CURSOR,
+     ITEMS(kor_pick), .hold = 8},
+};
+
 // American Tag-Team Wrestling (Amiga). The byte at 68D15 says which screen
 // is up: 0 the title (once the game is in: its code word 3039 at 67582),
 // 1 the card before each match, 2 and 3 a match. Both only want fire.
@@ -1061,6 +1232,12 @@ const tm_game tm_games[] = {
     GAME("dos-6437810e", wm91),
     GAME("dos-94a19995", ert),
     GAME("snes-8fac5efd", sfp2),
+    GAME("gb-7f0cd87c", kor),
+    GAME("snes-f9206a29", rr),
+    GAME("snes-978dc1ca", sfp3),
+    GAME("snes-88b2da36", fmw),
+    GAME("snes-e00fdc09", zen),
+    GAME("snes-a5f59477", zen),
     GAME("amiga-f3aee190", attw),
     GAME("amiga-724dab4c", attw),
     GAME("pce-534e8808", fp3),

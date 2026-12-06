@@ -662,6 +662,7 @@ int gb_take_missed(gb *g, uint32_t *out, int max) {
 }
 
 uint8_t gb_peek(gb *g, uint32_t a) {
+    if (a >= 0x8000 && a < 0xA000) return g->vram[a & 0x1FFF];  // tile maps: what is on screen
     if (a >= 0xC000 && a < 0xE000) return g->wram[a & 0x1FFF];
     if (a >= 0xFF80 && a < 0xFFFF) return g->hram[a - 0xFF80];
     if (a >= 0xFF00 && a < 0xFF80) return g->io[a & 0x7F];

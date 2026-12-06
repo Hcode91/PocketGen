@@ -129,6 +129,8 @@ int main(int argc, char **argv) {
     if (getenv("MENUS") && !tm_attach(b, getenv("MENUS"), peek)) printf("no menus for %s\n", getenv("MENUS"));
     const char *shots = getenv("SHOTS");
     int every = shots && !strncmp(shots, "every:", 6) ? atoi(shots + 6) : 0;
+    if (getenv("DUMP_LO")) LO = (uint32_t)strtoul(getenv("DUMP_LO"), NULL, 16);
+    if (getenv("DUMP_HI")) HI = (uint32_t)strtoul(getenv("DUMP_HI"), NULL, 16);
     FILE *dump = getenv("DUMP") ? fopen(getenv("DUMP"), "wb") : NULL;
     static uint32_t px[W * H];
     static int16_t au[MAXS * 2];

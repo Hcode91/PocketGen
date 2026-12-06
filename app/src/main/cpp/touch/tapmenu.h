@@ -46,6 +46,7 @@ typedef struct {
     uint8_t hold;              // frames to hold each key (0: 3), for games that read the pad now and then
     uint8_t settle;            // frames to wait on the item before confirming (games that animate the pick)
     uint32_t prime;            // pressed once before walking, for games that only set the cursor once it moves
+    uint8_t wrap_walk;         // with scroll_wrap: cursor2 wraps round too, so walk it the shorter way
     // Pointer screens: `cursor` and `cursor2` hold a pointer's x and y. A tap
     // anywhere steers the pointer to (tap x - ptr_x0) >> ptr_xshift,
     // tap y - ptr_y0 with the next/prev keys held, then presses confirm.

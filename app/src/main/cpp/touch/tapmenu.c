@@ -202,7 +202,10 @@ uint32_t tm_frame(void *board) {
         }
         if (!key && m->cursor2 != TM_NONE && it->value2 >= 0) {
             int v = e->peek(e->board, m->cursor2) & m->mask2;
-            if (v < e->target2) key = m->next2;
+            if (m->wrap_walk && m->scroll_wrap) {
+                int ahead = ((e->target2 - v) % m->scroll_wrap + m->scroll_wrap) % m->scroll_wrap;
+                if (ahead) key = ahead <= m->scroll_wrap / 2 ? m->next2 : m->prev2;
+            } else if (v < e->target2) key = m->next2;
             else if (v > e->target2) key = m->prev2;
         }
         if (!key) {
